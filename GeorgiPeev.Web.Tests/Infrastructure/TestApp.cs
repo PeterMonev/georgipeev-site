@@ -20,8 +20,15 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
-    /// <summary>Uploaded pictures land here and go away with the container.</summary>
-    private readonly string _mediaRoot = Path.Combine(Path.GetTempPath(), "georgipeev-tests", Guid.NewGuid().ToString("N"));
+    /// <summary>Uploaded pictures and a stand-in index.html land here and go away with the container.</summary>
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "georgipeev-tests", Guid.NewGuid().ToString("N"));
+
+    /// <summary>
+    /// The real index.html is Vite's output and is not in the repository. The
+    /// SEO fallback only needs a head to write into, so the tests bring one.
+    /// </summary>
+    public const string IndexHtml =
+        "<!doctype html><html lang=\"bg\"><head><meta charset=\"UTF-8\" /><title>Георги Пеев</title></head><body><div id=\"root\"></div></body></html>";
 
     public TestApp()
     {
@@ -48,6 +55,11 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        var webRoot = Path.Combine(_root, "wwwroot");
+        Directory.CreateDirectory(webRoot);
+        File.WriteAllText(Path.Combine(webRoot, "index.html"), IndexHtml);
+        builder.UseWebRoot(webRoot);
+
         // Same code path as F5: Development means the seeder runs. The values
         // below are configuration, exactly like User Secrets would be.
         builder.UseEnvironment("Development");
@@ -56,7 +68,7 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Admins:0:Password", AdminPassword);
         // The developer's User Secrets may point at R2; tests always use the disk.
         builder.UseSetting("Photos:Storage", "Disk");
-        builder.UseSetting("Photos:DiskRoot", _mediaRoot);
+        builder.UseSetting("Photos:DiskRoot", Path.Combine(_root, "media"));
     }
 
     /// <summary>A client that has already signed in and carries the cookie.</summary>
@@ -77,6 +89,6 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
-        Directory.Delete(_mediaRoot, recursive: true);
+        Directory.Delete(_root, recursive: true);
     }
 }

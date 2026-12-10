@@ -3,7 +3,9 @@ using GeorgiPeev.Web.Features.Auth;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Photos;
+using GeorgiPeev.Web.Features.Seo;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -98,6 +100,9 @@ else
 
 builder.Services.AddSingleton<PhotoProcessor>();
 
+// Scoped like the DbContext it reads from: one per request.
+builder.Services.AddScoped<PageMetaResolver>();
+
 // The form parser has its own ceiling, separate from ours; raise it to match
 // so a large upload is refused by our code with a code, not by the parser.
 builder.Services.Configure<FormOptions>(options =>
@@ -121,6 +126,20 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 var app = builder.Build();
 
 // ---- pipeline and endpoints: everything below works on the built app ----
+
+// On Render the TLS ends at their proxy and the request reaches us as plain
+// http with X-Forwarded-Proto: https. Without this the app thinks it is on
+// http: Secure cookies are never set and every absolute URL says http://.
+// First in the pipeline, so everything after it sees the real scheme and IP.
+// KnownIPNetworks/KnownProxies are cleared because the proxy is the only thing
+// that can reach the app on a platform like Render; on a VPS with a public
+// port this must be narrowed to the reverse proxy's address.
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+    KnownIPNetworks = { },
+    KnownProxies = { },
+});
 
 if (app.Environment.IsDevelopment())
 {
@@ -168,8 +187,8 @@ app.MapNewsAdminEndpoints();
 app.MapPhotoEndpoints();
 app.MapPhotoAdminEndpoints();
 
-// Anything that is not a file and not an API route returns index.html.
-// From there the React router decides which page to render.
-app.MapFallbackToFile("index.html");
+// Anything that is not a file and not an API route returns index.html with
+// that page's meta tags in it. From there the React router takes over.
+app.MapSeoFallback();
 
 await app.RunAsync();
