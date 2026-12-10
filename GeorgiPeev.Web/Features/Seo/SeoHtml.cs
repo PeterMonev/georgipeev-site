@@ -1,0 +1,55 @@
+using System.Net;
+using System.Text.RegularExpressions;
+
+namespace GeorgiPeev.Web.Features.Seo;
+
+/// <summary>
+/// Puts a page's meta tags into the built index.html. Pure text in, text
+/// out — no HTTP, no database — so it can be tested with a string.
+/// </summary>
+internal static partial class SeoHtml
+{
+    public static string Render(string template, PageMeta meta, string pageUrl)
+    {
+        var tags = new List<string>
+        {
+            Meta("name", "description", meta.Description),
+            // One address per page, so shares with ?utm=… and trailing slashes
+            // all count towards the same result. Pages that must stay out of
+            // search results say so instead.
+            meta.Index
+                ? $"<link rel=\"canonical\" href=\"{Encode(pageUrl)}\" />"
+                : Meta("name", "robots", "noindex"),
+            Meta("property", "og:title", meta.Title),
+            Meta("property", "og:description", meta.Description),
+            Meta("property", "og:type", meta.Type),
+            Meta("property", "og:url", pageUrl),
+            Meta("property", "og:site_name", "Георги Пеев"),
+            Meta("property", "og:locale", "bg_BG"),
+        };
+
+        if (meta.ImageUrl is not null)
+        {
+            tags.Add(Meta("property", "og:image", meta.ImageUrl));
+            tags.Add(Meta("name", "twitter:card", "summary_large_image"));
+        }
+
+        var block = string.Concat(tags.Select(tag => "    " + tag + "\n"));
+
+        return TitleTag()
+            .Replace(template, $"<title>{Encode(meta.Title)}</title>", 1)
+            .Replace("</head>", block + "  </head>", StringComparison.Ordinal);
+    }
+
+    private static string Meta(string kind, string key, string value) =>
+        $"<meta {kind}=\"{key}\" content=\"{Encode(value)}\" />";
+
+    /// <summary>
+    /// Every value came from the database or the URL. Encoding is what stops
+    /// a venue named "&lt;script&gt;" from becoming a script.
+    /// </summary>
+    private static string Encode(string value) => WebUtility.HtmlEncode(value);
+
+    [GeneratedRegex("<title>.*?</title>", RegexOptions.Singleline)]
+    private static partial Regex TitleTag();
+}
