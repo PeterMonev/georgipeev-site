@@ -9,19 +9,19 @@ namespace GeorgiPeev.Web.Features.About;
 /// </summary>
 public sealed record AboutInput(
     [property: LocalizedText(6000, RequireBg = true)] Localized Bio,
-    [property: Url(ErrorMessage = "InvalidUrl")]
+    [property: OptionalUrl]
     [property: MaxLength(400, ErrorMessage = "TooLong")]
     string? SpotifyUrl,
-    [property: Url(ErrorMessage = "InvalidUrl")]
+    [property: OptionalUrl]
     [property: MaxLength(400, ErrorMessage = "TooLong")]
     string? AppleMusicUrl,
-    [property: Url(ErrorMessage = "InvalidUrl")]
+    [property: OptionalUrl]
     [property: MaxLength(400, ErrorMessage = "TooLong")]
     string? YouTubeUrl,
-    [property: Url(ErrorMessage = "InvalidUrl")]
+    [property: OptionalUrl]
     [property: MaxLength(400, ErrorMessage = "TooLong")]
     string? InstagramUrl,
-    [property: Url(ErrorMessage = "InvalidUrl")]
+    [property: OptionalUrl]
     [property: MaxLength(400, ErrorMessage = "TooLong")]
     string? FacebookUrl,
     uint Version);

@@ -83,17 +83,22 @@ public sealed class AboutEndpointsTests(TestApp app)
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
-    [Fact]
-    public async Task A_cleared_address_is_stored_as_nothing_at_all()
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public async Task A_cleared_address_is_stored_as_nothing_at_all(string? cleared)
     {
         var client = await app.SignedInClientAsync();
         var saved = await Save(client, NewProfile());
 
-        var cleared = await Save(
+        var after = await Save(
             client,
-            NewProfile() with { SpotifyUrl = "   ", Version = saved.Version });
+            NewProfile() with { SpotifyUrl = cleared, Version = saved.Version });
 
-        Assert.Null(cleared.SpotifyUrl);
+        // Emptying a box is not a mistake to be reported back as "InvalidUrl",
+        // whichever of the three shapes of "nothing" the client happens to send.
+        Assert.Null(after.SpotifyUrl);
     }
 
     /// <summary>
