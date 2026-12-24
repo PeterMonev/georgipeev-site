@@ -141,10 +141,12 @@ app.UseForwardedHeaders(new ForwardedHeadersOptions
     KnownProxies = { },
 });
 
-if (app.Environment.IsDevelopment())
-{
-    await AdminSeeder.EnsureAdminsAsync(app.Services, app.Configuration);
-}
+// Wherever the accounts are configured, not only in development: on the
+// server they arrive as environment variables and have to become real accounts
+// on the first deployment, or nobody can sign in to the admin at all. The
+// seeder does nothing when none are configured and skips any that already
+// exist, so running it on every start is safe.
+await AdminSeeder.EnsureAdminsAsync(app.Services, app.Configuration);
 
 // Liveness probe. Render and netcup poll this every few seconds.
 // Takes the clock from the container like everything else — a rule that holds

@@ -64,3 +64,20 @@ jobs:
       # skip themselves: the runner has no keys, and that is not a failure.
       - name: Test
         run: dotnet test georgipeev-site.slnx --configuration Release --no-build
+
+  # The image that actually gets deployed. It builds the client and the server
+  # again, from nothing, the way the server will -- which is how a Dockerfile
+  # that works only on a machine with warm caches and a local SDK gets caught
+  # before a deployment finds it.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build the image
+        # Built, not pushed: Render builds its own from the same file. This
+        # only has to prove that it can be built at all.
+        run: docker build -t georgipeev:ci .

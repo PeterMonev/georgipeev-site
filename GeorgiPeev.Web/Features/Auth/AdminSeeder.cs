@@ -8,10 +8,11 @@ namespace GeorgiPeev.Web.Features.Auth;
 /// database — and mean nothing afterwards; changing one in configuration does
 /// not change the account.
 ///
-/// Development only. In production the values arrive as environment variables
-/// set by a person, and the seeder runs once during the first deployment.
-/// Nothing here is ever committed: the configuration keys live in User Secrets
-/// locally and in the hosting panel on the server.
+/// Runs on every start, in every environment: it is a no-op when nothing is
+/// configured and skips accounts that already exist, so the only start that
+/// does any work is the first one after an account is added. Nothing here is
+/// ever committed — the values live in User Secrets locally and in the
+/// hosting panel on the server.
 /// </summary>
 internal static class AdminSeeder
 {
