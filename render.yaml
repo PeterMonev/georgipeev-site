@@ -1,0 +1,61 @@
+# The hosting, written down.
+#
+# Render reads this file and builds the service from it, so the shape of the
+# deployment is reviewed like the rest of the code instead of living only in
+# somebody's browser tab. Nothing secret is in here: every value that matters
+# is marked sync:false, which means Render asks for it once and keeps it.
+#
+# The database is not here either. It is a Neon project, outside Render, so
+# that the day the site moves to a VPS only the web service has to move.
+
+services:
+  - type: web
+    name: georgipeev
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # Frankfurt: the audience is in Bulgaria, and this is the closest region.
+    region: frankfurt
+    plan: free
+
+    # Render polls this. It is also what tells it a deployment is healthy
+    # enough to switch traffic to.
+    healthCheckPath: /healthz
+
+    # Every push to main that passes the build goes live. The branch is
+    # protected by the workflow, so "passes" is not a matter of trust.
+    branch: main
+    autoDeploy: true
+
+    envVars:
+      # ---- the database ----
+      # The Neon connection string, in the form Npgsql reads:
+      # Host=...;Port=5432;Database=...;Username=...;Password=...;SSL Mode=Require
+      - key: ConnectionStrings__Db
+        sync: false
+
+      # ---- the pictures ----
+      # Cloudflare R2, on Georgi's own account, bucket georgipeev-media.
+      - key: Photos__Storage
+        value: R2
+      - key: Photos__R2__Endpoint
+        sync: false
+      - key: Photos__R2__Bucket
+        sync: false
+      - key: Photos__R2__AccessKey
+        sync: false
+      - key: Photos__R2__SecretKey
+        sync: false
+      - key: Photos__R2__PublicBaseUrl
+        sync: false
+
+      # ---- who may sign in ----
+      # Read once, on the first start, to create the account. Changing the
+      # password here afterwards changes nothing: the account has its own.
+      - key: Admins__0__Email
+        sync: false
+      - key: Admins__0__Password
+        sync: false
+      - key: Admins__1__Email
+        sync: false
+      - key: Admins__1__Password
+        sync: false
