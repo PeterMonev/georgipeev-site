@@ -12,6 +12,9 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { ConcertList } from "./features/concerts/ConcertList";
 import { ConcertPage } from "./features/concerts/ConcertPage";
+import { AboutPage } from "./features/about/AboutPage";
+import { AboutProvider } from "./features/about/AboutProvider";
+import { AboutAdminPage } from "./features/admin/about/AboutAdminPage";
 import { GalleryPage } from "./features/gallery/GalleryPage";
 import { HomePage } from "./features/home/HomePage";
 import { EditStoryPage } from "./features/admin/news/EditStoryPage";
@@ -27,43 +30,50 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <Layout lang={lang} onLang={setLang}>
-        <Routes>
-          <Route path="/" element={<HomePage lang={lang} />} />
+      {/* The biography and the links are read once and shared: the footer shows
+          the links on every page, and the about page shows both. */}
+      <AboutProvider lang={lang}>
+        <Layout lang={lang} onLang={setLang}>
+          <Routes>
+            <Route path="/" element={<HomePage lang={lang} />} />
 
-          <Route path="/concerts" element={<ConcertList lang={lang} />} />
+            <Route path="/concerts" element={<ConcertList lang={lang} />} />
 
-          <Route path="/concerts/:slug" element={<ConcertPage lang={lang} />} />
+            <Route path="/concerts/:slug" element={<ConcertPage lang={lang} />} />
 
-          <Route path="/news" element={<NewsList lang={lang} />} />
-          <Route path="/news/:slug" element={<StoryPage lang={lang} />} />
+            <Route path="/news" element={<NewsList lang={lang} />} />
+            <Route path="/news/:slug" element={<StoryPage lang={lang} />} />
 
-          <Route path="/gallery" element={<GalleryPage lang={lang} />} />
+            <Route path="/gallery" element={<GalleryPage lang={lang} />} />
 
-          <Route path="/admin/login" element={<LoginPage lang={lang} />} />
+            <Route path="/about" element={<AboutPage lang={lang} />} />
 
-          {/* Everything nested here renders only for a signed-in user.
-              RequireAuth has no path of its own — it is a gate, not a page. */}
-          <Route element={<RequireAuth />}>
-            <Route path="/admin" element={<AdminHome lang={lang} />} />
-            <Route path="/admin/password" element={<ChangePasswordPage lang={lang} />} />
-            <Route path="/admin/concerts" element={<ConcertsPage lang={lang} />} />
-            <Route path="/admin/concerts/new" element={<NewConcertPage lang={lang} />} />
-            <Route path="/admin/concerts/:id" element={<EditConcertPage lang={lang} />} />
+            <Route path="/admin/login" element={<LoginPage lang={lang} />} />
+
+            {/* Everything nested here renders only for a signed-in user.
+                RequireAuth has no path of its own — it is a gate, not a page. */}
+            <Route element={<RequireAuth />}>
+              <Route path="/admin" element={<AdminHome lang={lang} />} />
+              <Route path="/admin/password" element={<ChangePasswordPage lang={lang} />} />
+              <Route path="/admin/concerts" element={<ConcertsPage lang={lang} />} />
+              <Route path="/admin/concerts/new" element={<NewConcertPage lang={lang} />} />
+              <Route path="/admin/concerts/:id" element={<EditConcertPage lang={lang} />} />
             
-            <Route path="/admin/news" element={<NewsAdminPage lang={lang} />} />
-            <Route path="/admin/news/new" element={<NewStoryPage lang={lang} />} />
-            <Route path="/admin/news/:id" element={<EditStoryPage lang={lang} />} />
-            <Route path="/admin/photos" element={<PhotosPage lang={lang} />} />
-            <Route path="/admin/photos/:id" element={<EditPhotoPage lang={lang} />} />
-          </Route>
+              <Route path="/admin/news" element={<NewsAdminPage lang={lang} />} />
+              <Route path="/admin/news/new" element={<NewStoryPage lang={lang} />} />
+              <Route path="/admin/news/:id" element={<EditStoryPage lang={lang} />} />
+              <Route path="/admin/about" element={<AboutAdminPage lang={lang} />} />
+              <Route path="/admin/photos" element={<PhotosPage lang={lang} />} />
+              <Route path="/admin/photos/:id" element={<EditPhotoPage lang={lang} />} />
+            </Route>
 
-          <Route
-            path="*"
-            element={<h2>{lang === "en" ? "Page not found" : "Страницата я няма"}</h2>}
-          />
-        </Routes>
-      </Layout>
+            <Route
+              path="*"
+              element={<h2>{lang === "en" ? "Page not found" : "Страницата я няма"}</h2>}
+            />
+          </Routes>
+        </Layout>
+      </AboutProvider>
     </AuthProvider>
   );
 }

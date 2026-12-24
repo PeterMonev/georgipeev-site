@@ -19,7 +19,7 @@ public sealed record ConcertInput(
     [property: LocalizedText(120, RequireBg = true)] Localized City,
     [property: LocalizedText(200)] Localized Note,
     [property: LocalizedText(2000)] Localized Description,
-    [property: Url(ErrorMessage = "InvalidUrl")]
+    [property: OptionalUrl]
     [property: MaxLength(400, ErrorMessage = "TooLong")]
     string? TicketUrl,
     bool IsPublished,

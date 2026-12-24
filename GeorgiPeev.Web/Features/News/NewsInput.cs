@@ -13,7 +13,7 @@ public sealed record NewsInput(
     [property: LocalizedText(200, RequireBg = true)] Localized Title,
     [property: LocalizedText(400, RequireBg = true)] Localized Summary,
     [property: LocalizedText(8000)] Localized Body,
-    [property: Url(ErrorMessage = "InvalidUrl")]
+    [property: OptionalUrl]
     [property: MaxLength(400, ErrorMessage = "TooLong")]
     string? Link,
     bool IsPublished,

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import type { Lang } from "../api/types";
+import { Links } from "../features/about/Links";
+import { useAboutData } from "../features/about/useAboutData";
 import { useAuth } from "../features/auth/useAuth";
 import styles from "./Layout.module.css";
 
@@ -18,6 +20,10 @@ export function Layout({
   children: ReactNode;
 }) {
   const { state } = useAuth();
+  const about = useAboutData();
+  // The about page carries the links in its own text; repeating them a few
+  // centimetres lower would read as a mistake rather than as a second chance.
+  const linksBelong = useLocation().pathname !== "/about";
   const en = lang === "en";
 
   return (
@@ -34,6 +40,7 @@ export function Layout({
             <NavLink to="/concerts">{en ? "Concerts" : "Концерти"}</NavLink>
             <NavLink to="/news">{en ? "News" : "Новини"}</NavLink>
             <NavLink to="/gallery">{en ? "Gallery" : "Галерия"}</NavLink>
+            <NavLink to="/about">{en ? "About" : "За мен"}</NavLink>
             {state.status === "signedIn" && (
               <NavLink to="/admin">{en ? "Admin" : "Админ"}</NavLink>
             )}
@@ -52,7 +59,17 @@ export function Layout({
 
       <main className={styles.main}>{children}</main>
 
-      <footer className={styles.footer}>© {new Date().getFullYear()} Георги Пеев</footer>
+      <footer className={styles.footer}>
+        {/* Where to listen, on every page. Absent until Georgi has set one. */}
+        {about.status === "ready" && linksBelong && (
+          <Links
+            links={about.about.links}
+            lang={lang}
+            label={en ? "Listen and follow" : "Слушай и следвай"}
+          />
+        )}
+        <small>© {new Date().getFullYear()} Георги Пеев</small>
+      </footer>
     </>
   );
 }

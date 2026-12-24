@@ -1,0 +1,132 @@
+/* The biography page, and the links wherever they appear. */
+
+.page {
+  padding-block: clamp(18px, 3vw, 40px);
+}
+
+.head {
+  margin-bottom: clamp(16px, 2.4vw, 30px);
+
+  & h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: var(--fs-7);
+    font-weight: var(--w-reg);
+    line-height: 1.08;
+  }
+}
+
+.columns {
+  display: grid;
+  /* Text first and wider: this is a page to read. */
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(18px, 3.4vw, 54px);
+  align-items: start;
+}
+
+/* Before a photograph has been uploaded there is no second column to leave
+   room for, and the text should not sit in half a page for no reason. */
+.alone {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(18px, 3.4vw, 54px);
+  align-items: start;
+}
+
+.bio {
+  /* Measure, not width: a line much longer than this is tiring to read, on
+     any screen. */
+  max-width: 62ch;
+  font-size: var(--fs-3);
+
+  & p {
+    margin: 0 0 1em;
+    color: var(--dim);
+    line-height: 1.75;
+  }
+
+  /* The opening paragraph carries the page: larger, and in the lighter ink. */
+  & p:first-of-type {
+    color: var(--text);
+    font-size: var(--fs-4);
+    line-height: 1.6;
+  }
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.portrait {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+
+  & img {
+    width: 100%;
+    /* The site's portrait shape. */
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    filter: saturate(1.05) contrast(1.07) brightness(1.02);
+  }
+}
+
+/* --------------------------------------------------------------- the links */
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.links a {
+  padding: 7px 15px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--dim);
+  font-size: var(--fs-2);
+  letter-spacing: 0.04em;
+  position: relative;
+  overflow: hidden;
+  transition:
+    color var(--t-col) var(--ez),
+    border-color var(--t-col) var(--ez),
+    box-shadow var(--t-col) var(--ez);
+
+  /* The accent as light rather than paint: a mist from the left, a glow
+     around, and the text going bright — never dark text on a coloured fill. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 70%
+    );
+    transition: opacity var(--t-col) var(--ez);
+  }
+
+  &:hover {
+    color: var(--text);
+    border-color: var(--brd);
+    box-shadow: 0 0 18px -6px color-mix(in srgb, var(--accent) 60%, transparent);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .portrait {
+    order: -1;
+  }
+}

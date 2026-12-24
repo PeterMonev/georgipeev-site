@@ -17,10 +17,57 @@ namespace GeorgiPeev.Web.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("GeorgiPeev.Web.Features.About.SiteProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AppleMusicUrl")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("apple_music_url");
+
+                    b.Property<string>("FacebookUrl")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("facebook_url");
+
+                    b.Property<string>("InstagramUrl")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("instagram_url");
+
+                    b.Property<string>("SpotifyUrl")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("spotify_url");
+
+                    b.Property<DateTimeOffset?>("UpdatedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_utc");
+
+                    b.Property<string>("YouTubeUrl")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("you_tube_url");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_site_profile");
+
+                    b.ToTable("site_profile", (string)null);
+                });
 
             modelBuilder.Entity("GeorgiPeev.Web.Features.Auth.AppUser", b =>
                 {
@@ -410,6 +457,39 @@ namespace GeorgiPeev.Web.Migrations
                         .HasName("pk_user_tokens");
 
                     b.ToTable("user_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("GeorgiPeev.Web.Features.About.SiteProfile", b =>
+                {
+                    b.OwnsOne("GeorgiPeev.Web.Common.Localized", "Bio", b1 =>
+                        {
+                            b1.Property<Guid>("SiteProfileId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("Bg")
+                                .IsRequired()
+                                .HasMaxLength(6000)
+                                .HasColumnType("character varying(6000)")
+                                .HasColumnName("bio_bg");
+
+                            b1.Property<string>("En")
+                                .IsRequired()
+                                .HasMaxLength(6000)
+                                .HasColumnType("character varying(6000)")
+                                .HasColumnName("bio_en");
+
+                            b1.HasKey("SiteProfileId");
+
+                            b1.ToTable("site_profile");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SiteProfileId")
+                                .HasConstraintName("fk_site_profile_site_profile_id");
+                        });
+
+                    b.Navigation("Bio")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GeorgiPeev.Web.Features.Concerts.Concert", b =>

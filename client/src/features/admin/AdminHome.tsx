@@ -41,6 +41,9 @@ export function AdminHome({ lang }: { lang: Lang }) {
           <Link to="/admin/photos">{en ? "Pictures" : "Снимки"}</Link>
         </li>
         <li>
+          <Link to="/admin/about">{en ? "Biography and links" : "Биография и връзки"}</Link>
+        </li>
+        <li>
           <Link to="/admin/password">{en ? "Change password" : "Смяна на паролата"}</Link>
         </li>
                 <li>
