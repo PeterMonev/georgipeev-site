@@ -37,6 +37,8 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
             ["news"] => new PageMeta($"Новини — {SiteName}", SiteDescription, await SiteImageAsync(cancellationToken)),
             ["news", var slug] => await StoryAsync(slug, cancellationToken),
 
+            ["about"] => await AboutAsync(cancellationToken),
+
             ["gallery"] => new PageMeta($"Галерия — {SiteName}", "Снимки от концерти, студио и кулиси.", await SiteImageAsync(cancellationToken)),
 
             // The admin is a private tool. It must never appear in a search result.
@@ -44,6 +46,25 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
 
             _ => NotFound(),
         };
+    }
+
+    /// <summary>
+    /// The biography page. Its description is the opening of the biography
+    /// itself, which is what a search result should show -- and the site
+    /// description only while nothing has been written.
+    /// </summary>
+    private async Task<PageMeta> AboutAsync(CancellationToken cancellationToken)
+    {
+        var bio = await db.Profile
+            .AsNoTracking()
+            .Select(p => p.Bio.Bg)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return new PageMeta(
+            $"За мен — {SiteName}",
+            string.IsNullOrWhiteSpace(bio) ? SiteDescription : Shorten(bio),
+            await SiteImageAsync(cancellationToken),
+            Type: "profile");
     }
 
     private async Task<PageMeta> ConcertAsync(string slug, CancellationToken cancellationToken)

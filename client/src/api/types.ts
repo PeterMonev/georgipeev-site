@@ -173,3 +173,38 @@ export type PhotoUpdate = {
   focusY: number;
   isPublished: boolean;
 };
+
+/** Mirrors GeorgiPeev.Web.Features.About.ProfileLink. */
+export type ProfileLink = {
+  /** Which service: "spotify", "appleMusic", "youTube", "instagram", "facebook". */
+  kind: string;
+  url: string;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.About.AboutView — the public page, one language. */
+export type AboutView = {
+  bio: string;
+  links: ProfileLink[];
+};
+
+/** Mirrors GeorgiPeev.Web.Features.About.AboutAdminDetail. */
+export type AboutAdminDetail = {
+  bio: Localized;
+  spotifyUrl: string | null;
+  appleMusicUrl: string | null;
+  youTubeUrl: string | null;
+  instagramUrl: string | null;
+  facebookUrl: string | null;
+  version: number;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.About.AboutInput — what the form sends. */
+export type AboutInput = {
+  bio: Localized;
+  spotifyUrl: string | null;
+  appleMusicUrl: string | null;
+  youTubeUrl: string | null;
+  instagramUrl: string | null;
+  facebookUrl: string | null;
+  version: number;
+};

@@ -16,6 +16,11 @@
   display: flex;
   align-items: center;
   gap: clamp(14px, 2vw, 28px);
+  /* Four links, a name and a language switch do not fit across a phone on one
+     line: measured, the switch stood 12 px off the right edge and the page
+     could be scrolled sideways. Wrapping is what a row of items should do when
+     it runs out of room; nothing here needs to stay on one line. */
+  flex-wrap: wrap;
 }
 
 .brand {
@@ -27,6 +32,7 @@
 
 .nav {
   display: flex;
+  flex-wrap: wrap;
   gap: clamp(13px, 1.7vw, 24px);
   margin-left: auto;
   font-family: var(--mono);
@@ -104,6 +110,16 @@
   padding: clamp(28px, 5vw, 72px) var(--pad) clamp(40px, 8vw, 120px);
 }
 
+@media (max-width: 560px) {
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    gap: 10px;
+  }
+}
+
 .footer {
   width: 100%;
   max-width: var(--maxw);
@@ -115,4 +131,20 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
+
+  /* The links sit above the line of small print, apart from it: they are
+     somewhere to go, the copyright is only a note. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+
+  /* The links carry their own type; the footer must not shout over them. */
+  & nav {
+    margin-top: 0;
+    font-family: var(--body);
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
 }

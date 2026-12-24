@@ -1,3 +1,4 @@
+using GeorgiPeev.Web.Features.About;
 using GeorgiPeev.Web.Features.Auth;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.News;
@@ -14,6 +15,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Concert> Concerts => Set<Concert>();
     public DbSet<NewsItem> News => Set<NewsItem>();
     public DbSet<Photo> Photos => Set<Photo>();
+
+    /// <summary>The biography and the links: one row, always.</summary>
+    public DbSet<SiteProfile> Profile => Set<SiteProfile>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

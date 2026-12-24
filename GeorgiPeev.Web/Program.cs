@@ -1,4 +1,5 @@
 using GeorgiPeev.Web.Data;
+using GeorgiPeev.Web.Features.About;
 using GeorgiPeev.Web.Features.Auth;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.News;
@@ -188,6 +189,8 @@ app.MapNewsEndpoints();
 app.MapNewsAdminEndpoints();
 app.MapPhotoEndpoints();
 app.MapPhotoAdminEndpoints();
+app.MapAboutEndpoints();
+app.MapAboutAdminEndpoints();
 
 // Anything that is not a file and not an API route returns index.html with
 // that page's meta tags in it. From there the React router takes over.
