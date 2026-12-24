@@ -382,3 +382,7 @@ GeorgiPeev.Web/wwwroot/*
 
 # ---- uploaded pictures (development) ----
 GeorgiPeev.Web/App_Data/
+
+# ---- test output ----
+# `dotnet test` writes a TestResults/ folder next to the solution on every run.
+TestResults/
