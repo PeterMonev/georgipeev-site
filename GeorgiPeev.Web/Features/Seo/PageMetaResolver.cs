@@ -31,6 +31,7 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
         {
             [] => new PageMeta(SiteName, SiteDescription, await SiteImageAsync(cancellationToken)),
 
+            ["concerts"] => new PageMeta($"Концерти — {SiteName}", "Предстоящите участия на Георги Пеев: дати, зали и билети.", await SiteImageAsync(cancellationToken)),
             ["concerts", var slug] => await ConcertAsync(slug, cancellationToken),
 
             ["news"] => new PageMeta($"Новини — {SiteName}", SiteDescription, await SiteImageAsync(cancellationToken)),

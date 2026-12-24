@@ -13,6 +13,7 @@ import { RequireAuth } from "./features/auth/RequireAuth";
 import { ConcertList } from "./features/concerts/ConcertList";
 import { ConcertPage } from "./features/concerts/ConcertPage";
 import { GalleryPage } from "./features/gallery/GalleryPage";
+import { HomePage } from "./features/home/HomePage";
 import { EditStoryPage } from "./features/admin/news/EditStoryPage";
 import { NewsAdminPage } from "./features/admin/news/NewsAdminPage";
 import { NewStoryPage } from "./features/admin/news/NewStoryPage";
@@ -28,7 +29,9 @@ export default function App() {
     <AuthProvider>
       <Layout lang={lang} onLang={setLang}>
         <Routes>
-          <Route path="/" element={<ConcertList lang={lang} />} />
+          <Route path="/" element={<HomePage lang={lang} />} />
+
+          <Route path="/concerts" element={<ConcertList lang={lang} />} />
 
           <Route path="/concerts/:slug" element={<ConcertPage lang={lang} />} />
 
