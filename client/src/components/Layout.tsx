@@ -31,9 +31,7 @@ export function Layout({
           {/* NavLink knows whether its address is the current one and sets
               aria-current="page" — the CSS keys the underline off that. */}
           <nav className={styles.nav}>
-            <NavLink to="/" end>
-              {en ? "Concerts" : "Концерти"}
-            </NavLink>
+            <NavLink to="/concerts">{en ? "Concerts" : "Концерти"}</NavLink>
             <NavLink to="/news">{en ? "News" : "Новини"}</NavLink>
             <NavLink to="/gallery">{en ? "Gallery" : "Галерия"}</NavLink>
             {state.status === "signedIn" && (

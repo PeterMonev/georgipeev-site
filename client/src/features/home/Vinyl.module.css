@@ -1,0 +1,108 @@
+/*
+ * The record: a flat picture, tilted and turned by the browser.
+ *
+ * Everything that moves here is a transform or an opacity, which the
+ * compositor handles on its own thread. Nothing in this file can trigger
+ * layout while the record turns, which is why it stays smooth on a phone.
+ */
+
+.stage {
+  position: relative;
+  /* A square that follows the column it sits in, with a ceiling so the record
+     never dominates a wide screen. */
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  /* The vanishing point. Distance, not angle, is what keeps the tilt gentle:
+     a near viewpoint would flare the far edge. */
+  perspective: 1400px;
+}
+
+.tilt {
+  position: absolute;
+  /* A little air: tilting pushes the near edge towards the viewer, which
+     makes it a few per cent wider than the box it started in. */
+  inset: 4%;
+  /*
+   * The turn happens inside a circular window.
+   *
+   * The picture is a square, and a spinning square sweeps a box up to 1.41
+   * times its own width -- measured here as 82 pixels of horizontal scrollbar
+   * on a page that had nothing sticking out of it. Clipping the turn to the
+   * circle costs nothing, because the record fills the square to its edges
+   * and the corners are empty.
+   */
+  border-radius: 50%;
+  overflow: hidden;
+  /* Twenty degrees. Past about twenty-two the circle flattens into an ellipse
+     and stops reading as a record. */
+  transform: rotateX(20deg);
+}
+
+.record {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  /* The turn: around the record's own axis, so the picture stays a circle. */
+  animation: turn 26s linear infinite;
+  animation-play-state: paused;
+  /* Hint the compositor once, rather than on every frame. */
+  will-change: transform;
+}
+
+.turning {
+  animation-play-state: running;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/*
+ * The highlight. It belongs to the room, not to the record, so it must not
+ * travel with the grooves -- which is exactly why it is a layer of its own
+ * instead of being baked into the picture.
+ */
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(
+    114deg,
+    rgba(255, 255, 255, 0) 24%,
+    rgba(255, 236, 214, 0.17) 42%,
+    rgba(255, 255, 255, 0) 56%
+  );
+}
+
+/* What the record throws on the floor below it. */
+.shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -2%;
+  height: 16%;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(10, 4, 14, 0.76),
+    rgba(10, 4, 14, 0) 72%
+  );
+  filter: blur(14px);
+}
+
+/*
+ * Someone who has asked for less movement gets the record standing still. It
+ * is a picture either way -- nothing is lost but the turn.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .record,
+  .turning {
+    animation: none;
+  }
+}
