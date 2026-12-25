@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { Link, useParams } from "react-router";
 import type { Lang } from "../../api/types";
@@ -16,6 +17,11 @@ export function ConcertPage({ lang }: { lang: Lang }) {
 
   const state = useConcert(slug, lang);
 
+  // Read once, when the page is opened. Rendering has to give the same answer
+  // every time it runs, and a concert that ends while somebody is reading
+  // about it is not worth a page that changes under them.
+  const [openedAt] = useState(() => Date.now());
+
   // null while it loads: the tab keeps its old name for a moment rather than
   // flashing the site name and changing again.
   usePageTitle(
@@ -24,7 +30,7 @@ export function ConcertPage({ lang }: { lang: Lang }) {
   );
 
   const back = (
-    <Link to="/" className={styles.back}>
+    <Link to="/concerts" className={styles.back}>
       ← {en ? "All dates" : "Всички участия"}
     </Link>
   );
@@ -51,6 +57,12 @@ export function ConcertPage({ lang }: { lang: Lang }) {
     case "ready": {
       const { concert } = state;
 
+      // A direct link to an old concert still works on purpose: a link in
+      // somebody's message from last year should not break. But tickets for a
+      // concert that has been are not tickets, so the page says so instead of
+      // offering them.
+      const over = new Date(concert.startsAt).getTime() < openedAt;
+
       return (
         <article className={styles.article}>
           {back}
@@ -67,18 +79,39 @@ export function ConcertPage({ lang }: { lang: Lang }) {
 
           {concert.description && <p className={styles.description}>{concert.description}</p>}
 
-          {concert.ticketUrl && (
-            <p className={styles.actions}>
-              <a
-                href={concert.ticketUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn"
-              >
-                {en ? "Tickets" : "Билети"}
-              </a>
-            </p>
-          )}
+          <div className={styles.actions}>
+            {over ? (
+              <p className={styles.over}>
+                {en ? "This concert has been." : "Този концерт вече е бил."}
+              </p>
+            ) : (
+              <>
+                {concert.ticketUrl && (
+                  <a
+                    href={concert.ticketUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn"
+                  >
+                    {en ? "Tickets" : "Билети"}
+                    {/* It leaves the site; saying so is kinder than letting a
+                        new tab appear without warning. */}
+                    <span className={styles.away} aria-hidden="true">↗</span>
+                  </a>
+                )}
+
+                {/* A date on a page has to be copied into a telephone by hand,
+                    which is where most people give up. */}
+                <a
+                  href={`/api/concerts/${encodeURIComponent(concert.slug)}/calendar.ics?lang=${lang}`}
+                  className="btn btn-quiet"
+                  download={`${concert.slug}.ics`}
+                >
+                  {en ? "Add to calendar" : "В календара"}
+                </a>
+              </>
+            )}
+          </div>
         </article>
       );
     }

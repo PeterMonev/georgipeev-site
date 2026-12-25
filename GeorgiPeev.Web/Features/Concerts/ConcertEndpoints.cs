@@ -23,7 +23,31 @@ internal static class ConcertEndpoints
             .WithName("GetConcertBySlug")
             .WithSummary("One published concert by its slug, past or future.");
 
+        group.MapGet("/{slug}/calendar.ics", CalendarAsync)
+            .WithName("GetConcertCalendar")
+            .WithSummary("The concert as a file every calendar can open.");
+
         return routes;
+    }
+
+    private static async Task<Results<ContentHttpResult, NotFound>> CalendarAsync(
+        string slug,
+        AppDbContext db,
+        TimeProvider clock,
+        string? lang,
+        CancellationToken cancellationToken)
+    {
+        // The same reader the page uses, so the file can never disagree with
+        // what is on the screen above the button.
+        var found = await GetBySlugAsync(slug, db, lang, cancellationToken);
+        if (found.Result is not Ok<ConcertDetail> { Value: { } concert })
+        {
+            return TypedResults.NotFound();
+        }
+
+        return TypedResults.Text(
+            ConcertCalendar.For(concert, clock.GetUtcNow()),
+            "text/calendar; charset=utf-8");
     }
 
     /// <summary>

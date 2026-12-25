@@ -39,3 +39,23 @@
 .actions {
   margin-top: clamp(22px, 3vw, 40px);
 }
+
+/* The row under a concert: tickets, the calendar, or a word that it has been. */
+.actions {
+  margin-top: clamp(22px, 3vw, 40px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The mark on a link that leaves the site. */
+.away {
+  margin-left: 8px;
+  font-size: 0.9em;
+}
+
+.over {
+  margin: 0;
+  color: var(--muted);
+}
