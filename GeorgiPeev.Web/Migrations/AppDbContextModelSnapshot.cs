@@ -347,6 +347,58 @@ namespace GeorgiPeev.Web.Migrations
                     b.ToTable("photos", (string)null);
                 });
 
+            modelBuilder.Entity("GeorgiPeev.Web.Features.Songs.Song", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_utc");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_published");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("SpotifyUrl")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("spotify_url");
+
+                    b.Property<DateTimeOffset?>("UpdatedUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_utc");
+
+                    b.Property<int?>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
+                    b.Property<string>("YouTubeId")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("you_tube_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_songs");
+
+                    b.HasIndex("IsPublished", "SortOrder")
+                        .HasDatabaseName("ix_songs_is_published_sort_order");
+
+                    b.ToTable("songs", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -788,6 +840,39 @@ namespace GeorgiPeev.Web.Migrations
                         });
 
                     b.Navigation("Alt")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GeorgiPeev.Web.Features.Songs.Song", b =>
+                {
+                    b.OwnsOne("GeorgiPeev.Web.Common.Localized", "Title", b1 =>
+                        {
+                            b1.Property<Guid>("SongId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("Bg")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("title_bg");
+
+                            b1.Property<string>("En")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("title_en");
+
+                            b1.HasKey("SongId");
+
+                            b1.ToTable("songs");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SongId")
+                                .HasConstraintName("fk_songs_songs_id");
+                        });
+
+                    b.Navigation("Title")
                         .IsRequired();
                 });
 

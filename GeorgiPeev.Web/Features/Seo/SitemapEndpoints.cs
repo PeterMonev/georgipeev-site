@@ -36,7 +36,7 @@ internal static class SitemapEndpoints
     /// Ordered as a visitor meets them, which is also roughly their importance.
     /// </summary>
     private static readonly string[] FixedPages =
-        ["", "concerts", "news", "gallery", "about", "contact"];
+        ["", "concerts", "news", "songs", "gallery", "about", "contact"];
 
     private static async Task SitemapAsync(
         HttpContext context,

@@ -7,6 +7,7 @@ using GeorgiPeev.Web.Features.Enquiries;
 using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Photos;
 using GeorgiPeev.Web.Features.Seo;
+using GeorgiPeev.Web.Features.Songs;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
@@ -228,6 +229,8 @@ app.MapAboutEndpoints();
 app.MapAboutAdminEndpoints();
 app.MapEnquiryEndpoints();
 app.MapEnquiryAdminEndpoints();
+app.MapSongEndpoints();
+app.MapSongAdminEndpoints();
 
 // Anything that is not a file and not an API route returns index.html with
 // that page's meta tags in it. From there the React router takes over.

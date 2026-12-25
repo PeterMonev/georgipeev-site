@@ -4,6 +4,7 @@ using GeorgiPeev.Web.Features.Enquiries;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Photos;
+using GeorgiPeev.Web.Features.Songs;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Concert> Concerts => Set<Concert>();
     public DbSet<NewsItem> News => Set<NewsItem>();
     public DbSet<Photo> Photos => Set<Photo>();
+
+    /// <summary>The songs, in the order Georgi puts them.</summary>
+    public DbSet<Song> Songs => Set<Song>();
 
     /// <summary>Requests to sing somewhere, as they arrive from the site.</summary>
     public DbSet<Enquiry> Enquiries => Set<Enquiry>();
