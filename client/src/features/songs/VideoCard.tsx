@@ -30,7 +30,18 @@ const PLACEHOLDER_WIDTH = 200;
  * and the embed uses youtube-nocookie.com so nobody is followed for reading a
  * page of songs.
  */
-export function VideoCard({ song, lang }: { song: SongItem; lang: Lang }) {
+export function VideoCard({
+  song,
+  lang,
+  // The songs page puts these under its own h1, the home page under a section
+  // heading of its own. A heading level is a position in an outline, not a
+  // size, so the card is told where it sits instead of guessing.
+  heading: Heading = "h2",
+}: {
+  song: SongItem;
+  lang: Lang;
+  heading?: "h2" | "h3";
+}) {
   const en = lang === "en";
   const [playing, setPlaying] = useState(false);
   const [still, setStill] = useState(() => BEST(song.youTubeId));
@@ -85,7 +96,7 @@ export function VideoCard({ song, lang }: { song: SongItem; lang: Lang }) {
       </div>
 
       <div className={styles.under}>
-        <h2 className={styles.title}>{title}</h2>
+        <Heading className={styles.title}>{title}</Heading>
 
         {song.spotifyUrl !== null && (
           <a

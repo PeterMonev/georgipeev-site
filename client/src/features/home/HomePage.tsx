@@ -4,6 +4,9 @@ import { formatDate, formatWhenParts } from "../../lib/dates";
 import { useConcerts } from "../concerts/useConcerts";
 import { useGallery } from "../gallery/useGallery";
 import { useNews } from "../news/useNews";
+import songStyles from "../songs/Songs.module.css";
+import { useSongs } from "../songs/useSongs";
+import { VideoCard } from "../songs/VideoCard";
 import styles from "./Home.module.css";
 import { Vinyl } from "./Vinyl";
 
@@ -11,6 +14,7 @@ import { Vinyl } from "./Vinyl";
 const CONCERTS = 3;
 const STORIES = 2;
 const PHOTOS = 6;
+const SONGS = 2;
 
 /**
  * The front door.
@@ -25,6 +29,7 @@ export function HomePage({ lang }: { lang: Lang }) {
   const concerts = useConcerts(lang);
   const news = useNews(lang);
   const gallery = useGallery(lang);
+  const songs = useSongs(lang);
 
   return (
     <>
@@ -98,6 +103,27 @@ export function HomePage({ lang }: { lang: Lang }) {
           </ul>
         )}
       </section>
+
+      {/* Songs before news: someone who has just heard the name wants to hear
+          the voice, not read about it. The cards are the same ones the songs
+          page uses, so they cost a picture each and no player until clicked. */}
+      {songs.status === "ready" && songs.songs.length > 0 && (
+        <section className={styles.block}>
+          <div className={styles.head}>
+            <p className="kicker">{en ? "Songs" : "Песни"}</p>
+            <h2>{en ? "Listen" : "Чуй"}</h2>
+            <Link to="/songs" className={styles.more}>
+              {en ? "All songs" : "Всички песни"}
+            </Link>
+          </div>
+
+          <ul className={songStyles.grid}>
+            {songs.songs.slice(0, SONGS).map((song) => (
+              <VideoCard key={song.youTubeId} song={song} lang={lang} heading="h3" />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {news.status === "ready" && news.stories.length > 0 && (
         <section className={styles.block}>
