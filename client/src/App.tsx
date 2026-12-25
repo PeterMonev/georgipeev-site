@@ -1,13 +1,8 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Route, Routes } from "react-router";
 import type { Lang } from "./api/types";
 import { Layout } from "./components/Layout";
-import { AdminHome } from "./features/admin/AdminHome";
-import { ConcertsPage } from "./features/admin/concerts/ConcertsPage";
-import { EditConcertPage } from "./features/admin/concerts/EditConcertPage";
-import { NewConcertPage } from "./features/admin/concerts/NewConcertPage";
 import { AuthProvider } from "./features/auth/AuthProvider";
-import { ChangePasswordPage } from "./features/auth/ChangePasswordPage";
 import { LoginPage } from "./features/auth/LoginPage";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { ConcertList } from "./features/concerts/ConcertList";
@@ -16,21 +11,34 @@ import { NotFoundPage } from "./features/NotFoundPage";
 import { AboutPage } from "./features/about/AboutPage";
 import { ContactPage } from "./features/contact/ContactPage";
 import { SongsPage } from "./features/songs/SongsPage";
-import { EditSongPage } from "./features/admin/songs/EditSongPage";
-import { NewSongPage } from "./features/admin/songs/NewSongPage";
-import { SongsAdminPage } from "./features/admin/songs/SongsAdminPage";
-import { EnquiriesPage } from "./features/admin/enquiries/EnquiriesPage";
 import { AboutProvider } from "./features/about/AboutProvider";
-import { AboutAdminPage } from "./features/admin/about/AboutAdminPage";
 import { GalleryPage } from "./features/gallery/GalleryPage";
 import { HomePage } from "./features/home/HomePage";
-import { EditStoryPage } from "./features/admin/news/EditStoryPage";
-import { NewsAdminPage } from "./features/admin/news/NewsAdminPage";
-import { NewStoryPage } from "./features/admin/news/NewStoryPage";
-import { EditPhotoPage } from "./features/admin/photos/EditPhotoPage";
-import { PhotosPage } from "./features/admin/photos/PhotosPage";
 import { NewsList } from "./features/news/NewsList";
 import { StoryPage } from "./features/news/StoryPage";
+
+/*
+ * The admin, split off from the rest.
+ *
+ * Nobody visiting the site ever opens it, and until now every one of them
+ * downloaded it anyway: the forms, the picture uploader, the enquiry list.
+ * Each of these arrives only when somebody actually goes to its address.
+ */
+const AdminHome = lazy(() => import("./features/admin/AdminHome").then((m) => ({ default: m.AdminHome })));
+const ConcertsPage = lazy(() => import("./features/admin/concerts/ConcertsPage").then((m) => ({ default: m.ConcertsPage })));
+const EditConcertPage = lazy(() => import("./features/admin/concerts/EditConcertPage").then((m) => ({ default: m.EditConcertPage })));
+const NewConcertPage = lazy(() => import("./features/admin/concerts/NewConcertPage").then((m) => ({ default: m.NewConcertPage })));
+const ChangePasswordPage = lazy(() => import("./features/auth/ChangePasswordPage").then((m) => ({ default: m.ChangePasswordPage })));
+const EditStoryPage = lazy(() => import("./features/admin/news/EditStoryPage").then((m) => ({ default: m.EditStoryPage })));
+const NewsAdminPage = lazy(() => import("./features/admin/news/NewsAdminPage").then((m) => ({ default: m.NewsAdminPage })));
+const NewStoryPage = lazy(() => import("./features/admin/news/NewStoryPage").then((m) => ({ default: m.NewStoryPage })));
+const EditPhotoPage = lazy(() => import("./features/admin/photos/EditPhotoPage").then((m) => ({ default: m.EditPhotoPage })));
+const PhotosPage = lazy(() => import("./features/admin/photos/PhotosPage").then((m) => ({ default: m.PhotosPage })));
+const AboutAdminPage = lazy(() => import("./features/admin/about/AboutAdminPage").then((m) => ({ default: m.AboutAdminPage })));
+const EnquiriesPage = lazy(() => import("./features/admin/enquiries/EnquiriesPage").then((m) => ({ default: m.EnquiriesPage })));
+const SongsAdminPage = lazy(() => import("./features/admin/songs/SongsAdminPage").then((m) => ({ default: m.SongsAdminPage })));
+const NewSongPage = lazy(() => import("./features/admin/songs/NewSongPage").then((m) => ({ default: m.NewSongPage })));
+const EditSongPage = lazy(() => import("./features/admin/songs/EditSongPage").then((m) => ({ default: m.EditSongPage })));
 
 export default function App() {
   const [lang, setLang] = useState<Lang>("bg");
@@ -41,6 +49,9 @@ export default function App() {
           the links on every page, and the about page shows both. */}
       <AboutProvider lang={lang}>
         <Layout lang={lang} onLang={setLang}>
+          {/* While an admin screen is being fetched. A visitor never sees this:
+            everything they can reach is in the first download. */}
+        <Suspense fallback={<p>{lang === "en" ? "Loading…" : "Зарежда се…"}</p>}>
           <Routes>
             <Route path="/" element={<HomePage lang={lang} />} />
 
@@ -84,6 +95,7 @@ export default function App() {
 
             <Route path="*" element={<NotFoundPage lang={lang} />} />
           </Routes>
+        </Suspense>
         </Layout>
       </AboutProvider>
     </AuthProvider>
