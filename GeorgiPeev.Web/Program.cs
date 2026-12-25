@@ -231,6 +231,10 @@ app.MapEnquiryAdminEndpoints();
 
 // Anything that is not a file and not an API route returns index.html with
 // that page's meta tags in it. From there the React router takes over.
+// Before the fallback: these are real files to a crawler, not pages of the
+// app, and the fallback would otherwise hand them the HTML.
+app.MapSitemapEndpoints();
+
 app.MapSeoFallback();
 
 await app.RunAsync();
