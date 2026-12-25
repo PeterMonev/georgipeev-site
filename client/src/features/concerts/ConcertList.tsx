@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../lib/usePageTitle";
 import { Link } from "react-router";
 import type { Lang } from "../../api/types";
 import styles from "./ConcertList.module.css";
@@ -7,6 +8,7 @@ import { useConcerts } from "./useConcerts";
 export function ConcertList({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const state = useConcerts(lang);
+  usePageTitle(en ? "Concerts" : "Концерти", lang);
 
   return (
     <section>

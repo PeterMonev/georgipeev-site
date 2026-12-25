@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../lib/usePageTitle";
 import type { Lang } from "../../api/types";
 import { useGallery } from "../gallery/useGallery";
 import styles from "./About.module.css";
@@ -8,6 +9,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const state = useAboutData();
   const gallery = useGallery(lang);
+  usePageTitle(en ? "About" : "За мен", lang);
 
   // The portrait is simply the first picture in the gallery — the one Georgi
   // has already put first. A second place to upload a photograph would be a

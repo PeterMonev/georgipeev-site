@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../lib/usePageTitle";
 import { useState } from "react";
 import type { Lang, PhotoItem } from "../../api/types";
 import styles from "./Gallery.module.css";
@@ -7,6 +8,7 @@ import { useGallery } from "./useGallery";
 export function GalleryPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const state = useGallery(lang);
+  usePageTitle(en ? "Gallery" : "Галерия", lang);
   const [open, setOpen] = useState<number | null>(null);
 
   function step(photos: PhotoItem[], delta: 1 | -1) {

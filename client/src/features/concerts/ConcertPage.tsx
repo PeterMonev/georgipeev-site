@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../lib/usePageTitle";
 import { Link, useParams } from "react-router";
 import type { Lang } from "../../api/types";
 import styles from "../../styles/article.module.css";
@@ -14,6 +15,13 @@ export function ConcertPage({ lang }: { lang: Lang }) {
   const { slug } = useParams<{ slug: string }>();
 
   const state = useConcert(slug, lang);
+
+  // null while it loads: the tab keeps its old name for a moment rather than
+  // flashing the site name and changing again.
+  usePageTitle(
+    state.status === "ready" ? `${state.concert.venue}, ${state.concert.city}` : null,
+    lang,
+  );
 
   const back = (
     <Link to="/" className={styles.back}>

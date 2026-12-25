@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../lib/usePageTitle";
 import { Link } from "react-router";
 import type { Lang } from "../../api/types";
 import { formatDate } from "../../lib/dates";
@@ -7,6 +8,7 @@ import { useNews } from "./useNews";
 export function NewsList({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const state = useNews(lang);
+  usePageTitle(en ? "News" : "Новини", lang);
 
   return (
     <section>

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import type { Lang } from "../api/types";
 import { Links } from "../features/about/Links";
@@ -24,10 +24,23 @@ export function Layout({
   // The about page carries the links in its own text; repeating them a few
   // centimetres lower would read as a mistake rather than as a second chance.
   const linksBelong = useLocation().pathname !== "/about";
+
+  useEffect(() => {
+    // The page is in whichever language the switch says. A document that
+    // claims Bulgarian while showing English is read out in the wrong accent
+    // by a screen reader and offered for translation by the wrong browsers.
+    document.documentElement.lang = lang;
+  }, [lang]);
   const en = lang === "en";
 
   return (
     <>
+      {/* The first thing the keyboard reaches: a way past six navigation
+          links, on every page. Off the screen until it is focused. */}
+      <a href="#main" className={styles.skip}>
+        {en ? "Skip to the content" : "Към съдържанието"}
+      </a>
+
       <header className={styles.header}>
         <div className={styles.bar}>
           <Link to="/" className={styles.brand}>
@@ -59,7 +72,7 @@ export function Layout({
         </div>
       </header>
 
-      <main className={styles.main}>{children}</main>
+      <main id="main" className={styles.main}>{children}</main>
 
       <footer className={styles.footer}>
         {/* Where to listen, on every page. Absent until Georgi has set one. */}
