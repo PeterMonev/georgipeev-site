@@ -13,6 +13,8 @@ import { RequireAuth } from "./features/auth/RequireAuth";
 import { ConcertList } from "./features/concerts/ConcertList";
 import { ConcertPage } from "./features/concerts/ConcertPage";
 import { AboutPage } from "./features/about/AboutPage";
+import { ContactPage } from "./features/contact/ContactPage";
+import { EnquiriesPage } from "./features/admin/enquiries/EnquiriesPage";
 import { AboutProvider } from "./features/about/AboutProvider";
 import { AboutAdminPage } from "./features/admin/about/AboutAdminPage";
 import { GalleryPage } from "./features/gallery/GalleryPage";
@@ -48,6 +50,8 @@ export default function App() {
 
             <Route path="/about" element={<AboutPage lang={lang} />} />
 
+            <Route path="/contact" element={<ContactPage lang={lang} />} />
+
             <Route path="/admin/login" element={<LoginPage lang={lang} />} />
 
             {/* Everything nested here renders only for a signed-in user.
@@ -63,6 +67,7 @@ export default function App() {
               <Route path="/admin/news/new" element={<NewStoryPage lang={lang} />} />
               <Route path="/admin/news/:id" element={<EditStoryPage lang={lang} />} />
               <Route path="/admin/about" element={<AboutAdminPage lang={lang} />} />
+              <Route path="/admin/enquiries" element={<EnquiriesPage lang={lang} />} />
               <Route path="/admin/photos" element={<PhotosPage lang={lang} />} />
               <Route path="/admin/photos/:id" element={<EditPhotoPage lang={lang} />} />
             </Route>

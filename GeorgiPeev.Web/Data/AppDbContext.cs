@@ -1,5 +1,6 @@
 using GeorgiPeev.Web.Features.About;
 using GeorgiPeev.Web.Features.Auth;
+using GeorgiPeev.Web.Features.Enquiries;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Photos;
@@ -15,6 +16,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Concert> Concerts => Set<Concert>();
     public DbSet<NewsItem> News => Set<NewsItem>();
     public DbSet<Photo> Photos => Set<Photo>();
+
+    /// <summary>Requests to sing somewhere, as they arrive from the site.</summary>
+    public DbSet<Enquiry> Enquiries => Set<Enquiry>();
 
     /// <summary>The biography and the links: one row, always.</summary>
     public DbSet<SiteProfile> Profile => Set<SiteProfile>();
