@@ -64,6 +64,12 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
         // below are configuration, exactly like User Secrets would be.
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Db", _postgres.GetConnectionString());
+
+        // Every request in a test comes from the same nowhere, so they all land
+        // in one rate-limiting partition. The ceiling is lifted here rather
+        // than switched off, so the middleware is still in the pipeline being
+        // exercised.
+        builder.UseSetting("Enquiries:PerWindow", "1000");
         builder.UseSetting("Admins:0:Email", AdminEmail);
         builder.UseSetting("Admins:0:Password", AdminPassword);
         // The developer's User Secrets may point at R2; tests always use the disk.

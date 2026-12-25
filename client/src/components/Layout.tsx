@@ -41,6 +41,7 @@ export function Layout({
             <NavLink to="/news">{en ? "News" : "Новини"}</NavLink>
             <NavLink to="/gallery">{en ? "Gallery" : "Галерия"}</NavLink>
             <NavLink to="/about">{en ? "About" : "За мен"}</NavLink>
+            <NavLink to="/contact">{en ? "Booking" : "Запитване"}</NavLink>
             {state.status === "signedIn" && (
               <NavLink to="/admin">{en ? "Admin" : "Админ"}</NavLink>
             )}

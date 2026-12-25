@@ -1,0 +1,53 @@
+/* The booking form. */
+
+.page {
+  padding-block: clamp(18px, 3vw, 40px);
+  /* A form is read and filled in one column; a wide one is harder, not easier. */
+  max-width: 640px;
+}
+
+.head {
+  margin-bottom: clamp(16px, 2.4vw, 28px);
+
+  & h1 {
+    margin: 0 0 10px;
+    font-family: var(--display);
+    font-size: var(--fs-7);
+    font-weight: var(--w-reg);
+    line-height: 1.08;
+  }
+}
+
+.lede {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--fs-3);
+  line-height: 1.6;
+}
+
+/*
+ * The honeypot, taken out of the page without display:none.
+ *
+ * Some scripts skip a field that is display:none or hidden, because that is
+ * the obvious trap. This one is a real, laid-out field that simply cannot be
+ * reached or seen: off the screen, no size on the page, and already hidden
+ * from screen readers and the tab order in the markup.
+ */
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.thanks {
+  margin: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  color: var(--text);
+  font-size: var(--fs-4);
+  line-height: 1.5;
+}

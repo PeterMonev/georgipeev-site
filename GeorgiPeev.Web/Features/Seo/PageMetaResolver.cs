@@ -39,6 +39,11 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
 
             ["about"] => await AboutAsync(cancellationToken),
 
+            ["contact"] => new PageMeta(
+                $"Запитване за участие — {SiteName}",
+                "Сватба, градски празник или фирмена вечер: попитайте Георги Пеев за свободна дата.",
+                await SiteImageAsync(cancellationToken)),
+
             ["gallery"] => new PageMeta($"Галерия — {SiteName}", "Снимки от концерти, студио и кулиси.", await SiteImageAsync(cancellationToken)),
 
             // The admin is a private tool. It must never appear in a search result.

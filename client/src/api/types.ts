@@ -208,3 +208,33 @@ export type AboutInput = {
   facebookUrl: string | null;
   version: number;
 };
+
+/** Mirrors GeorgiPeev.Web.Features.Enquiries.EnquiryInput — what the form sends. */
+export type EnquiryInput = {
+  name: string;
+  email: string;
+  phone: string | null;
+  /** ISO 8601, or nothing: most people ask before the date is settled. */
+  eventDate: string | null;
+  message: string;
+  /** The honeypot. Always empty when a person fills the form in. */
+  website: string | null;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.Enquiries.EnquiryItem. */
+export type EnquiryItem = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  eventDate: string | null;
+  message: string;
+  isRead: boolean;
+  createdUtc: string;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.Enquiries.EnquiryList. */
+export type EnquiryList = {
+  enquiries: EnquiryItem[];
+  unread: number;
+};

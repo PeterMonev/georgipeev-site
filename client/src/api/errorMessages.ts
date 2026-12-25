@@ -49,6 +49,14 @@ const messages: Partial<Record<string, Record<Lang, string>>> = {
     bg: "Само малки латински букви, цифри и тирета: 2026-10-12-burgas.",
     en: "Lowercase Latin letters, digits and hyphens only: 2026-10-12-burgas.",
   },
+  InvalidEmail: {
+    bg: "Това не прилича на имейл адрес.",
+    en: "That does not look like an email address.",
+  },
+  TooShort: {
+    bg: "Текстът е твърде кратък.",
+    en: "The text is too short.",
+  },
   InvalidUrl: {
     bg: "Това не е валиден адрес. Трябва да започва с http:// или https://.",
     en: "Not a valid address. It must start with http:// or https://.",

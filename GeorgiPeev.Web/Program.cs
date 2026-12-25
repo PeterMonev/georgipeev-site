@@ -1,16 +1,18 @@
+using System.Threading.RateLimiting;
 using GeorgiPeev.Web.Data;
 using GeorgiPeev.Web.Features.About;
 using GeorgiPeev.Web.Features.Auth;
 using GeorgiPeev.Web.Features.Concerts;
+using GeorgiPeev.Web.Features.Enquiries;
 using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Photos;
 using GeorgiPeev.Web.Features.Seo;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-
+using Microsoft.Extensions.FileProviders;
 var builder = WebApplication.CreateBuilder(args);
 
 // ---- services: everything registered here must come before Build() ----
@@ -80,6 +82,35 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddAuthorization();
+
+// A ceiling on the one endpoint strangers may write to.
+//
+// Counted per address, not for the site as a whole: a single shared window
+// would let one script lock everybody else out of the form for ten minutes,
+// which is a denial of service rather than a defence against one. Behind
+// Render the real address arrives in X-Forwarded-For, which the forwarded
+// headers middleware above has already turned into the connection address.
+//
+// Five in ten minutes is far more than anyone booking a concert needs and far
+// less than a script wants. The number is configurable because the right one
+// depends on the site, and because the tests need it out of the way.
+var enquiriesPerWindow = builder.Configuration.GetValue("Enquiries:PerWindow", 5);
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(EnquiryEndpoints.RateLimit, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            // No address at all (a direct call in a test) is one partition of
+            // its own rather than an exemption.
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = enquiriesPerWindow,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+            }));
+});
 
 // Pictures: one interface, two homes. The disk while developing, Cloudflare
 // R2 in production — chosen by Photos:Storage. Choosing R2 without its keys
@@ -177,6 +208,10 @@ if (app.Services.GetRequiredService<IPhotoStorage>() is DiskPhotoStorage disk)
 
 // Order matters: authentication decodes the cookie into a principal,
 // authorization then checks it against RequireAuthorization on each endpoint.
+// Before authentication: a request that is over the limit is turned away
+// without the work of reading a cookie or touching the database.
+app.UseRateLimiter();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -191,6 +226,8 @@ app.MapPhotoEndpoints();
 app.MapPhotoAdminEndpoints();
 app.MapAboutEndpoints();
 app.MapAboutAdminEndpoints();
+app.MapEnquiryEndpoints();
+app.MapEnquiryAdminEndpoints();
 
 // Anything that is not a file and not an API route returns index.html with
 // that page's meta tags in it. From there the React router takes over.
