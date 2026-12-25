@@ -238,3 +238,45 @@ export type EnquiryList = {
   enquiries: EnquiryItem[];
   unread: number;
 };
+
+/** Mirrors GeorgiPeev.Web.Features.Songs.SongItem. */
+export type SongItem = {
+  title: string;
+  /** The video id, not an address: the page builds both the still and the embed from it. */
+  youTubeId: string;
+  spotifyUrl: string | null;
+  year: number | null;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.Songs.SongAdminListItem. */
+export type SongAdminListItem = {
+  id: string;
+  title: string;
+  youTubeId: string;
+  year: number | null;
+  sortOrder: number;
+  isPublished: boolean;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.Songs.SongAdminDetail. */
+export type SongAdminDetail = {
+  id: string;
+  title: Localized;
+  youTubeId: string;
+  spotifyUrl: string | null;
+  year: number | null;
+  sortOrder: number;
+  isPublished: boolean;
+  version: number;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.Songs.SongInput. */
+export type SongInput = {
+  title: Localized;
+  /** A YouTube address or a bare id; the server keeps only the id. */
+  youTube: string;
+  spotifyUrl: string | null;
+  year: number | null;
+  isPublished: boolean;
+  version: number;
+};

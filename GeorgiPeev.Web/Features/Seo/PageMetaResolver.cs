@@ -39,6 +39,11 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
 
             ["about"] => await AboutAsync(cancellationToken),
 
+            ["songs"] => new PageMeta(
+                $"Песни — {SiteName}",
+                "Песните на Георги Пеев: видеа и записи.",
+                await SiteImageAsync(cancellationToken)),
+
             ["contact"] => new PageMeta(
                 $"Запитване за участие — {SiteName}",
                 "Сватба, градски празник или фирмена вечер: попитайте Георги Пеев за свободна дата.",

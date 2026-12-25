@@ -39,6 +39,7 @@ export function Layout({
           <nav className={styles.nav}>
             <NavLink to="/concerts">{en ? "Concerts" : "Концерти"}</NavLink>
             <NavLink to="/news">{en ? "News" : "Новини"}</NavLink>
+            <NavLink to="/songs">{en ? "Songs" : "Песни"}</NavLink>
             <NavLink to="/gallery">{en ? "Gallery" : "Галерия"}</NavLink>
             <NavLink to="/about">{en ? "About" : "За мен"}</NavLink>
             <NavLink to="/contact">{en ? "Booking" : "Запитване"}</NavLink>

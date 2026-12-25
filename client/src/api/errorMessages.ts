@@ -57,6 +57,10 @@ const messages: Partial<Record<string, Record<Lang, string>>> = {
     bg: "Текстът е твърде кратък.",
     en: "The text is too short.",
   },
+  InvalidYouTube: {
+    bg: "Това не е адрес на видео в YouTube.",
+    en: "That is not a YouTube video address.",
+  },
   InvalidUrl: {
     bg: "Това не е валиден адрес. Трябва да започва с http:// или https://.",
     en: "Not a valid address. It must start with http:// or https://.",

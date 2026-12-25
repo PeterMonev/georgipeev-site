@@ -14,6 +14,10 @@ import { ConcertList } from "./features/concerts/ConcertList";
 import { ConcertPage } from "./features/concerts/ConcertPage";
 import { AboutPage } from "./features/about/AboutPage";
 import { ContactPage } from "./features/contact/ContactPage";
+import { SongsPage } from "./features/songs/SongsPage";
+import { EditSongPage } from "./features/admin/songs/EditSongPage";
+import { NewSongPage } from "./features/admin/songs/NewSongPage";
+import { SongsAdminPage } from "./features/admin/songs/SongsAdminPage";
 import { EnquiriesPage } from "./features/admin/enquiries/EnquiriesPage";
 import { AboutProvider } from "./features/about/AboutProvider";
 import { AboutAdminPage } from "./features/admin/about/AboutAdminPage";
@@ -46,6 +50,8 @@ export default function App() {
             <Route path="/news" element={<NewsList lang={lang} />} />
             <Route path="/news/:slug" element={<StoryPage lang={lang} />} />
 
+            <Route path="/songs" element={<SongsPage lang={lang} />} />
+
             <Route path="/gallery" element={<GalleryPage lang={lang} />} />
 
             <Route path="/about" element={<AboutPage lang={lang} />} />
@@ -68,6 +74,9 @@ export default function App() {
               <Route path="/admin/news/:id" element={<EditStoryPage lang={lang} />} />
               <Route path="/admin/about" element={<AboutAdminPage lang={lang} />} />
               <Route path="/admin/enquiries" element={<EnquiriesPage lang={lang} />} />
+              <Route path="/admin/songs" element={<SongsAdminPage lang={lang} />} />
+              <Route path="/admin/songs/new" element={<NewSongPage lang={lang} />} />
+              <Route path="/admin/songs/:id" element={<EditSongPage lang={lang} />} />
               <Route path="/admin/photos" element={<PhotosPage lang={lang} />} />
               <Route path="/admin/photos/:id" element={<EditPhotoPage lang={lang} />} />
             </Route>
