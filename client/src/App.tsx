@@ -12,6 +12,7 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { ConcertList } from "./features/concerts/ConcertList";
 import { ConcertPage } from "./features/concerts/ConcertPage";
+import { NotFoundPage } from "./features/NotFoundPage";
 import { AboutPage } from "./features/about/AboutPage";
 import { ContactPage } from "./features/contact/ContactPage";
 import { SongsPage } from "./features/songs/SongsPage";
@@ -81,10 +82,7 @@ export default function App() {
               <Route path="/admin/photos/:id" element={<EditPhotoPage lang={lang} />} />
             </Route>
 
-            <Route
-              path="*"
-              element={<h2>{lang === "en" ? "Page not found" : "Страницата я няма"}</h2>}
-            />
+            <Route path="*" element={<NotFoundPage lang={lang} />} />
           </Routes>
         </Layout>
       </AboutProvider>

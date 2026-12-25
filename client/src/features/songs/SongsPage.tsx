@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../lib/usePageTitle";
 import type { Lang } from "../../api/types";
 import styles from "./Songs.module.css";
 import { useSongs } from "./useSongs";
@@ -6,6 +7,7 @@ import { VideoCard } from "./VideoCard";
 export function SongsPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const state = useSongs(lang);
+  usePageTitle(en ? "Songs" : "Песни", lang);
 
   return (
     <section className={styles.page}>

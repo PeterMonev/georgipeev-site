@@ -1,3 +1,4 @@
+import { usePageTitle } from "../../lib/usePageTitle";
 import { Link, useParams } from "react-router";
 import type { Lang } from "../../api/types";
 import { formatDate } from "../../lib/dates";
@@ -8,6 +9,8 @@ export function StoryPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { slug } = useParams<{ slug: string }>();
   const state = useStory(slug, lang);
+
+  usePageTitle(state.status === "ready" ? state.story.title : null, lang);
 
   const back = (
     <Link to="/news" className={styles.back}>

@@ -5,6 +5,7 @@ import { translateErrors } from "../../api/errorMessages";
 import type { EnquiryInput, Lang } from "../../api/types";
 import { FieldError } from "../../components/FieldError";
 import { fromSofiaLocal } from "../../lib/sofiaTime";
+import { usePageTitle } from "../../lib/usePageTitle";
 import f from "../../styles/form.module.css";
 import styles from "./Contact.module.css";
 
@@ -41,6 +42,8 @@ export function ContactPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const [values, setValues] = useState<Values>(empty);
   const [outcome, setOutcome] = useState<Outcome>({ status: "idle" });
+
+  usePageTitle(en ? "Booking" : "Запитване", lang);
 
   const errors: FieldErrors = outcome.status === "failed" ? outcome.errors : {};
 
