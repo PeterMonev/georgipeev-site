@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Threading.RateLimiting;
 using GeorgiPeev.Web.Data;
 using GeorgiPeev.Web.Features.About;
@@ -13,6 +14,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 var builder = WebApplication.CreateBuilder(args);
@@ -131,6 +133,43 @@ builder.Services.AddRateLimiter(options =>
 // What the form collects is not kept for ever: see EnquiryRetention.
 builder.Services.AddHostedService<EnquiryRetention>();
 
+// Scripts, styles and pages travel packed: the site's own script goes from 270
+// kilobytes to 85, and on a phone in a concert hall that is the difference
+// between seeing the site and waiting for it. Pictures and fonts are packed
+// already.
+//
+// The list is written out rather than taken from the defaults, for what is NOT
+// on it: JSON. How well an answer packs says something about what is in it, so
+// one that holds a secret next to text an attacker chose can be guessed a
+// letter at a time by watching its size (the attack is called BREACH, and it is
+// why https has to be asked for by name below). Our secrets live behind the
+// admin's cookie, and every one of them leaves as JSON. Nothing listed here
+// holds any: these are the same bytes for everybody who asks.
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes =
+    [
+        "text/html",
+        "text/css",
+        "text/javascript",
+        "text/plain",
+        "application/xml",
+        "image/svg+xml",
+        "application/manifest+json",
+    ];
+});
+
+// The default is the fastest level, meant for answers that are made anew each
+// time. Ours are mostly files a browser then keeps for a year, so the few extra
+// milliseconds are paid once. The smallest size of all is another matter: on a
+// fast computer it took the same script 370 milliseconds instead of 8, and the
+// free server has a tenth of a processor.
+builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Optimal);
+builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Optimal);
+
 // Pictures: one interface, two homes. The disk while developing, Cloudflare
 // R2 in production — chosen by Photos:Storage. Choosing R2 without its keys
 // is refused at start-up, not discovered at the first upload.
@@ -202,6 +241,10 @@ forwarded.KnownIPNetworks.Clear();
 forwarded.KnownProxies.Clear();
 app.UseForwardedHeaders(forwarded);
 
+// Ahead of everything that answers, files included: it works by standing between
+// them and the browser, and cannot pack what has already gone past it.
+app.UseResponseCompression();
+
 // Wherever the accounts are configured, not only in development: on the
 // server they arrive as environment variables and have to become real accounts
 // on the first deployment, or nobody can sign in to the admin at all. The
@@ -222,6 +265,10 @@ app.MapGet("/healthz", (TimeProvider clock) =>
 // Vite puts a hash of the contents in the name of everything under /assets, so
 // a file there never changes and may be kept for a year: a new deployment asks
 // for new names. The fonts are the reason to care, being the heaviest of them.
+//
+// What lies under /art is named by hand, so a new picture can arrive under an
+// old name. A day is long enough to turn pages without asking again, and short
+// enough for everyone to see the new one tomorrow.
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = context =>
@@ -229,6 +276,10 @@ app.UseStaticFiles(new StaticFileOptions
         if (context.Context.Request.Path.StartsWithSegments("/assets"))
         {
             context.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+        }
+        else if (context.Context.Request.Path.StartsWithSegments("/art"))
+        {
+            context.Context.Response.Headers.CacheControl = "public,max-age=86400";
         }
     },
 });
