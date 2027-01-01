@@ -113,6 +113,12 @@ h3 {
   outline-offset: 3px;
 }
 
+/* A new page is given the focus so that it is read out from its beginning. A
+   ring round the whole of it would say that it can be pressed. */
+#main:focus-visible {
+  outline: none;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--accent) 32%, transparent);
   color: var(--text);

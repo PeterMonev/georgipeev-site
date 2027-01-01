@@ -193,6 +193,8 @@
 
 /* On a ticket with nothing printed on it yet. */
 .blank {
+  margin: 0;
+  font-family: var(--display);
   font-size: calc(var(--cm) * 1.3);
   letter-spacing: -0.02em;
   line-height: 1.08;

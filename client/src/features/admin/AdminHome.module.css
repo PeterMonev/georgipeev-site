@@ -192,7 +192,9 @@
     border: 1px solid var(--line);
     border-radius: var(--r);
     background: var(--tint);
-    line-height: 1.25;
+    font-family: var(--display);
+    font-size: var(--fs-4);
+    line-height: 1.2;
     transition:
       border-color var(--t-col) var(--ez),
       background var(--t-col) var(--ez);

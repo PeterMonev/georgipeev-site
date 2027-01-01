@@ -32,45 +32,10 @@
   opacity: 0.38;
 }
 
-/* ---------- a concert: the row in the list of dates ---------- */
-
-.gig {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
-  padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: var(--r-sm);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 15%, transparent),
-    color-mix(in srgb, var(--pink) 7%, transparent) 45%,
-    transparent 80%
-  );
-}
-
-.when {
-  font-variant-numeric: tabular-nums;
-
-  & strong {
-    display: block;
-    font-family: var(--display);
-    font-size: 42px;
-    font-weight: var(--w-reg);
-    line-height: 0.92;
-  }
-
-  & span {
-    display: block;
-    margin-top: 6px;
-    color: var(--dim);
-    font-family: var(--mono);
-    font-size: var(--fs-0);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
+/* A thing from the site, at its own size. The ticket throws its shadow as far
+   as the padding round it, and asks for it by this name. */
+.real {
+  --pad: clamp(16px, 2vw, 22px);
 }
 
 .title {
@@ -97,20 +62,6 @@
   white-space: pre-wrap;
 }
 
-/* A picture of a button: there is nothing to press in a preview. */
-.button {
-  display: inline-block;
-  margin-top: 16px;
-  padding: 10px 20px;
-  border: 1px solid var(--brd-2);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  font-family: var(--mono);
-  font-size: var(--fs-0);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
 /* ---------- a story: its card in the news ---------- */
 
 .story {
@@ -127,52 +78,4 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
-}
-
-/* ---------- a song: the still from its video ---------- */
-
-.still {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  background: var(--bg-2);
-  color: var(--muted);
-
-  & img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  & > span {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 54px;
-    height: 38px;
-    border-radius: 11px;
-    background: rgba(16, 8, 20, 0.74);
-
-    &::after {
-      content: "";
-      border: solid transparent;
-      border-width: 8px 0 8px 14px;
-      border-left-color: #fff;
-    }
-  }
-}
-
-.under {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 14px;
-  margin-top: 12px;
 }

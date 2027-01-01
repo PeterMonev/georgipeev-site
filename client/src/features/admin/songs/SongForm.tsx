@@ -7,7 +7,8 @@ import f from "../../../styles/adminForm.module.css";
 import { Section, TextField } from "../ui/Field";
 import { LocalizedField } from "../ui/LocalizedField";
 import { Preview, Written } from "../ui/Preview";
-import p from "../ui/Preview.module.css";
+import { BlankSleeve } from "../../songs/BlankSleeve";
+import { Sleeve } from "../../songs/Sleeve";
 import { SaveBar } from "../ui/SaveBar";
 import { Switch } from "../ui/Switch";
 import { cleanUrl, isUrl } from "../ui/url";
@@ -149,25 +150,28 @@ export function SongForm({ lang, song }: { lang: Lang; song?: SongAdminDetail })
 
       <Preview lang={lang}>
         {(read, shown) => (
-          <>
-            <div className={p.still}>
-              {video !== null && (
-                // Keyed by the video: another address is another picture, not
-                // the old one until the new one has loaded.
-                <img key={video} src={`https://i.ytimg.com/vi/${video}/hqdefault.jpg`} alt="" />
-              )}
-              <span aria-hidden="true" />
-            </div>
-            <div className={p.under}>
-              <div className={p.title}>
+          // The sleeve from the site itself, to be looked at only: played
+          // here, it would take the sound and the focus away from the form.
+          <div inert>
+            {video === null ? (
+              <BlankSleeve>
                 <Written text={read(values.title)} instead={shown === "en" ? "Title" : "Заглавие"} />
-                {values.year !== "" && <> ({values.year})</>}
-              </div>
-              {values.spotifyUrl.trim() !== "" && (
-                <p className={p.line}>{shown === "en" ? "Listen on Spotify" : "Чуй в Spotify"}</p>
-              )}
-            </div>
-          </>
+              </BlankSleeve>
+            ) : (
+              <Sleeve
+                // Another address is another picture, not the old one until the
+                // new one has loaded.
+                key={video}
+                lang={shown}
+                song={{
+                  youTubeId: video,
+                  title: read(values.title) || (shown === "en" ? "Title" : "Заглавие"),
+                  spotifyUrl: values.spotifyUrl.trim() || null,
+                  year: values.year === "" ? null : Number(values.year),
+                }}
+              />
+            )}
+          </div>
         )}
       </Preview>
 

@@ -15,10 +15,13 @@ export function Ticket({
   concert,
   lang,
   heading: Heading = "h2",
+  shape,
 }: {
   concert: ConcertListItem;
   lang: Lang;
   heading?: "h2" | "h3";
+  /** As in TicketCard: lying when there is room, or always standing. */
+  shape?: "auto" | "tall";
 }) {
   const en = lang === "en";
   // Read once: a rendering has to come out the same every time it is run.
@@ -31,6 +34,7 @@ export function Ticket({
   return (
     <article>
       <TicketCard
+        shape={shape}
         body={{
           to: page,
           print: (
