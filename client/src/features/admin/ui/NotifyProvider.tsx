@@ -38,12 +38,12 @@ export function NotifyProvider({ lang, children }: { lang: Lang; children: React
     <NotifyContext value={notify}>
       {children}
       {/* Out of the page, so nothing around the page can clip it or cover it.
-          The list is always there and only its items come and go: a screen
+          The place is always there and only the notes come and go: a screen
           reader announces what appears in a region it already knows. */}
       {createPortal(
-        <ul className={styles.notes} role="status" aria-live="polite">
+        <div className={styles.notes} role="status">
           {notes.map((note) => (
-            <li key={note.id} className={`${styles.note} ${note.tone === "bad" ? styles.bad : ""}`}>
+            <p key={note.id} className={`${styles.note} ${note.tone === "bad" ? styles.bad : ""}`}>
               <Icon name={note.tone === "bad" ? "warning" : "check"} />
               <span>{note.text}</span>
               <button
@@ -53,9 +53,9 @@ export function NotifyProvider({ lang, children }: { lang: Lang; children: React
               >
                 <Icon name="close" size={16} />
               </button>
-            </li>
+            </p>
           ))}
-        </ul>,
+        </div>,
         document.body,
       )}
     </NotifyContext>

@@ -178,7 +178,7 @@ export function Layout({
           )}
 
           <div className={styles.print}>
-            <small>© {new Date().getFullYear()} Георги Пеев</small>
+            <small>© {new Date().getFullYear()} {en ? "Georgi Peev" : "Георги Пеев"}</small>
             <Link to="/privacy">{en ? "Privacy" : "Лични данни"}</Link>
           </div>
         </div>

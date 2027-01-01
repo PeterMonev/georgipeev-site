@@ -31,6 +31,8 @@ export function morph(from: HTMLElement | null, change: () => void, to: () => HT
   // Says what kind of change this is, so that the page's own transitions and
   // this one can each be styled without touching the other.
   document.documentElement.dataset.morph = "photo";
+  // A page still being turned is cut short by this, and it is no longer that.
+  delete document.documentElement.dataset.turning;
 
   const transition = document.startViewTransition(() => {
     from.style.viewTransitionName = "";

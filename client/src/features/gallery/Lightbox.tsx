@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
+import { guardHistory } from "../../lib/historyGuard";
 import { clamp, wantsCalm } from "../../lib/motion";
 import type { Lang, PhotoItem } from "../../api/types";
 import styles from "./Lightbox.module.css";
@@ -68,6 +69,36 @@ export function Lightbox({
     move(0, 0);
   }, [place]);
 
+  // On a phone "back" puts the large photograph away; it must not take the
+  // visitor out of the gallery. So opening it adds a step to the history, and
+  // every way of closing it is a step back. The router is never told: for it
+  // nothing has happened, the address is the same.
+  const putDown = useRef(() => {});
+  useEffect(() => {
+    putDown.current = () => onClose(index);
+  });
+  useEffect(() => {
+    // A moment later, when the page behind has its title: the browser writes
+    // the title down with each step, and shows it again on the way back.
+    queueMicrotask(() => {
+      const state = window.history.state as { looking?: boolean } | null;
+      if (!state?.looking) window.history.pushState({ ...state, looking: true }, "");
+    });
+
+    return guardHistory((event) => {
+      event.stopImmediatePropagation();
+      putDown.current();
+    });
+  }, []);
+
+  // Once only: a second step back, from an impatient finger, would leave.
+  const leaving = useRef(false);
+  function close() {
+    if (leaving.current) return;
+    leaving.current = true;
+    window.history.back();
+  }
+
   useEffect(() => {
     const element = dialog.current;
     if (element === null) return;
@@ -125,7 +156,7 @@ export function Lightbox({
       move(single ? x * 0.2 : x, y);
     },
     onTurn: (step) => (single ? glide(0, 0) : turn(step)),
-    onPutDown: () => onClose(index),
+    onPutDown: close,
     onLetGo: () => {
       if (going.current === 0) glide(0, 0);
     },
@@ -143,7 +174,7 @@ export function Lightbox({
 
   function handleClick(event: MouseEvent<HTMLDialogElement>) {
     // Beside the picture, and not on it or on a button, is the way out.
-    if (!(event.target as Element).closest("button, img, figcaption")) onClose(index);
+    if (!(event.target as Element).closest("button, img, figcaption")) close();
   }
 
   const name = photo.alt === "" ? (en ? "Photograph" : "Снимка") : photo.alt;
@@ -160,11 +191,11 @@ export function Lightbox({
       // has to travel back before the dialog can be gone.
       onCancel={(event) => {
         event.preventDefault();
-        onClose(index);
+        close();
       }}
       // A browser may refuse to have Escape cancelled twice in a row and close
       // it by itself. Then the page has to follow.
-      onClose={() => onClose(index)}
+      onClose={close}
     >
       <div className={styles.dark} aria-hidden="true">
         {/* The room takes its light from the photograph. The smallest file is
@@ -236,7 +267,7 @@ export function Lightbox({
         )}
       </div>
 
-      <button type="button" className={styles.close} onClick={() => onClose(index)} aria-label={en ? "Close" : "Затвори"}>
+      <button type="button" className={styles.close} onClick={close} aria-label={en ? "Close" : "Затвори"}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="m6 6 12 12M18 6 6 18" />
         </svg>

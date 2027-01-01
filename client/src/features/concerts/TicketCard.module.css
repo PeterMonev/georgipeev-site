@@ -14,7 +14,7 @@
      and whatever the screen has beyond the page, and takes it back inside: so
      the shadow fades out instead of being cut, and nothing on a phone can be
      scrolled sideways. */
-  --bleed: calc(var(--pad) + max(0px, (100vw - var(--maxw)) / 2 - 10px));
+  --bleed: max(var(--pad), (100vw - var(--maxw)) / 2 - 10px);
   margin-inline: calc(var(--bleed) * -1);
   padding-inline: var(--bleed);
   overflow-x: clip;

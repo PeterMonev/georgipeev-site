@@ -1,9 +1,10 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, type FocusEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { Lang, PhotoItem } from "../../api/types";
 import { Reveal } from "../../components/Reveal";
 import { Title } from "../../components/Title";
 import { formatDate, formatWhenParts } from "../../lib/dates";
+import { clamp } from "../../lib/motion";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { useScrolled } from "../../lib/useScrolled";
 import { Ticket } from "../concerts/Ticket";
@@ -104,6 +105,7 @@ export function HomePage({ lang }: { lang: Lang }) {
 
         {photos.length > 2 && (
           <Strip
+            lang={lang}
             photos={photos.slice(0, PHOTOS)}
             head={<Head kicker={en ? "Gallery" : "Галерия"} title={en ? "From the stage" : "От сцената"} to="/gallery" more={en ? "All photographs" : "Всички снимки"} />}
           />
@@ -172,7 +174,7 @@ function Head({ kicker, title, to, more }: { kicker: string; title: string; to: 
  * because there sideways is a direction a hand already knows. The stylesheet
  * decides which; this only reports how far along the section is.
  */
-function Strip({ photos, head }: { photos: readonly PhotoItem[]; head: ReactNode }) {
+function Strip({ lang, photos, head }: { lang: Lang; photos: readonly PhotoItem[]; head: ReactNode }) {
   const section = useRef<HTMLElement>(null);
   const strip = useRef<HTMLUListElement>(null);
 
@@ -185,14 +187,36 @@ function Strip({ photos, head }: { photos: readonly PhotoItem[]; head: ReactNode
     "pinned",
   );
 
+  /**
+   * With the Tab key a photograph can be reached that has not passed yet. The
+   * browser cannot bring it in, because it is the page that moves the strip,
+   * so the page is taken to where that photograph is in the middle.
+   */
+  function handleFocus(event: FocusEvent<HTMLUListElement>) {
+    const list = event.currentTarget;
+    const photo = event.target.closest("li");
+    if (photo === null || section.current === null || getComputedStyle(list).transform === "none") return;
+    if (!event.target.matches(":focus-visible")) return;
+
+    const { left, width } = photo.getBoundingClientRect();
+    const middle = left - list.getBoundingClientRect().left + width / 2 - window.innerWidth / 2;
+    const progress = clamp(middle / Math.max(1, list.scrollWidth - window.innerWidth));
+    const { top, height } = section.current.getBoundingClientRect();
+    window.scrollTo({ top: window.scrollY + top + progress * (height - window.innerHeight) });
+  }
+
   return (
     <section ref={section} className={styles.passing}>
       <div className={styles.window}>
         <div className={styles.block}>{head}</div>
-        <ul ref={strip} className={styles.strip}>
+        <ul ref={strip} className={styles.strip} onFocus={handleFocus}>
           {photos.map((photo, i) => (
             <li key={photo.urls.small} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
-              <Link to="/gallery">
+              <Link
+                to="/gallery"
+                state={{ photo: photo.urls.small }}
+                aria-label={photo.alt === "" ? (lang === "en" ? `Photograph ${i + 1}` : `Снимка ${i + 1}`) : undefined}
+              >
                 <img
                   src={photo.urls.medium}
                   srcSet={`${photo.urls.small} 400w, ${photo.urls.medium} 900w, ${photo.urls.large} 1600w`}

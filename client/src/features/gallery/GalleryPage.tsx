@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useLocation } from "react-router";
 import type { Lang } from "../../api/types";
 import { PageHead } from "../../components/PageHead";
 import { usePageTitle } from "../../lib/usePageTitle";
@@ -11,6 +12,9 @@ import { Walls } from "./Walls";
 const count = (photos: number, en: boolean) =>
   en ? `${photos} ${photos === 1 ? "photograph" : "photographs"}` : `${photos} ${photos === 1 ? "снимка" : "снимки"}`;
 
+/** Visits whose photograph has been put away: coming back to one shows the walls. */
+const putAway = new Set<string>();
+
 /** The photographs, as an exhibition: a wall to walk along, a picture to step up to. */
 export function GalleryPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
@@ -18,7 +22,15 @@ export function GalleryPage({ lang }: { lang: Lang }) {
   const photos = state.status === "ready" ? state.photos : [];
   usePageTitle(en ? "Gallery" : "Галерия", lang);
 
-  const [open, setOpen] = useState<number | null>(null);
+  // Whoever pressed a photograph on the home page is taken to that one, and not
+  // to a wall on which to look for it. Until something is opened or closed here,
+  // it is the visit itself that says which one is open.
+  const visit = useLocation();
+  const asked = putAway.has(visit.key) ? undefined : (visit.state as { photo?: string } | null)?.photo;
+  const sentTo = photos.findIndex((photo) => photo.urls.small === asked);
+
+  const [chosen, setOpen] = useState<number | null>();
+  const open = chosen === undefined ? (sentTo === -1 ? null : sentTo) : chosen;
   const walls = useRef<HTMLDivElement>(null);
 
   const frameOf = (index: number) => walls.current?.querySelector<HTMLElement>(`[data-photo="${index}"]`) ?? null;
@@ -30,6 +42,7 @@ export function GalleryPage({ lang }: { lang: Lang }) {
 
   function handleClose(index: number) {
     const frame = frameOf(index);
+    putAway.add(visit.key);
 
     morph(
       large(),

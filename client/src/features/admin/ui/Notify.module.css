@@ -8,9 +8,6 @@
   display: grid;
   justify-items: end;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   pointer-events: none;
 
   /* On a form, above the bar and not over its button. */
@@ -30,6 +27,7 @@
   align-items: center;
   gap: 12px;
   max-width: min(440px, 100%);
+  margin: 0;
   padding: 8px 8px 8px 16px;
   border: 1px solid var(--brd);
   border-radius: var(--r-sm);
