@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Threading.RateLimiting;
+using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Data;
 using GeorgiPeev.Web.Features.About;
 using GeorgiPeev.Web.Features.Auth;
@@ -21,6 +22,12 @@ using Microsoft.Extensions.FileProviders;
 var builder = WebApplication.CreateBuilder(args);
 
 // ---- services: everything registered here must come before Build() ----
+
+// How much anybody may send in one request. The longest thing the site is ever
+// told is a news story, some forty kilobytes; the default is thirty megabytes,
+// which a few strangers could fill the memory with. Uploading a picture has a
+// limit of its own, see PhotoAdminEndpoints.
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 256 * 1024);
 
 // Fail loudly and early. A missing connection string surfaces here, as one
 // readable sentence, instead of thirty frames deep inside Npgsql with an empty
@@ -102,7 +109,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization();
 
-// A ceiling on the one endpoint strangers may write to.
+// A ceiling on the two endpoints strangers may write to: the enquiry form and
+// the sign-in.
 //
 // Counted per address, not for the site as a whole: a single shared window
 // would let one script lock everybody else out of the form for ten minutes,
@@ -115,20 +123,28 @@ builder.Services.AddAuthorization();
 // depends on the site, and because the tests need it out of the way.
 var enquiriesPerWindow = builder.Configuration.GetValue("Enquiries:PerWindow", 5);
 
+// An account locks after five wrong passwords by itself. This is about the
+// work: one check of a password is meant to be slow, and a tenth of a processor
+// has no time for a script that asks for a thousand of them.
+var loginsPerWindow = builder.Configuration.GetValue("Logins:PerWindow", 10);
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy(EnquiryEndpoints.RateLimit, context =>
+    options.AddPolicy(EnquiryEndpoints.RateLimit, context => PerAddress(context, enquiriesPerWindow));
+    options.AddPolicy(AuthEndpoints.RateLimit, context => PerAddress(context, loginsPerWindow));
+
+    static RateLimitPartition<string> PerAddress(HttpContext context, int permits) =>
         RateLimitPartition.GetFixedWindowLimiter(
             // No address at all (a direct call in a test) is one partition of
             // its own rather than an exemption.
             partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = enquiriesPerWindow,
+                PermitLimit = permits,
                 Window = TimeSpan.FromMinutes(10),
                 QueueLimit = 0,
-            }));
+            });
 });
 
 // What the form collects is not kept for ever: see EnquiryRetention.
@@ -245,6 +261,9 @@ forwarded.KnownIPNetworks.Clear();
 forwarded.KnownProxies.Clear();
 app.UseForwardedHeaders(forwarded);
 
+// What a browser may do with our pages, files included.
+app.UseSecurityHeaders();
+
 // Ahead of everything that answers, files included: it works by standing between
 // them and the browser, and cannot pack what has already gone past it.
 app.UseResponseCompression();
@@ -273,15 +292,20 @@ app.MapGet("/healthz", (TimeProvider clock) =>
 // What lies under /art is named by hand, so a new picture can arrive under an
 // old name. A day is long enough to turn pages without asking again, and short
 // enough for everyone to see the new one tomorrow.
+//
+// The film of the home page is the exception. Its pictures only make sense
+// together, and half of yesterday's film with half of today's would jump, so
+// every new one gets a folder of its own: see EDITION in art/film.mjs.
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = context =>
     {
-        if (context.Context.Request.Path.StartsWithSegments("/assets"))
+        var path = context.Context.Request.Path;
+        if (path.StartsWithSegments("/assets") || path.StartsWithSegments("/art/film"))
         {
             context.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
         }
-        else if (context.Context.Request.Path.StartsWithSegments("/art"))
+        else if (path.StartsWithSegments("/art"))
         {
             context.Context.Response.Headers.CacheControl = "public,max-age=86400";
         }

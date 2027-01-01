@@ -1,6 +1,7 @@
 using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -22,6 +23,10 @@ internal static class PhotoAdminEndpoints
 
         group.MapPost("/", UploadAsync)
             .WithName("UploadPhoto")
+            // The one address that takes more than a page of text. A little above
+            // the limit in PhotoOptions, so that it is our code that refuses a
+            // picture that is too large, and says so.
+            .WithMetadata(new RequestSizeLimitAttribute(32 * 1024 * 1024))
             // A form post needs an antiforgery token unless we say otherwise.
             // The cookie is SameSite=Strict: a form on another site cannot
             // send it, which is exactly the attack the token exists to stop.

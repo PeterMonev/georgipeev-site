@@ -46,14 +46,19 @@ export function LoginPage({ lang }: { lang: Lang }) {
     } catch (caught: unknown) {
       // 401 is "wrong email or password" — one message for both, on purpose.
       // Anything else is a real failure and the user deserves to know.
+      const status = caught instanceof ApiError ? caught.status : 0;
       setError(
-        caught instanceof ApiError && caught.status === 401
+        status === 401
           ? en
             ? "Wrong email or password. After five wrong tries the door stays locked for half an hour."
             : "Грешен имейл или парола. След пет грешни опита входът се заключва за половин час."
-          : en
-            ? "Could not sign in. Check the connection and try again."
-            : "Входът не се получи. Провери връзката и опитай пак.",
+          : status === 429
+            ? en
+              ? "Too many tries from here. Wait ten minutes and try again."
+              : "Твърде много опити оттук. Изчакай десет минути и опитай пак."
+            : en
+              ? "Could not sign in. Check the connection and try again."
+              : "Входът не се получи. Провери връзката и опитай пак.",
       );
     } finally {
       setIsSubmitting(false);

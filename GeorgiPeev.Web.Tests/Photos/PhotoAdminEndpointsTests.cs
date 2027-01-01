@@ -36,6 +36,24 @@ public sealed class PhotoAdminEndpointsTests(TestApp app)
         Assert.InRange(small.Content.Headers.ContentLength ?? long.MaxValue, 1, 60_000);
     }
 
+    [Theory]
+    [InlineData(6000, 4000, 1600, 1067)]
+    [InlineData(3024, 4032, 1200, 1600)]
+    public async Task A_photograph_from_a_phone_keeps_every_pixel_the_site_shows(int width, int height, int shownWidth, int shownHeight)
+    {
+        var client = await app.SignedInClientAsync();
+
+        // A JPEG this large is opened at a part of its size. Opened at too small
+        // a part, the large variant would come out smaller than it should.
+        var response = await client.PostAsync(Base, Picture(width, height), Cancel);
+
+        var photo = await response.Content.ReadFromJsonAsync<PhotoAdminItem>(Cancel);
+        Assert.NotNull(photo);
+        Assert.Equal((shownWidth, shownHeight), (photo.Width, photo.Height));
+        using var large = SKBitmap.Decode(await client.GetByteArrayAsync(photo.Urls.Large, Cancel));
+        Assert.Equal((shownWidth, shownHeight), (large.Width, large.Height));
+    }
+
     [Fact]
     public async Task A_small_picture_is_never_upscaled()
     {

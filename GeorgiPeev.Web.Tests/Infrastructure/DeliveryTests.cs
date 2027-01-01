@@ -113,6 +113,33 @@ public sealed class DeliveryTests(TestApp app)
         Assert.Empty(response.Content.Headers.ContentEncoding);
     }
 
+    [Fact]
+    public async Task A_picture_of_the_film_is_kept_for_a_year()
+    {
+        var address = await PutFileAsync(Path.Combine("art", "film", "1", "wide"), "ride.webp", "not really a picture");
+
+        var response = await SendAsync(HttpMethod.Get, address, "br");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("public, max-age=31536000, immutable", response.Headers.CacheControl?.ToString());
+    }
+
+    [Theory]
+    [InlineData("/", HttpStatusCode.OK)]
+    [InlineData("/no-such-page", HttpStatusCode.NotFound)]
+    [InlineData("/api/concerts", HttpStatusCode.OK)]
+    [InlineData("/api/auth/me", HttpStatusCode.Unauthorized)]
+    public async Task Every_answer_says_what_the_browser_may_do_with_it(string address, HttpStatusCode status)
+    {
+        var response = await app.CreateClient().GetAsync(address, Cancel);
+
+        Assert.Equal(status, response.StatusCode);
+        var policy = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
+        Assert.Contains("default-src 'self'", policy, StringComparison.Ordinal);
+        Assert.Contains("frame-ancestors 'none'", policy, StringComparison.Ordinal);
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+    }
+
     private async Task<string> PutFileAsync(string folder, string name, string content)
     {
         var root = app.Services.GetRequiredService<IWebHostEnvironment>().WebRootPath;
@@ -122,7 +149,7 @@ public sealed class DeliveryTests(TestApp app)
         // them rewriting a file while another reads it is a failure to chase.
         var unique = $"{Guid.NewGuid():N}-{name}";
         await File.WriteAllTextAsync(Path.Combine(root, folder, unique), content, Cancel);
-        return $"/{folder}/{unique}";
+        return $"/{folder.Replace('\\', '/')}/{unique}";
     }
 
     private async Task<HttpResponseMessage> SendAsync(

@@ -6,12 +6,20 @@ namespace GeorgiPeev.Web.Features.Auth;
 
 internal static class AuthEndpoints
 {
+    /// <summary>The name of the ceiling on sign-in attempts, see Program.cs.</summary>
+    internal const string RateLimit = "logins";
+
+    /// <summary>The password of nobody, made the way real ones are. See LoginAsync.</summary>
+    private static readonly string Nobody =
+        new PasswordHasher<AppUser>().HashPassword(new AppUser(), Guid.NewGuid().ToString());
+
     internal static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/auth").WithTags("Auth");
 
         group.MapPost("/login", LoginAsync)
-            .WithName("Login");
+            .WithName("Login")
+            .RequireRateLimiting(RateLimit);
 
         group.MapPost("/logout", LogoutAsync)
             .WithName("Logout")
@@ -32,6 +40,10 @@ internal static class AuthEndpoints
     /// Both failure paths return the same 401 with no body. Saying "no such
     /// user" versus "wrong password" would let anyone confirm which emails
     /// have accounts — that is a gift to an attacker, not a courtesy to a user.
+    ///
+    /// A clock would tell the two apart as well: checking a password takes a good
+    /// part of a second on purpose, and finding nobody takes none. So where there
+    /// is nothing to check, nobody's password is checked instead.
     /// </summary>
     private static async Task<Results<Ok<CurrentUser>, UnauthorizedHttpResult>> LoginAsync(
         LoginRequest request,
@@ -39,8 +51,9 @@ internal static class AuthEndpoints
         SignInManager<AppUser> signIn)
     {
         var user = await users.FindByEmailAsync(request.Email);
-        if (user is null)
+        if (user is null || await users.IsLockedOutAsync(user))
         {
+            users.PasswordHasher.VerifyHashedPassword(user ?? new AppUser(), Nobody, request.Password);
             return TypedResults.Unauthorized();
         }
 

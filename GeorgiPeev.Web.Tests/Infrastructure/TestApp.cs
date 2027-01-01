@@ -70,6 +70,7 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
         // than switched off, so the middleware is still in the pipeline being
         // exercised.
         builder.UseSetting("Enquiries:PerWindow", "1000");
+        builder.UseSetting("Logins:PerWindow", "1000");
         builder.UseSetting("Admins:0:Email", AdminEmail);
         builder.UseSetting("Admins:0:Password", AdminPassword);
         // The developer's User Secrets may point at R2; tests always use the disk.
