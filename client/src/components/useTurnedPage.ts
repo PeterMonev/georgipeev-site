@@ -9,6 +9,9 @@ const places = new Map<string, number>();
 /** Where the last press was: a new page opens out of the link that led to it. */
 let press = { x: 0.5, y: 0.5 };
 
+/** The turn in progress, if there is one. */
+let turning: ViewTransition | null = null;
+
 /**
  * The address whose page should be on the screen.
  *
@@ -67,11 +70,16 @@ export function useTurnedPage(): Location {
     const root = document.documentElement;
     root.style.setProperty("--press-x", `${press.x * 100}%`);
     root.style.setProperty("--press-y", `${press.y * 100}%`);
+    root.dataset.turning = "";
     const transition = document.startViewTransition(turn);
+    turning = transition;
+    const tidy = () => {
+      if (turning === transition) delete root.dataset.turning;
+    };
     // Pressing a second link during the first turn ends it early. That is not
     // an error, only a page turned quickly.
     transition.ready.catch(() => {});
-    transition.finished.catch(() => {});
+    transition.finished.then(tidy, tidy);
   }, [location, shown, kind]);
 
   return shown;

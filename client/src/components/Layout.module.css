@@ -21,8 +21,13 @@
   top: 0;
   z-index: 50;
   height: var(--header);
-  /* It stays where it is while the page under it is turned. */
-  view-transition-name: header;
+
+  /* It stays where it is while the page under it is turned. Named only then:
+     an element with a name is drawn apart from the page, and the glass below
+     would have nothing behind it to blur. */
+  :global(html[data-turning]) & {
+    view-transition-name: header;
+  }
 
   /* Glass over the page as it scrolls under; the tint keeps text readable.
      On a layer of its own, because only a layer's opacity can be faded: the

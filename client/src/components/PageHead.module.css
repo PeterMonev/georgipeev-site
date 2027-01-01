@@ -9,7 +9,8 @@
 }
 
 .title {
-  margin: clamp(10px, 1.4vw, 20px) 0 0;
+  /* The tall letters rise above their own line, toward the small label. */
+  margin: clamp(14px, 2.2vw, 34px) 0 0;
   font-size: var(--fs-9);
   line-height: 0.94;
   letter-spacing: -0.028em;

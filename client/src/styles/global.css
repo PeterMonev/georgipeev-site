@@ -264,6 +264,12 @@ h3 {
     transition-property: opacity, translate;
   }
 
+  /* Larger than their frame until they have opened, and a page must not become
+     wider for it. */
+  [data-reveal="open"] {
+    overflow: clip;
+  }
+
   /* On the contents and not on the frame: a frame clipped to nothing takes no
      space on the screen, and would never be seen to be scrolled to. */
   [data-reveal="open"] > * {
