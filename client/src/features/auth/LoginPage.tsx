@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { ApiError } from "../../api/client";
 import type { Lang } from "../../api/types";
+import { usePageTitle } from "../../lib/usePageTitle";
 import f from "../../styles/form.module.css";
 import { useAuth } from "./useAuth";
 
@@ -14,6 +15,7 @@ export function LoginPage({ lang }: { lang: Lang }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  usePageTitle(en ? "Sign in" : "Вход", lang);
 
   // Already signed in? There is nothing to do here.
   if (state.status === "signedIn") {

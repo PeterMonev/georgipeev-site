@@ -1,3 +1,21 @@
+/* On the page for everyone, seen only by someone moving with the keyboard.
+   Above the sticky header, which would otherwise cover it. */
+.skip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  translate: 0 -140%;
+  padding: 10px 18px;
+  border-radius: 0 0 var(--r-sm) 0;
+  background: var(--bg-2);
+  color: var(--text);
+
+  &:focus-visible {
+    translate: 0 0;
+  }
+}
+
 .header {
   position: sticky;
   top: 0;

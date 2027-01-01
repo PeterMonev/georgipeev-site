@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { Lang } from "../../api/types";
 import { formatDate, formatWhenParts } from "../../lib/dates";
+import { usePageTitle } from "../../lib/usePageTitle";
 import { useConcerts } from "../concerts/useConcerts";
 import { useGallery } from "../gallery/useGallery";
 import { useNews } from "../news/useNews";
@@ -30,6 +31,7 @@ export function HomePage({ lang }: { lang: Lang }) {
   const news = useNews(lang);
   const gallery = useGallery(lang);
   const songs = useSongs(lang);
+  usePageTitle("", lang);
 
   return (
     <>

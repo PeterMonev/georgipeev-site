@@ -3,14 +3,28 @@ import { Link, useParams } from "react-router";
 import type { Lang } from "../../api/types";
 import { formatDate } from "../../lib/dates";
 import styles from "../../styles/article.module.css";
-import { useStory } from "./useStory";
+import { useStory, type StoryState } from "./useStory";
+
+/** What the tab is called in each state; null while there is nothing to call it. */
+function titleOf(state: StoryState, en: boolean): string | null {
+  switch (state.status) {
+    case "loading":
+      return null;
+    case "notFound":
+      return en ? "No such story" : "Няма такава новина";
+    case "error":
+      return "";
+    case "ready":
+      return state.story.title;
+  }
+}
 
 export function StoryPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { slug } = useParams<{ slug: string }>();
   const state = useStory(slug, lang);
 
-  usePageTitle(state.status === "ready" ? state.story.title : null, lang);
+  usePageTitle(titleOf(state, en), lang);
 
   const back = (
     <Link to="/news" className={styles.back}>

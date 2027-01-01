@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { deleteConcert } from "../../../api/adminConcerts";
 import type { ConcertAdminListItem, Lang } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import a from "../../../styles/admin.module.css";
 import { formatWhen } from "../../../lib/dates";
 import { useAdminConcerts } from "./useAdminConcerts";
@@ -10,6 +11,7 @@ export function ConcertsPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { state, forget } = useAdminConcerts();
   const [problem, setProblem] = useState<string | null>(null);
+  usePageTitle(en ? "Concerts" : "Концерти", lang);
 
   async function remove(concert: ConcertAdminListItem) {
     const question = en

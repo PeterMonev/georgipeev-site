@@ -1,8 +1,11 @@
 import type { Lang } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import a from "../../../styles/admin.module.css";
 import { ConcertForm } from "./ConcertForm";
 
 export function NewConcertPage({ lang }: { lang: Lang }) {
+  usePageTitle(lang === "en" ? "New concert" : "Нов концерт", lang);
+
   return (
     <section>
       <div className={a.head}>

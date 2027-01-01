@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { deletePhoto, reorderPhotos } from "../../../api/adminPhotos";
 import type { Lang, PhotoAdminItem } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import a from "../../../styles/admin.module.css";
 import styles from "./photos.module.css";
 import { UploadZone } from "./UploadZone";
@@ -11,6 +12,7 @@ export function PhotosPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { state, add, forget, reorder } = useAdminPhotos();
   const [problem, setProblem] = useState<string | null>(null);
+  usePageTitle(en ? "Pictures" : "Снимки", lang);
 
   async function remove(photo: PhotoAdminItem) {
     if (!window.confirm(en ? "Delete this picture?" : "Да изтрия ли тази снимка?")) return;

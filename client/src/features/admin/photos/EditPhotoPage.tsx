@@ -4,6 +4,7 @@ import { updatePhoto } from "../../../api/adminPhotos";
 import { ApiError, type FieldErrors } from "../../../api/client";
 import { translateErrors } from "../../../api/errorMessages";
 import type { Lang, Localized, PhotoAdminItem } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import { FieldError } from "../../../components/FieldError";
 import { LocalizedField } from "../../../components/LocalizedField";
 import a from "../../../styles/admin.module.css";
@@ -15,6 +16,7 @@ export function EditPhotoPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { id } = useParams<{ id: string }>();
   const state = useAdminPhoto(id);
+  usePageTitle(en ? "Edit picture" : "Редакция на снимка", lang);
 
   switch (state.status) {
     case "loading":

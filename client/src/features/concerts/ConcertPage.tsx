@@ -4,7 +4,21 @@ import { Link, useParams } from "react-router";
 import type { Lang } from "../../api/types";
 import styles from "../../styles/article.module.css";
 import { formatWhen } from "../../lib/dates";
-import { useConcert } from "./useConcert";
+import { useConcert, type ConcertState } from "./useConcert";
+
+/** What the tab is called in each state; null while there is nothing to call it. */
+function titleOf(state: ConcertState, en: boolean): string | null {
+  switch (state.status) {
+    case "loading":
+      return null;
+    case "notFound":
+      return en ? "No such concert" : "Няма такъв концерт";
+    case "error":
+      return "";
+    case "ready":
+      return `${state.concert.venue}, ${state.concert.city}`;
+  }
+}
 
 export function ConcertPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
@@ -22,12 +36,7 @@ export function ConcertPage({ lang }: { lang: Lang }) {
   // about it is not worth a page that changes under them.
   const [openedAt] = useState(() => Date.now());
 
-  // null while it loads: the tab keeps its old name for a moment rather than
-  // flashing the site name and changing again.
-  usePageTitle(
-    state.status === "ready" ? `${state.concert.venue}, ${state.concert.city}` : null,
-    lang,
-  );
+  usePageTitle(titleOf(state, en), lang);
 
   const back = (
     <Link to="/concerts" className={styles.back}>

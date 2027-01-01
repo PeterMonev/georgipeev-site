@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 import type { Lang } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import a from "../../../styles/admin.module.css";
 import { SongForm } from "./SongForm";
 import { useAdminSong } from "./useAdminSong";
@@ -8,6 +9,7 @@ export function EditSongPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { id } = useParams<{ id: string }>();
   const state = useAdminSong(id);
+  usePageTitle(en ? "Edit song" : "Редакция на песен", lang);
 
   switch (state.status) {
     case "loading":

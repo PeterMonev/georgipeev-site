@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 import type { Lang } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import a from "../../../styles/admin.module.css";
 import { NewsForm } from "./NewsForm";
 import { useAdminStory } from "./useAdminStory";
@@ -8,6 +9,7 @@ export function EditStoryPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { id } = useParams<{ id: string }>();
   const state = useAdminStory(id);
+  usePageTitle(en ? "Edit story" : "Редакция на новина", lang);
 
   switch (state.status) {
     case "loading":

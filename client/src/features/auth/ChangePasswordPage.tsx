@@ -4,6 +4,7 @@ import { ApiError, type FieldErrors } from "../../api/client";
 import { translateErrors } from "../../api/errorMessages";
 import type { Lang } from "../../api/types";
 import { FieldError } from "../../components/FieldError";
+import { usePageTitle } from "../../lib/usePageTitle";
 import f from "../../styles/form.module.css";
 
 type Outcome =
@@ -19,6 +20,7 @@ export function ChangePasswordPage({ lang }: { lang: Lang }) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [outcome, setOutcome] = useState<Outcome>({ status: "idle" });
+  usePageTitle(en ? "Change password" : "Смяна на паролата", lang);
 
   // Errors exist in exactly one state; everywhere else the form shows none.
   const errors: FieldErrors = outcome.status === "failed" ? outcome.errors : {};

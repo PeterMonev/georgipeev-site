@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { deleteSong, getAdminSongs, moveSong } from "../../../api/adminSongs";
 import type { Lang, SongAdminListItem } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import a from "../../../styles/admin.module.css";
 import styles from "./SongsAdmin.module.css";
 
@@ -13,6 +14,7 @@ type State =
 export function SongsAdminPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const [state, setState] = useState<State>({ status: "loading" });
+  usePageTitle(en ? "Songs" : "Песни", lang);
 
   useEffect(() => {
     const controller = new AbortController();
