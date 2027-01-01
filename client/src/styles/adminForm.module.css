@@ -1,0 +1,468 @@
+/* One look for every form behind the sign-in. The form visitors fill in has
+   its own, in form.module.css. */
+
+/* ---------- the page of a form: fields, and beside them how it will look ---------- */
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(18px, 2.4vw, 32px);
+  align-items: start;
+
+  @media (min-width: 1240px) {
+    &:has(.aside) {
+      grid-template-columns: minmax(0, 1fr) 340px;
+    }
+  }
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 1.6vw, 20px);
+}
+
+/* Beside the fields it stays on the screen while they scroll past. */
+.aside {
+  min-width: 0;
+
+  @media (min-width: 1240px) {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.section {
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--tint);
+
+  & > header {
+    margin-bottom: 18px;
+
+    & h2 {
+      font-size: var(--fs-5);
+      line-height: 1.15;
+    }
+
+    & p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: var(--fs-2);
+    }
+  }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* Two short fields on one line, one under another where they do not fit. */
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 20px 14px;
+  align-items: start;
+}
+
+/* ---------- one field ---------- */
+
+.field,
+.half {
+  min-width: 0;
+
+  & label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--dim);
+    font-size: var(--fs-2);
+    line-height: 1.3;
+  }
+
+  & em {
+    margin-left: 8px;
+    color: var(--muted);
+    font-style: normal;
+  }
+
+  & input,
+  & textarea {
+    width: 100%;
+    /* A date field has a width of its own on an iPhone and would stick out. */
+    min-width: 0;
+    min-height: max(46px, var(--tap));
+    padding: 11px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-sm);
+    background: rgba(255, 255, 255, 0.055);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: var(--fs-3);
+    line-height: 1.5;
+    transition:
+      border-color var(--t-col),
+      background var(--t-col),
+      box-shadow var(--t-col);
+
+    &::placeholder {
+      color: color-mix(in srgb, var(--muted) 62%, transparent);
+    }
+
+    &:hover {
+      border-color: var(--brd-2);
+    }
+
+    &:focus {
+      border-color: color-mix(in srgb, var(--accent) 72%, transparent);
+      background: rgba(255, 255, 255, 0.085);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 13%, transparent);
+      outline: none;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: color-mix(in srgb, var(--danger) 66%, transparent);
+
+      &:focus {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 13%, transparent);
+      }
+    }
+  }
+
+  & textarea {
+    display: block;
+    /* As tall as what is written in it, where the browser can do that. */
+    field-sizing: content;
+    max-height: 70vh;
+    resize: vertical;
+  }
+}
+
+/* The part of an address that is always the same stands inside the box. */
+.prefixed {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.055);
+  transition:
+    border-color var(--t-col),
+    box-shadow var(--t-col);
+
+  &:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 72%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 13%, transparent);
+  }
+
+  & > span {
+    flex: none;
+    padding-left: 14px;
+    color: var(--muted);
+    font-size: var(--fs-2);
+  }
+
+  .field & input {
+    padding-left: 3px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+.hint {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: var(--fs-2);
+  line-height: 1.45;
+}
+
+/* ---------- a field in two languages ---------- */
+
+.pair {
+  min-width: 0;
+}
+
+.pairHead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+
+.legend {
+  color: var(--text);
+  font-size: var(--fs-3);
+  line-height: 1.3;
+
+  & em {
+    margin-left: 8px;
+    color: var(--muted);
+    font-size: var(--fs-2);
+    font-style: normal;
+  }
+}
+
+.halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* The two boxes are one field: the shorter text stands as tall as the longer. */
+.half {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  & textarea {
+    flex: 1;
+  }
+
+  & label {
+    /* As high as with "no translation yet" in it, so that both start level. */
+    display: flex;
+    align-items: center;
+    min-height: calc(1.5 * var(--fs-2));
+    margin-bottom: 6px;
+    font-family: var(--mono);
+    font-size: var(--fs-0);
+    letter-spacing: 0.14em;
+    color: var(--muted);
+
+    /* Lit, because it waits; not red, because nothing is wrong. */
+    & em {
+      color: color-mix(in srgb, var(--accent) 78%, var(--text));
+      font-family: var(--body);
+      font-size: var(--fs-2);
+      letter-spacing: 0;
+    }
+  }
+}
+
+.length {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--fs-0);
+  text-align: right;
+}
+
+.tabs {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .pairHead {
+    align-items: center;
+  }
+
+  .tabs {
+    display: flex;
+    flex: none;
+
+    & button {
+      position: relative;
+      min-width: 48px;
+      min-height: var(--tap);
+      padding: 0 10px;
+      border: 0;
+      border-bottom: 1px solid var(--line-2);
+      background: none;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: var(--fs-1);
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition:
+        color var(--t-col),
+        border-color var(--t-col);
+
+      &[aria-pressed="true"] {
+        border-bottom-color: var(--accent);
+        color: var(--text);
+      }
+    }
+  }
+
+  /* One language at a time; its name is on the tab, so not again above it. */
+  .halves {
+    grid-template-columns: minmax(0, 1fr);
+
+    &[data-shown="bg"] [data-half="en"],
+    &[data-shown="en"] [data-half="bg"] {
+      display: none;
+    }
+  }
+
+  .half label {
+    display: none;
+  }
+}
+
+/* A small light on the tab behind which something is still to be written. */
+.waiting {
+  position: absolute;
+  top: 11px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* ---------- ready-made answers under a field: the usual hours ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+
+  & button {
+    min-height: max(32px, var(--tap));
+    padding: 0 13px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: none;
+    color: var(--dim);
+    font-size: var(--fs-2);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      color var(--t-col),
+      border-color var(--t-col),
+      background var(--t-col);
+
+    &:hover {
+      border-color: var(--brd-2);
+      color: var(--text);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+      background: color-mix(in srgb, var(--accent) 13%, transparent);
+      color: var(--text);
+    }
+  }
+}
+
+/* What was typed, said back the way a person says it. */
+.echo {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%);
+  color: var(--dim);
+  font-size: var(--fs-3);
+  line-height: 1.45;
+
+  & strong {
+    color: var(--text);
+    font-weight: var(--w-med);
+  }
+
+  &[data-tone="bad"] {
+    border-left-color: var(--danger);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--danger) 11%, transparent), transparent 70%);
+  }
+}
+
+/* ---------- saving, always within reach ---------- */
+
+.bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 30;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 10px 20px;
+  border: 1px solid var(--brd);
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--bg-2) 88%, transparent);
+  box-shadow: var(--sh), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+
+  /* Takes the place of the tab bar, which steps aside while this is here. */
+  @media (max-width: 1000px) {
+    bottom: 0;
+    margin-inline: calc(-1 * var(--pad));
+    padding: 8px var(--pad) calc(8px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+}
+
+.barRow {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+
+  & > :last-child {
+    flex: none;
+    margin-left: auto;
+  }
+}
+
+.state {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-2);
+  line-height: 1.3;
+
+  &[data-dirty="true"] {
+    color: var(--text);
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 9px var(--accent);
+      vertical-align: 1px;
+    }
+  }
+
+  &[data-refused="true"] {
+    color: var(--danger);
+
+    &::before {
+      background: var(--danger);
+      box-shadow: 0 0 9px var(--danger);
+    }
+  }
+
+  /* On the narrowest phones the light says it alone; the words are still
+     there to be read out. */
+  @media (max-width: 350px) {
+    font-size: 0;
+
+    &[data-dirty="true"]::before {
+      margin: 0;
+    }
+  }
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+
+  & p {
+    flex: 1 1 260px;
+    margin: 4px 0;
+  }
+}

@@ -66,8 +66,8 @@ const messages: Partial<Record<string, Record<Lang, string>>> = {
     en: "Not a valid address. It must start with http:// or https://.",
   },
   Taken: {
-    bg: "Вече има концерт с този адрес.",
-    en: "A concert with this address already exists.",
+    bg: "Вече има страница с този адрес.",
+    en: "There is already a page at this address.",
   },
   BgRequired: {
     bg: "Българският текст е задължителен.",

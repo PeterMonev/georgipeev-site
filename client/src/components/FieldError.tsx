@@ -2,7 +2,9 @@
 export function FieldError({ messages }: { messages: string[] | undefined }) {
   if (messages === undefined || messages.length === 0) return null;
 
-  return <p role="alert" className="alert">
+  return (
+    <p role="alert" className="alert">
       {messages.join(" ")}
-    </p>;
+    </p>
+  );
 }
