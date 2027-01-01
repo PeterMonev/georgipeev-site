@@ -130,8 +130,15 @@
   justify-content: space-between;
 
   button {
+    min-width: var(--tap);
     padding: 6px 10px;
     font-size: var(--fs-0);
+
+    /* On a phone the word and two arrows have half a screen between them. */
+    @media (max-width: 760px) {
+      padding-inline: 6px;
+      letter-spacing: 0.08em;
+    }
   }
 }
 

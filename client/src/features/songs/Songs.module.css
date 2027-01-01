@@ -8,7 +8,7 @@
   margin-bottom: clamp(16px, 2.4vw, 30px);
 
   & h1 {
-    margin: 0;
+    margin: 10px 0 0;
     font-family: var(--display);
     font-size: var(--fs-7);
     font-weight: var(--w-reg);
@@ -26,12 +26,14 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: clamp(16px, 2.4vw, 32px);
 }
 
 .card {
   display: grid;
+  /* Beside a card with a longer title, the spare height stays at the bottom. */
+  align-content: start;
   gap: 12px;
 }
 
@@ -115,6 +117,9 @@
 }
 
 .spotify {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   color: var(--muted);
   font-size: var(--fs-2);
   white-space: nowrap;

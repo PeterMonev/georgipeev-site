@@ -34,14 +34,17 @@
   display: flex;
   align-items: center;
   gap: clamp(14px, 2vw, 28px);
-  /* Four links, a name and a language switch do not fit across a phone on one
-     line: measured, the switch stood 12 px off the right edge and the page
-     could be scrolled sideways. Wrapping is what a row of items should do when
-     it runs out of room; nothing here needs to stay on one line. */
-  flex-wrap: wrap;
+}
+
+/* The button for the menu exists only where the links do not fit. */
+.toggle {
+  display: none;
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   font-family: var(--display);
   font-size: var(--fs-4);
   letter-spacing: 0.01em;
@@ -50,7 +53,6 @@
 
 .nav {
   display: flex;
-  flex-wrap: wrap;
   gap: clamp(13px, 1.7vw, 24px);
   margin-left: auto;
   font-family: var(--mono);
@@ -128,13 +130,124 @@
   padding: clamp(28px, 5vw, 72px) var(--pad) clamp(40px, 8vw, 120px);
 }
 
-@media (max-width: 560px) {
+/*
+ * Seven links, a name and a language switch need about 880 pixels. Below that
+ * the links move behind a button and get the whole screen: one under another,
+ * large enough to read at arm's length and to hit with a thumb.
+ */
+@media (max-width: 900px) {
+  .bar {
+    --bar: 64px;
+    height: var(--bar);
+    padding-block: 0;
+    gap: 8px;
+  }
+
+  .lang {
+    margin-left: auto;
+
+    button {
+      min-width: 44px;
+      padding: 9px 12px;
+    }
+  }
+
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    /* The lines, not the button around them, end where the page ends. */
+    margin-right: -11px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* Two lines that cross when the menu is open. */
+  .lines {
+    position: relative;
+    width: 22px;
+    height: 10px;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      height: 1.5px;
+      background: var(--text);
+      transition: transform var(--t-col) var(--ez);
+    }
+
+    &::before {
+      top: 0;
+    }
+
+    &::after {
+      bottom: 0;
+    }
+  }
+
+  .toggle[aria-expanded="true"] .lines {
+    &::before {
+      transform: translateY(4.25px) rotate(45deg);
+    }
+
+    &::after {
+      transform: translateY(-4.25px) rotate(-45deg);
+    }
+  }
+
   .nav {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-    gap: 10px;
+    /* Out of the page and out of the tab order until it is asked for. */
+    display: none;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: calc(100dvh - var(--bar));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 10px var(--pad) 32px;
+    background:
+      radial-gradient(90vw 90vw at 100% 0%, color-mix(in srgb, var(--o2) 26%, transparent), transparent 64%),
+      radial-gradient(110vw 110vw at 0% 100%, color-mix(in srgb, var(--o3) 34%, transparent), transparent 66%),
+      var(--bg);
+    font-family: var(--display);
+    font-size: var(--fs-6);
+    font-weight: var(--w-reg);
+    letter-spacing: -0.01em;
+    text-transform: none;
+
+    a {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+      line-height: 1.15;
+
+      /* The underline that marks the current page on a wide screen would sit
+         on top of the dividing line here; the page is marked by its colour. */
+      &::after {
+        content: none;
+      }
+
+      &[aria-current="page"] {
+        color: var(--accent);
+      }
+    }
+  }
+
+  .nav.open {
+    display: flex;
+  }
+
+  /* The page behind stays where it was. */
+  :root:has(.open) {
+    overflow: hidden;
   }
 }
 
@@ -159,7 +272,7 @@
   gap: 14px 24px;
 
   /* The links carry their own type; the footer must not shout over them. */
-  & nav {
+  nav {
     margin-top: 0;
     font-family: var(--body);
     letter-spacing: 0.04em;

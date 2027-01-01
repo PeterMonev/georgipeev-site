@@ -107,7 +107,7 @@ export function EnquiriesPage({ lang }: { lang: Lang }) {
                     <a href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
                     {enquiry.phone !== null && (
                       <>
-                        {" · "}
+                        <span className={styles.dot}> · </span>
                         <a href={`tel:${enquiry.phone}`}>{enquiry.phone}</a>
                       </>
                     )}

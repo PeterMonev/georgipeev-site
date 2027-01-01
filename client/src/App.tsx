@@ -1,6 +1,5 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router";
-import type { Lang } from "./api/types";
 import { Layout } from "./components/Layout";
 import { AuthProvider } from "./features/auth/AuthProvider";
 import { LoginPage } from "./features/auth/LoginPage";
@@ -16,6 +15,7 @@ import { GalleryPage } from "./features/gallery/GalleryPage";
 import { HomePage } from "./features/home/HomePage";
 import { NewsList } from "./features/news/NewsList";
 import { StoryPage } from "./features/news/StoryPage";
+import { useLanguage } from "./lib/useLanguage";
 
 /*
  * The admin, split off from the rest.
@@ -41,7 +41,7 @@ const NewSongPage = lazy(() => import("./features/admin/songs/NewSongPage").then
 const EditSongPage = lazy(() => import("./features/admin/songs/EditSongPage").then((m) => ({ default: m.EditSongPage })));
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>("bg");
+  const [lang, setLang] = useLanguage();
 
   return (
     <AuthProvider>

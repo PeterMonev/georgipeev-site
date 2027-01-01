@@ -8,7 +8,7 @@ import styles from "./Vinyl.module.css";
  * Blender, in art/vinyl.py -- and not a 3D scene running in the browser. A
  * WebGL turntable would cost a few hundred kilobytes of code and keep a
  * phone's graphics chip busy for as long as the page is open. This costs one
- * picture of about a hundred kilobytes and no code at all.
+ * picture of about fifty kilobytes and no code at all.
  *
  * The movement is the browser's. Seen down its own axis a record is a perfect
  * circle, so tilting it with rotateX and turning it with rotateZ is honest 3D:

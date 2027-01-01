@@ -14,7 +14,7 @@ export function NewsList({ lang }: { lang: Lang }) {
     <section>
       <div className={styles.head}>
         <p className="kicker">{en ? "Latest" : "Последно"}</p>
-        <h2>{en ? "News" : "Новини"}</h2>
+        <h1>{en ? "News" : "Новини"}</h1>
       </div>
 
       {state.status === "loading" && <p>{en ? "Loading…" : "Зарежда се…"}</p>}
@@ -38,7 +38,7 @@ export function NewsList({ lang }: { lang: Lang }) {
                   <time dateTime={story.publishedAt} className={styles.date}>
                     {formatDate(story.publishedAt, lang)}
                   </time>
-                  <h3>{story.title}</h3>
+                  <h2>{story.title}</h2>
                   <p>{story.summary}</p>
                 </div>
                 <span className="btn">{en ? "Read" : "Прочети"}</span>

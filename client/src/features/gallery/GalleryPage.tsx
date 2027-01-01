@@ -20,7 +20,7 @@ export function GalleryPage({ lang }: { lang: Lang }) {
     <section>
       <div className={styles.head}>
         <p className="kicker">{en ? "Pictures" : "Снимки"}</p>
-        <h2>{en ? "Gallery" : "Галерия"}</h2>
+        <h1>{en ? "Gallery" : "Галерия"}</h1>
       </div>
 
       {state.status === "loading" && <p>{en ? "Loading…" : "Зарежда се…"}</p>}

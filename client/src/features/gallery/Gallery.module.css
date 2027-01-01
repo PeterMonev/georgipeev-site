@@ -3,8 +3,10 @@
   padding-bottom: clamp(12px, 1.5vw, 20px);
   border-bottom: 1px solid var(--line);
 
-  h2 {
+  /* The page's own title, at the size of a section: these pages are lists. */
+  h1 {
     margin-top: 10px;
+    font-size: var(--fs-7);
   }
 }
 
@@ -82,9 +84,11 @@
   padding: 0;
   background: transparent;
   max-width: 100vw;
-  max-height: 100vh;
+  max-height: none;
   width: 100vw;
   height: 100vh;
+  /* The part of the screen a phone's own bars leave, so the caption shows. */
+  height: 100dvh;
   color: var(--text);
 
   &::backdrop {
@@ -163,4 +167,18 @@
 .close {
   top: clamp(8px, 2vw, 24px);
   right: clamp(8px, 2vw, 24px);
+}
+
+/* Held upright, a wide picture fills the phone from side to side and the
+   arrows would lie on top of it. They go below, where the thumb already is. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .figure {
+    padding-bottom: 92px;
+  }
+
+  .nav {
+    top: auto;
+    bottom: 24px;
+    transform: none;
+  }
 }

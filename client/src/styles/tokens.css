@@ -72,4 +72,23 @@
   /* layout */
   --pad: clamp(14px, 3.4vw, 52px);
   --maxw: 1360px;
+
+  /* the least height of anything meant to be pressed; a mouse needs none */
+  --tap: 0px;
+}
+
+/*
+ * A phone is held closer but read in worse light, and pressed with a thumb.
+ * The small steps of the scale go up; the large ones already shrink with the
+ * screen. Body text is exactly 16px for a reason: below that an iPhone zooms
+ * the whole page in whenever a field is touched, and does not zoom back out.
+ */
+@media (max-width: 760px) {
+  :root {
+    --fs-0: 11px;
+    --fs-1: 12px;
+    --fs-2: 14px;
+    --fs-3: 16px;
+    --tap: 44px;
+  }
 }

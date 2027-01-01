@@ -14,7 +14,7 @@ export function ConcertList({ lang }: { lang: Lang }) {
     <section>
       <div className={styles.head}>
         <p className="kicker">{en ? "Live" : "На живо"}</p>
-        <h2>{en ? "Upcoming" : "Предстоящи участия"}</h2>
+        <h1>{en ? "Upcoming" : "Предстоящи участия"}</h1>
       </div>
 
       {state.status === "loading" && <p>{en ? "Loading…" : "Зарежда се…"}</p>}
@@ -43,12 +43,12 @@ export function ConcertList({ lang }: { lang: Lang }) {
                   <time dateTime={concert.startsAt} className={styles.when}>
                     <span className={styles.day}>{when.day}</span>
                     <span className={styles.month}>
-                      {when.month} · {when.time}
+                      {when.month} <span className={styles.time}>{when.time}</span>
                     </span>
                   </time>
 
                   <div className={styles.where}>
-                    <h3>{concert.venue}</h3>
+                    <h2>{concert.venue}</h2>
                     <p>
                       {concert.city}
                       {concert.note && <> · {concert.note}</>}

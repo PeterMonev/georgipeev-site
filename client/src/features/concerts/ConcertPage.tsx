@@ -52,7 +52,7 @@ export function ConcertPage({ lang }: { lang: Lang }) {
       return (
         <section>
           {back}
-          <h2>{en ? "No such concert" : "Няма такъв концерт"}</h2>
+          <h1>{en ? "No such concert" : "Няма такъв концерт"}</h1>
         </section>
       );
 
