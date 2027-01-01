@@ -1,20 +1,9 @@
-/* One look for every form: sign-in, password, concerts. Imported by each. */
+/* The form visitors fill in. The admin's own are in adminForm.module.css. */
 
 .form {
   display: grid;
   gap: 18px;
   max-width: 720px;
-}
-
-/* A narrow form — sign-in, password — sits in a card of its own. */
-.card {
-  composes: form;
-  max-width: 440px;
-  margin: clamp(20px, 6vw, 80px) auto 0;
-}
-
-.title {
-  margin-bottom: 6px;
 }
 
 .field {
@@ -65,25 +54,7 @@
   }
 }
 
-/* A field with a Bulgarian and an English half, side by side when there is room. */
-.pair {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-
-.legend {
-  display: block;
-  font-family: var(--mono);
-  font-size: var(--fs-0);
-  font-weight: var(--w-med);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 7px;
-}
-
+/* Two short fields beside each other when there is room. */
 .halves {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -101,20 +72,6 @@
   font-family: var(--mono);
   font-size: var(--fs-2);
   color: var(--muted);
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--tap);
-  cursor: pointer;
-
-  input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--accent);
-  }
 }
 
 .actions {
