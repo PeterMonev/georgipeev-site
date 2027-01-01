@@ -1,72 +1,67 @@
-/* The booking form. */
-
+/* The questions, and beside them the ticket they fill in. */
 .page {
-  padding-block: clamp(18px, 3vw, 40px);
-  /* A form is read and filled in one column; a wide one is harder, not easier. */
-  max-width: 640px;
-}
+  display: grid;
+  gap: clamp(40px, 7vw, 120px);
 
-.head {
-  margin-bottom: clamp(16px, 2.4vw, 28px);
-
-  & h1 {
-    margin: 10px 0;
-    font-family: var(--display);
-    font-size: var(--fs-7);
-    font-weight: var(--w-reg);
-    line-height: 1.08;
+  @media (min-width: 1000px) {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
   }
 }
 
-.lede {
-  margin: 0;
-  color: var(--dim);
-  font-size: var(--fs-3);
-  line-height: 1.6;
-}
+/* On a telephone the ticket would stand under the button that sends the form,
+   which is where nobody needs it. There it appears once it has been sent. */
+.ticket {
+  display: none;
+  min-width: 0;
 
-/*
- * The honeypot, taken out of the page without display:none.
- *
- * Some scripts skip a field that is display:none or hidden, because that is
- * the obvious trap. This one is a real, laid-out field that simply cannot be
- * reached or seen: off the screen, no size on the page, and already hidden
- * from screen readers and the tab order in the markup.
- */
-.trap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
+  .page[data-sent] & {
+    display: block;
+  }
 
-/* Said beside the button that sends it, not on a page nobody opens. */
-.privacy {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: var(--fs-2);
-  line-height: 1.6;
+  @media (min-width: 1000px) {
+    display: block;
 
-  a {
-    color: var(--dim);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
-    text-underline-offset: 0.2em;
-
-    &:hover {
-      color: var(--text);
+    > * {
+      position: sticky;
+      top: calc(var(--header) + 24px);
+      /* The whole ticket has to fit under the header to be worth keeping in
+         sight; its height is 1.7 times its width. */
+      max-width: min(100%, calc((100vh - var(--header) - 90px) / 1.7));
+      margin-inline: auto;
     }
   }
 }
 
+/* ---------- after it has been sent ---------- */
+
 .thanks {
-  margin: 0;
-  padding: 22px 24px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  background: var(--tint);
-  color: var(--text);
-  font-size: var(--fs-4);
-  line-height: 1.5;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(26px, 4vw, 56px);
+}
+
+.news {
+  outline: none;
+}
+
+.title {
+  margin: clamp(10px, 1.4vw, 20px) 0 0 -0.045em;
+  font-size: clamp(50px, 10.4vw, 168px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  max-width: 30ch;
+  margin: clamp(14px, 2vw, 30px) 0 0;
+  color: var(--dim);
+  font-size: clamp(19px, 2.2vw, 30px);
+  line-height: 1.4;
+
+  strong {
+    color: var(--text);
+    font-weight: var(--w-med);
+    overflow-wrap: anywhere;
+  }
 }
