@@ -31,8 +31,16 @@ export function fromSofiaLocal(local: string): string {
 
   // Pretend the wall clock is UTC, ask what Sofia shows at that instant, and
   // the difference is Sofia's offset at that time of year — DST included.
-  const guess = Date.UTC(year, month - 1, day, hour, minute);
-  const offsetMinutes = (Date.parse(`${toSofiaLocal(new Date(guess).toISOString())}:00Z`) - guess) / 60_000;
+  const typed = Date.UTC(year, month - 1, day, hour, minute);
+  const guess = typed - offsetAt(typed);
 
-  return new Date(guess - offsetMinutes * 60_000).toISOString();
+  // The first guess looked two or three hours too late, and on the night the
+  // clocks change that can be the other side of the change. Asking again from
+  // the guess itself settles it.
+  return new Date(typed - offsetAt(guess)).toISOString();
+}
+
+/** How far ahead of UTC Sofia is at an instant, in milliseconds. */
+function offsetAt(instant: number): number {
+  return Date.parse(`${toSofiaLocal(new Date(instant).toISOString())}:00Z`) - instant;
 }

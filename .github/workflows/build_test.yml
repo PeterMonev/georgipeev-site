@@ -50,6 +50,10 @@ jobs:
         working-directory: client
         run: npm run lint
 
+      - name: Test the client
+        working-directory: client
+        run: npm test
+
       # Type-checks (tsc -b) and writes the site into GeorgiPeev.Web/wwwroot,
       # which is what the server hands out.
       - name: Build the client
