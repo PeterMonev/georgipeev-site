@@ -5,6 +5,7 @@ using GeorgiPeev.Web.Features.Auth;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.Enquiries;
 using GeorgiPeev.Web.Features.News;
+using GeorgiPeev.Web.Features.Overview;
 using GeorgiPeev.Web.Features.Photos;
 using GeorgiPeev.Web.Features.Seo;
 using GeorgiPeev.Web.Features.Songs;
@@ -272,6 +273,7 @@ app.MapEnquiryEndpoints();
 app.MapEnquiryAdminEndpoints();
 app.MapSongEndpoints();
 app.MapSongAdminEndpoints();
+app.MapOverviewEndpoints();
 
 // Before the fallback: these are real files to a crawler, not pages of the
 // app, and the fallback would otherwise hand them the HTML.

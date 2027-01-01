@@ -30,6 +30,9 @@ internal static class PhotoAdminEndpoints
         group.MapPut("/order", ReorderAsync)
             .WithName("ReorderPhotos");
 
+        group.MapPut("/published", PublishAsync)
+            .WithName("PublishPhotos");
+
         group.MapPut("/{id:guid}", UpdateAsync)
             .WithName("UpdatePhoto");
 
@@ -158,6 +161,23 @@ internal static class PhotoAdminEndpoints
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    /// <summary>
+    /// Shows or hides any number of pictures at once: a whole evening goes on
+    /// the site together, and not one press at a time.
+    /// </summary>
+    private static async Task<NoContent> PublishAsync(
+        Guid[] ids,
+        bool published,
+        AppDbContext db,
+        CancellationToken cancellationToken)
+    {
+        await db.Photos
+            .Where(p => ids.Contains(p.Id))
+            .ExecuteUpdateAsync(p => p.SetProperty(x => x.IsPublished, published), cancellationToken);
+
         return TypedResults.NoContent();
     }
 

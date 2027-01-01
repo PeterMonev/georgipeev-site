@@ -120,6 +120,49 @@ public sealed class SongEndpointsTests(TestApp app)
         await client.DeleteAsync($"{Admin}/{song.Id}", Cancel);
     }
 
+    [Fact]
+    public async Task A_song_dragged_past_two_others_lands_where_it_was_dropped()
+    {
+        var client = await app.SignedInClientAsync();
+        var first = await Create(client, NewSong() with { Title = Title("Едно") });
+        var second = await Create(client, NewSong() with { Title = Title("Две") });
+        var third = await Create(client, NewSong() with { Title = Title("Три") });
+        // Somebody adds one from another telephone in the meantime.
+        var unknown = await Create(client, NewSong() with { Title = Title("Четири") });
+
+        var response = await client.PutAsJsonAsync(
+            $"{Admin}/order", new[] { third.Id, first.Id, second.Id }, Cancel);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        var list = await client.GetFromJsonAsync<List<SongAdminListItem>>(Admin, Cancel);
+        Assert.NotNull(list);
+        Guid[] mine = [first.Id, second.Id, third.Id, unknown.Id];
+        Assert.Equal(
+            [third.Id, first.Id, second.Id, unknown.Id],
+            list.Where(s => mine.Contains(s.Id)).Select(s => s.Id));
+
+        foreach (var id in mine)
+        {
+            await client.DeleteAsync($"{Admin}/{id}", Cancel);
+        }
+    }
+
+    [Fact]
+    public async Task The_switch_publishes_a_song_without_opening_it()
+    {
+        var client = await app.SignedInClientAsync();
+        var song = await Create(client, NewSong() with { Title = Title("От ключето") });
+
+        var response = await client.PutAsJsonAsync($"{Admin}/{song.Id}/published?published=true", new { }, Cancel);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var songs = await app.CreateClient().GetFromJsonAsync<List<SongItem>>($"{Public}?lang=bg", Cancel);
+        Assert.NotNull(songs);
+        Assert.Contains(songs, s => s.Title == "От ключето");
+
+        await client.DeleteAsync($"{Admin}/{song.Id}", Cancel);
+    }
+
     private static async Task<SongAdminDetail> Create(HttpClient client, SongInput input)
     {
         var response = await client.PostAsJsonAsync(Admin, input, Cancel);

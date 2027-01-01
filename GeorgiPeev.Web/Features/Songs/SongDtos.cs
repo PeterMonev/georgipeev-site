@@ -16,6 +16,7 @@ public sealed record SongAdminListItem(
     string YouTubeId,
     int? Year,
     int SortOrder,
+    bool AwaitsEnglish,
     bool IsPublished);
 
 /// <summary>Everything the edit form needs, both languages, plus the row version.</summary>
