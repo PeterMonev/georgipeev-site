@@ -63,8 +63,8 @@ panel, and the account's real password is whatever it is changed to.
 
 ### 4. Count the proxies, once
 
-The booking form allows five enquiries in ten minutes per address, and the
-address comes from `X-Forwarded-For`. Every proxy adds an entry to that header
+The booking form allows five enquiries in ten minutes per address and the
+sign-in ten tries, and the address comes from `X-Forwarded-For`. Every proxy adds an entry to that header
 and Render does not document how many there are, so `Proxy__Hops` starts at 1
 and has to be checked against the live site. Empty enquiries are refused but
 still counted, so nothing is stored:
@@ -98,6 +98,11 @@ everybody out, which is also the way to do it on purpose.
 **The privacy page names the hosts.** It says the data is in Frankfurt, with
 Render and Neon, and that the pictures come from Cloudflare. When one of them
 changes, `PrivacyPage.tsx` changes with it.
+
+**The browser is told where pictures may come from.** `SecurityHeaders.cs`
+allows this site, YouTube's thumbnails and the address in
+`Photos__R2__PublicBaseUrl`, and nothing else. A picture from anywhere new
+stays blank until it is added there.
 
 **The image is Ubuntu, not Alpine.** SkiaSharp, which resizes the photographs,
 ships native code built against glibc; on Alpine's musl it does not load at

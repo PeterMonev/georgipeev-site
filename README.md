@@ -16,7 +16,8 @@ on it is edited from an admin area on the site itself.
 It is one application and one container. The server hands out the built client,
 answers under `/api`, and writes the title and the description of every public
 page into the HTML, so search engines and link previews see them without
-running any JavaScript.
+running any JavaScript. The picture beside a shared link to a concert is its
+ticket, which the server prints for each one: see `TicketPicture.cs`.
 
 Photographs go to Cloudflare R2 on the server and to a local folder during
 development.
@@ -85,4 +86,6 @@ See [DEPLOY.md](DEPLOY.md).
 
 ## Licence
 
-All rights reserved. See [LICENSE](LICENSE).
+All rights reserved. See [LICENSE](LICENSE). The typefaces are not ours: Prata
+and Golos Text come under the SIL Open Font License, which lies beside their
+files in `GeorgiPeev.Web/Features/Concerts/Ticket`.
