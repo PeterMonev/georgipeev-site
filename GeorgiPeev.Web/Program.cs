@@ -8,6 +8,7 @@ using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Photos;
 using GeorgiPeev.Web.Features.Seo;
 using GeorgiPeev.Web.Features.Songs;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
@@ -35,6 +36,20 @@ builder.Services.AddDbContext<AppDbContext>(options => options
 // Injected instead of calling DateTimeOffset.UtcNow anywhere. Tests replace it
 // with a fake clock; production code never notices the difference.
 builder.Services.AddSingleton(TimeProvider.System);
+
+// The sign-in cookie is sealed with a key the server makes for itself. By
+// default that key is a file in the container, and the container is thrown away
+// on every deployment and every time the free plan puts it to sleep: each time
+// everybody signed in would be signed out. In the database it outlives them.
+//
+// The name is part of the seal. Without one it is the folder the app runs
+// from, so moving to another server would quietly do the same damage.
+//
+// The keys lie there unencrypted, next to the password hashes. Whoever can read
+// that database can already do worse than borrow a session.
+builder.Services.AddDataProtection()
+    .SetApplicationName("georgipeev")
+    .PersistKeysToDbContext<AppDbContext>();
 
 // IdentityCore rather than the full AddIdentity: no Razor login pages, no
 // default UI. We expose sign-in as JSON endpoints and the React app owns the form.
