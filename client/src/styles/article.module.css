@@ -3,7 +3,9 @@
 }
 
 .back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   margin-bottom: clamp(18px, 3vw, 34px);
   font-family: var(--mono);
   font-size: var(--fs-1);

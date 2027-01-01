@@ -34,6 +34,9 @@
   input,
   textarea {
     width: 100%;
+    /* A date field has a width of its own on an iPhone and would stick out. */
+    min-width: 0;
+    min-height: var(--tap);
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid var(--brd);
     border-radius: var(--r-sm);
@@ -85,6 +88,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
+
+  /* One under another they are fields like any other, and as far apart. */
+  @media (max-width: 560px) {
+    gap: 18px;
+  }
 }
 
 .hint {
@@ -99,6 +107,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: var(--tap);
   cursor: pointer;
 
   input {

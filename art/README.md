@@ -16,7 +16,7 @@ open. What the site needs is one object, lit well, that turns. So Blender does
 the hard part once, at build time, and the page moves the result with CSS
 transforms — which the browser hands to its compositor, off the main thread.
 
-The cost on the page is one picture: **102 KB** at 1400 px, **23 KB** at 700 px
+The cost on the page is one picture: **52 KB** at 1400 px, **17 KB** at 700 px
 for phones, chosen by `srcset`. No code at all.
 
 ## Re-rendering
@@ -51,6 +51,9 @@ Two measurements worth keeping:
 - Seen from straight above, a flat glossy surface mirrors only what is directly
   above it. Lamps off to the side changed the record by one part in 255. That
   is why the light here is a painted ceiling, not a lamp rig.
+- The ceiling decides how black the record is. At `SKY_W` 9 its grooves
+  averaged 57/255 and read as plum; at 2 they average about 20, which is black
+  next to the page behind it.
 - The big soft lamp overhead is mirrored by the vinyl across its whole face and
   turned the record grey, 108/255. Taken out of the glossy rays it lights the
   paper label and leaves the black alone.

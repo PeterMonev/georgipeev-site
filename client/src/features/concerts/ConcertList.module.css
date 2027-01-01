@@ -3,8 +3,10 @@
   padding-bottom: clamp(12px, 1.5vw, 20px);
   border-bottom: 1px solid var(--line);
 
-  h2 {
+  /* The page's own title, at the size of a section: these pages are lists. */
+  h1 {
     margin-top: 10px;
+    font-size: var(--fs-7);
   }
 }
 
@@ -86,9 +88,26 @@
   margin-top: 5px;
 }
 
+.time {
+  &::before {
+    content: "· ";
+  }
+
+  /* No room beside the month: under it, and the dot has nothing to divide. */
+  @media (max-width: 640px) {
+    display: block;
+    letter-spacing: 0.1em;
+
+    &::before {
+      content: none;
+    }
+  }
+}
+
 .where {
-  h3 {
+  h2 {
     margin: 0 0 5px;
+    font-size: var(--fs-5);
     line-height: 1.08;
   }
 

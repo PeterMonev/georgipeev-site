@@ -217,12 +217,12 @@ if (app.Services.GetRequiredService<IPhotoStorage>() is DiskPhotoStorage disk)
     });
 }
 
-// Order matters: authentication decodes the cookie into a principal,
-// authorization then checks it against RequireAuthorization on each endpoint.
 // Before authentication: a request that is over the limit is turned away
 // without the work of reading a cookie or touching the database.
 app.UseRateLimiter();
 
+// Order matters: authentication decodes the cookie into a principal,
+// authorization then checks it against RequireAuthorization on each endpoint.
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -242,12 +242,12 @@ app.MapEnquiryAdminEndpoints();
 app.MapSongEndpoints();
 app.MapSongAdminEndpoints();
 
-// Anything that is not a file and not an API route returns index.html with
-// that page's meta tags in it. From there the React router takes over.
 // Before the fallback: these are real files to a crawler, not pages of the
 // app, and the fallback would otherwise hand them the HTML.
 app.MapSitemapEndpoints();
 
+// Anything that is not a file and not an API route returns index.html with
+// that page's meta tags in it. From there the React router takes over.
 app.MapSeoFallback();
 
 await app.RunAsync();

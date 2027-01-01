@@ -52,6 +52,9 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border-bottom: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   padding-bottom: 2px;
   transition: color var(--t-col) var(--ez), border-color var(--t-col) var(--ez);
 
@@ -93,6 +96,9 @@
 .more {
   grid-column: 2;
   grid-row: 2;
+  display: inline-flex;
+  align-items: end;
+  min-height: var(--tap);
   color: var(--muted);
   font-size: var(--fs-2);
   white-space: nowrap;
@@ -287,6 +293,11 @@
   .words {
     order: 2;
     justify-items: center;
+  }
+
+  /* On the narrowest phones the second action falls under the first. */
+  .actions {
+    justify-content: center;
   }
 
   .strip {

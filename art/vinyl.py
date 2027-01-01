@@ -37,9 +37,9 @@ SAMPLES = int(argv[2]) if len(argv) > 2 else 128
 
 # Lamp power in watts. Tuned by eye against the dark page behind the record:
 # the vinyl has to stay black, with the light only riding on the grooves.
-TOP_W = float(os.environ.get("TOP_W", 4.0))
-SKY_W = float(os.environ.get("SKY_W", 9.0))
-EDGE_W = float(os.environ.get("EDGE_W", 26.0))
+TOP_W = float(os.environ.get("TOP_W", 12.0))
+SKY_W = float(os.environ.get("SKY_W", 2.0))
+EDGE_W = float(os.environ.get("EDGE_W", 3.0))
 SKY_H = float(os.environ.get("SKY_H", 0.14))
 # A dim warm dome. Paper takes light from the whole sky and goes bright;
 # polished vinyl only mirrors, so it barely moves. That difference is what
@@ -198,7 +198,7 @@ def vinyl_material():
 
     out = nodes.new("ShaderNodeOutputMaterial")
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Base Color"].default_value = (0.012, 0.011, 0.014, 1.0)
+    bsdf.inputs["Base Color"].default_value = (0.003, 0.003, 0.0035, 1.0)
     bsdf.inputs["Roughness"].default_value = 0.05
     if "Specular IOR Level" in bsdf.inputs:
         bsdf.inputs["Specular IOR Level"].default_value = 0.6
@@ -375,6 +375,9 @@ def reflection_sky():
     bm.free()
     sky.location = (0.0, 0.0, SKY_H)
     sky.visible_camera = False
+    # It hangs between the label and the lamp above, and would keep that lamp
+    # from ever reaching the paper.
+    sky.visible_shadow = False
 
     mat = bpy.data.materials.new("SkyLight")
     mat.use_nodes = True
@@ -444,7 +447,8 @@ def light_the_axis():
     key = bpy.data.lights.new("Top", "AREA")
     key.shape = "DISK"
     key.size = 0.9
-    key.color = (1.0, 0.94, 0.90)
+    # Warm enough to turn white paper cream; the vinyl has no colour to take.
+    key.color = (1.0, 0.88, 0.74)
     key.energy = TOP_W
     top = bpy.data.objects.new("Top", key)
     top.location = (0.0, 0.0, 0.52)

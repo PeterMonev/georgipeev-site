@@ -40,7 +40,7 @@ export function StoryPage({ lang }: { lang: Lang }) {
       return (
         <section>
           {back}
-          <h2>{en ? "No such story" : "Няма такава новина"}</h2>
+          <h1>{en ? "No such story" : "Няма такава новина"}</h1>
         </section>
       );
 

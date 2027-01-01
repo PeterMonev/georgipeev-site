@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import type { Lang } from "../api/types";
 import { Links } from "../features/about/Links";
@@ -23,7 +23,22 @@ export function Layout({
   const about = useAboutData();
   // The about page carries the links in its own text; repeating them a few
   // centimetres lower would read as a mistake rather than as a second chance.
-  const linksBelong = useLocation().pathname !== "/about";
+  const location = useLocation();
+  const linksBelong = location.pathname !== "/about";
+
+  // On a phone the links live behind a button. What is kept is where the menu
+  // was opened, not whether it is open: following any link changes the key, so
+  // the menu closes by itself and there is no effect to forget.
+  const [openedAt, setOpenedAt] = useState<string | null>(null);
+  const isOpen = openedAt === location.key;
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== "Escape" || !isOpen) return;
+    setOpenedAt(null);
+    // The link that had the focus is gone; the button that opened it is not.
+    toggle.current?.focus();
+  }
 
   useEffect(() => {
     // The page is in whichever language the switch says. A document that
@@ -41,7 +56,7 @@ export function Layout({
         {en ? "Skip to the content" : "Към съдържанието"}
       </a>
 
-      <header className={styles.header}>
+      <header className={styles.header} onKeyDown={closeOnEscape}>
         <div className={styles.bar}>
           <Link to="/" className={styles.brand}>
             {en ? "Georgi Peev" : "Георги Пеев"}
@@ -49,7 +64,7 @@ export function Layout({
 
           {/* NavLink knows whether its address is the current one and sets
               aria-current="page" — the CSS keys the underline off that. */}
-          <nav className={styles.nav}>
+          <nav id="menu" className={`${styles.nav} ${isOpen ? styles.open : ""}`}>
             <NavLink to="/concerts">{en ? "Concerts" : "Концерти"}</NavLink>
             <NavLink to="/news">{en ? "News" : "Новини"}</NavLink>
             <NavLink to="/songs">{en ? "Songs" : "Песни"}</NavLink>
@@ -69,6 +84,18 @@ export function Layout({
               EN
             </button>
           </div>
+
+          <button
+            ref={toggle}
+            type="button"
+            className={styles.toggle}
+            aria-expanded={isOpen}
+            aria-controls="menu"
+            aria-label={en ? "Menu" : "Меню"}
+            onClick={() => setOpenedAt(isOpen ? null : location.key)}
+          >
+            <span className={styles.lines} aria-hidden="true" />
+          </button>
         </div>
       </header>
 
