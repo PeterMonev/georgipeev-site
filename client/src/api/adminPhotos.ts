@@ -7,10 +7,6 @@ export function listAdminPhotos(signal?: AbortSignal) {
   return getJson<PhotoAdminItem[]>(base, signal);
 }
 
-export function getAdminPhoto(id: string, signal?: AbortSignal) {
-  return getJson<PhotoAdminItem>(`${base}/${encodeURIComponent(id)}`, signal);
-}
-
 export function updatePhoto(id: string, update: PhotoUpdate) {
   return putJson<PhotoAdminItem>(`${base}/${encodeURIComponent(id)}`, update);
 }
@@ -18,6 +14,11 @@ export function updatePhoto(id: string, update: PhotoUpdate) {
 /** The whole gallery order, first to last. */
 export function reorderPhotos(ids: string[]) {
   return put(`${base}/order`, ids);
+}
+
+/** Shows or hides any number of pictures at once. */
+export function publishPhotos(ids: string[], published: boolean) {
+  return put(`${base}/published?published=${published}`, ids);
 }
 
 export function deletePhoto(id: string) {
