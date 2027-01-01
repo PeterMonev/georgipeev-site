@@ -4,6 +4,8 @@ using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.Seo;
 using GeorgiPeev.Web.Tests.Infrastructure;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GeorgiPeev.Web.Tests.Seo;
 
@@ -71,6 +73,29 @@ public sealed class SeoTests(TestApp app)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("noindex", html);
         Assert.DoesNotContain("canonical", html);
+    }
+
+    [Fact]
+    public async Task A_file_with_a_hash_in_its_name_is_kept_and_the_page_is_not()
+    {
+        var root = app.Services.GetRequiredService<IWebHostEnvironment>().WebRootPath;
+        Directory.CreateDirectory(Path.Combine(root, "assets"));
+        await File.WriteAllTextAsync(Path.Combine(root, "assets", "index-abc123.css"), "body{}", Cancel);
+        await File.WriteAllTextAsync(Path.Combine(root, "favicon.svg"), "<svg/>", Cancel);
+        var client = app.CreateClient();
+
+        var asset = await client.GetAsync("/assets/index-abc123.css", Cancel);
+        Assert.Equal(HttpStatusCode.OK, asset.StatusCode);
+        Assert.Equal("public, max-age=31536000, immutable", asset.Headers.CacheControl?.ToString());
+
+        // The page names the files, so an old copy of it would ask for old ones.
+        var page = await client.GetAsync("/", Cancel);
+        Assert.True(page.Headers.CacheControl?.NoCache);
+
+        // No hash in the name, so nothing says when it has changed.
+        var icon = await client.GetAsync("/favicon.svg", Cancel);
+        Assert.Equal(HttpStatusCode.OK, icon.StatusCode);
+        Assert.Null(icon.Headers.CacheControl);
     }
 
     [Fact]

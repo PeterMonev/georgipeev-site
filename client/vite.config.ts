@@ -9,6 +9,10 @@ export default defineConfig({
     // Build straight into the folder the C# server hands out.
     outDir: '../GeorgiPeev.Web/wwwroot',
     emptyOutDir: true,
+    // Small files are written into the CSS itself, which is right for a small
+    // picture and wrong for a font: everybody would download the alphabets
+    // that only a few pages need. Undefined leaves the rest to Vite.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
   },
 
   server: {
