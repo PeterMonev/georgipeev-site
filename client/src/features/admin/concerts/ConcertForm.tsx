@@ -1,24 +1,31 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { createConcert, updateConcert } from "../../../api/adminConcerts";
-import { ApiError, type FieldErrors } from "../../../api/client";
-import { translateErrors } from "../../../api/errorMessages";
+import type { FieldErrors } from "../../../api/client";
 import type { ConcertAdminDetail, ConcertInput, Lang, Localized } from "../../../api/types";
-import { FieldError } from "../../../components/FieldError";
-import { LocalizedField } from "../../../components/LocalizedField";
-import f from "../../../styles/form.module.css";
 import { suggestSlug } from "../../../lib/slugify";
 import { fromSofiaLocal, toSofiaLocal } from "../../../lib/sofiaTime";
+import f from "../../../styles/adminForm.module.css";
+import { Section, TextField } from "../ui/Field";
+import { LocalizedField } from "../ui/LocalizedField";
+import { SaveBar } from "../ui/SaveBar";
+import { Switch } from "../ui/Switch";
+import { cleanUrl, isSlug, isUrl } from "../ui/url";
+import { useEditor } from "../ui/useEditor";
+import { distance, formatDay } from "../ui/when";
+import { ConcertPreview } from "./ConcertPreview";
+import { PastPlaces } from "./PastPlaces";
 
 /**
  * What the inputs hold — text everywhere, because inputs speak text. The
  * typed ConcertInput is built from this once, at submit.
  */
-type FormValues = {
+export type ConcertValues = {
   /** null until edited: the address is then derived from the date and city. */
   slug: string | null;
-  /** "2026-12-05T19:30", Sofia wall clock, as the datetime-local input gives it. */
-  startsAt: string;
+  /** "2026-12-05" and "19:30", Sofia wall clock. */
+  date: string;
+  time: string;
   venue: Localized;
   city: Localized;
   note: Localized;
@@ -27,19 +34,19 @@ type FormValues = {
   isPublished: boolean;
 };
 
-type Outcome =
-  | { status: "idle" }
-  | { status: "submitting" }
-  | { status: "saved" }
-  | { status: "failed"; errors: FieldErrors };
-
 const empty: Localized = { bg: "", en: "" };
 
-function initialValues(concert: ConcertAdminDetail | undefined): FormValues {
-  if (concert === undefined) {
+/** When concerts start. One press instead of a wheel of hours and minutes. */
+const usualHours = ["18:00", "19:00", "19:30", "20:00", "20:30", "21:00"];
+
+function initialValues(concert?: ConcertAdminDetail, like?: ConcertAdminDetail): ConcertValues {
+  const source = concert ?? like;
+
+  if (source === undefined) {
     return {
       slug: null,
-      startsAt: "",
+      date: "",
+      time: "",
       venue: empty,
       city: empty,
       note: empty,
@@ -49,203 +56,232 @@ function initialValues(concert: ConcertAdminDetail | undefined): FormValues {
     };
   }
 
+  const [date, time] = toSofiaLocal(source.startsAt).split("T");
+
   return {
-    slug: concert.slug,
-    startsAt: toSofiaLocal(concert.startsAt),
-    venue: concert.venue,
-    city: concert.city,
-    note: concert.note,
-    description: concert.description,
-    ticketUrl: concert.ticketUrl ?? "",
-    isPublished: concert.isPublished,
+    venue: source.venue,
+    city: source.city,
+    note: source.note,
+    description: source.description,
+    time,
+    // The same evening somewhere else has its own day, its own address and its
+    // own tickets, and nobody sees it until it has them.
+    ...(concert === undefined
+      ? { slug: null, date: "", ticketUrl: "", isPublished: false }
+      : { slug: concert.slug, date, ticketUrl: concert.ticketUrl ?? "", isPublished: concert.isPublished }),
   };
 }
 
 const trim = (text: Localized): Localized => ({ bg: text.bg.trim(), en: text.en.trim() });
 
-/** One form for both jobs: no `concert` means create, a concert means edit. */
-export function ConcertForm({ lang, concert }: { lang: Lang; concert?: ConcertAdminDetail }) {
+/**
+ * One form for both jobs: no `concert` means create, a concert means edit.
+ * `like` is one to start from, for the same evening on another date.
+ */
+export function ConcertForm({
+  lang,
+  concert,
+  like,
+}: {
+  lang: Lang;
+  concert?: ConcertAdminDetail;
+  like?: ConcertAdminDetail;
+}) {
   const en = lang === "en";
   const navigate = useNavigate();
-
-  // The function form runs once, on the first render, instead of rebuilding
-  // the initial values on every keystroke and throwing them away.
-  const [values, setValues] = useState<FormValues>(() => initialValues(concert));
+  const form = useRef<HTMLFormElement>(null);
   const [version, setVersion] = useState(concert?.version ?? 0);
-  const [outcome, setOutcome] = useState<Outcome>({ status: "idle" });
+  const [now] = useState(() => Date.now());
 
-  const errors: FieldErrors = outcome.status === "failed" ? outcome.errors : {};
+  const editor = useEditor(() => initialValues(concert, like), lang, form);
+  const { values, set, errors } = editor;
 
   // Derived, not stored: while the address has not been touched it follows
   // the date and the city. The moment it is edited, values.slug takes over.
-  const slug = values.slug ?? suggestSlug(values.startsAt, values.city.bg);
+  const slug = values.slug ?? suggestSlug(values.date, values.city.bg);
+  const startsAt =
+    values.date !== "" && values.time !== "" ? fromSofiaLocal(`${values.date}T${values.time}`) : null;
+  const isOver = startsAt !== null && Date.parse(startsAt) < now;
 
-  /**
-   * One setter for every field. K is "whichever key you pass" and
-   * FormValues[K] is "the type of that key", so set("isPublished", "yes")
-   * is a compile error rather than a bug found by Georgi.
-   */
-  function set<K extends keyof FormValues>(key: K, value: FormValues[K]) {
-    setValues((previous) => ({ ...previous, [key]: value }));
+  function check(): FieldErrors {
+    const problems: FieldErrors = {};
+    if (startsAt === null) problems.startsAt = ["Required"];
+    if (values.city.bg.trim() === "") problems.city = ["BgRequired"];
+    if (values.venue.bg.trim() === "") problems.venue = ["BgRequired"];
+    if (!isUrl(cleanUrl(values.ticketUrl))) problems.ticketUrl = ["InvalidUrl"];
+    // Without a date and a town there is no address yet, and no fault in it.
+    if (Object.keys(problems).length === 0 && !isSlug(slug)) problems.slug = ["InvalidSlug"];
+    return problems;
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setOutcome({ status: "submitting" });
-
+  async function save(): Promise<ConcertValues | undefined> {
     const input: ConcertInput = {
       slug,
-      startsAt: fromSofiaLocal(values.startsAt),
+      startsAt: startsAt ?? "",
       venue: trim(values.venue),
       city: trim(values.city),
       note: trim(values.note),
       description: trim(values.description),
-      // An empty box means "no link"; null is how the API says that.
-      ticketUrl: values.ticketUrl.trim() === "" ? null : values.ticketUrl.trim(),
+      ticketUrl: cleanUrl(values.ticketUrl),
       isPublished: values.isPublished,
       version,
     };
 
-    try {
-      if (concert === undefined) {
-        await createConcert(input);
-        navigate("/admin/concerts");
-        return;
-      }
-
-      // The server answers with the new row version. Keeping it means a
-      // second save from the same form does not look like a conflict.
-      const saved = await updateConcert(concert.id, input);
-      setVersion(saved.version);
-      setOutcome({ status: "saved" });
-    } catch (caught: unknown) {
-      setOutcome({ status: "failed", errors: describeFailure(caught, lang) });
+    if (concert === undefined) {
+      await createConcert(input);
+      await navigate("/admin/concerts");
+      return undefined;
     }
+
+    // The server answers with the new row version. Keeping it means a second
+    // save from the same form does not look like a conflict.
+    const saved = await updateConcert(concert.id, input);
+    setVersion(saved.version);
+    return initialValues(saved);
   }
 
   return (
-    <form onSubmit={handleSubmit} className={f.form}>
-      <label className={f.field}>
-        <span>{en ? "Date and time (Sofia)" : "Дата и час (София)"}</span>
-        <input
-          type="datetime-local"
-          value={values.startsAt}
-          onChange={(event) => set("startsAt", event.target.value)}
-          required
-        />
-      </label>
-      <FieldError messages={errors.startsAt} />
+    <form ref={form} onSubmit={(event) => void editor.submit(event, check, save)} className={f.editor} noValidate>
+      <div className={f.main}>
+        <Section title={en ? "When" : "Кога"}>
+          <div className={f.row}>
+            <TextField
+              label={en ? "Date" : "Дата"}
+              type="date"
+              value={values.date}
+              onChange={(date) => set("date", date, "startsAt")}
+              messages={errors.startsAt}
+            />
+            <div>
+              <TextField
+                label={en ? "Start, Sofia time" : "Начало, българско време"}
+                type="time"
+                value={values.time}
+                onChange={(time) => set("time", time, "startsAt")}
+              />
+              <div className={f.chips} role="group" aria-label={en ? "Usual hours" : "Обичайни часове"}>
+                {usualHours.map((hour) => (
+                  <button
+                    key={hour}
+                    type="button"
+                    aria-pressed={values.time === hour}
+                    onClick={() => set("time", hour, "startsAt")}
+                  >
+                    {hour}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
-      <LocalizedField
-        label={en ? "City" : "Град"}
-        value={values.city}
-        onChange={(value) => set("city", value)}
-        messages={errors.city}
-        maxLength={120}
-        required
-      />
+          {startsAt !== null && (
+            <p className={f.echo} data-tone={isOver ? "bad" : undefined} role="status">
+              <strong>{formatDay(startsAt, lang)}</strong>, {values.time} — {distance(startsAt, now, lang)}
+              {isOver &&
+                (en
+                  ? ". This date has passed, so visitors will not see it among the upcoming ones."
+                  : ". Тази дата е минала и няма да се вижда при предстоящите.")}
+            </p>
+          )}
+        </Section>
 
-      <LocalizedField
-        label={en ? "Venue" : "Зала"}
-        value={values.venue}
-        onChange={(value) => set("venue", value)}
-        messages={errors.venue}
-        maxLength={200}
-        required
-      />
+        <Section title={en ? "Where" : "Къде"}>
+          {concert === undefined && like === undefined && (
+            <PastPlaces
+              lang={lang}
+              onPick={(place) => {
+                set("city", place.city);
+                set("venue", place.venue);
+              }}
+            />
+          )}
+          <LocalizedField
+            lang={lang}
+            label={en ? "Town" : "Град"}
+            value={values.city}
+            onChange={(city) => set("city", city)}
+            messages={errors.city}
+            maxLength={120}
+            placeholder={{ bg: "Пловдив", en: "Plovdiv" }}
+          />
+          <LocalizedField
+            lang={lang}
+            label={en ? "Venue" : "Зала или сцена"}
+            value={values.venue}
+            onChange={(venue) => set("venue", venue)}
+            messages={errors.venue}
+            maxLength={200}
+            placeholder={{ bg: "Античен театър", en: "Ancient Theatre" }}
+          />
+        </Section>
 
-      <label className={f.field}>
-        <span>{en ? "Address" : "Адрес"}</span>
-        {/* The browser checks the same rule the server does, so the usual
-            mistake — a capital letter, a space — is caught before sending. */}
-        <input
-          value={slug}
-          onChange={(event) => set("slug", event.target.value)}
-          maxLength={120}
-          pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          required
-        />
-      </label>
-      <small className={f.hint}>/concerts/{slug}</small>
-      <FieldError messages={errors.slug} />
+        <Section title={en ? "Tell them more" : "Разкажи повече"}>
+          <LocalizedField
+            lang={lang}
+            label={en ? "A short note" : "Кратка бележка"}
+            value={values.note}
+            onChange={(note) => set("note", note)}
+            messages={errors.note}
+            maxLength={200}
+            isOptional
+            hint={
+              en
+                ? "Stands beside the town in the list of concerts."
+                : "Стои до града в списъка с концертите."
+            }
+          />
+          <LocalizedField
+            lang={lang}
+            label={en ? "Description" : "Описание"}
+            value={values.description}
+            onChange={(description) => set("description", description)}
+            messages={errors.description}
+            maxLength={2000}
+            rows={5}
+            isOptional
+            hint={en ? "Shown on the concert's own page." : "Вижда се на страницата на самия концерт."}
+          />
+        </Section>
 
-      <LocalizedField
-        label={en ? "Note" : "Бележка"}
-        value={values.note}
-        onChange={(value) => set("note", value)}
-        messages={errors.note}
-        maxLength={200}
-      />
-
-      <LocalizedField
-        label={en ? "Description" : "Описание"}
-        value={values.description}
-        onChange={(value) => set("description", value)}
-        messages={errors.description}
-        maxLength={2000}
-        rows={6}
-      />
-
-      <label className={f.field}>
-        <span>{en ? "Ticket link" : "Линк за билети"}</span>
-        <input
-          type="url"
-          value={values.ticketUrl}
-          onChange={(event) => set("ticketUrl", event.target.value)}
-          maxLength={400}
-        />
-      </label>
-      <FieldError messages={errors.ticketUrl} />
-
-      <label className={f.check}>
-        <input
-          type="checkbox"
-          checked={values.isPublished}
-          onChange={(event) => set("isPublished", event.target.checked)}
-        />
-        {en ? "Published" : "Публикуван"}
-      </label>
-
-      <FieldError messages={errors.form} />
-      {outcome.status === "saved" && (
-        <p role="status" className="status">
-          {en ? "Saved." : "Записано."}
-        </p>
-      )}
-
-      <div className={f.actions}>
-        <button type="submit" className="btn" disabled={outcome.status === "submitting"}>
-          {outcome.status === "submitting"
-            ? en ? "Saving…" : "Запис…"
-            : en ? "Save" : "Запази"}
-        </button>
+        <Section title={en ? "Tickets and address" : "Билети и адрес"}>
+          <TextField
+            label={en ? "Where tickets are sold" : "Къде се продават билети"}
+            type="url"
+            inputMode="url"
+            value={values.ticketUrl}
+            onChange={(ticketUrl) => set("ticketUrl", ticketUrl)}
+            messages={errors.ticketUrl}
+            maxLength={400}
+            placeholder="https://"
+            isOptional
+            optionalWord={en ? "optional" : "по желание"}
+            hint={
+              en
+                ? "Visitors get a Tickets button that leads there."
+                : "Посетителите ще имат бутон „Билети“, който води там."
+            }
+          />
+          <TextField
+            label={en ? "Address of the page" : "Адрес на страницата"}
+            prefix="/concerts/"
+            value={slug}
+            onChange={(text) => set("slug", text)}
+            messages={errors.slug}
+            maxLength={120}
+            hint={
+              en
+                ? "Made by itself from the date and the town. No need to touch it."
+                : "Прави се сам от датата и града. Няма нужда да го пипаш."
+            }
+          />
+        </Section>
       </div>
+
+      <ConcertPreview lang={lang} values={values} startsAt={startsAt} />
+
+      <SaveBar lang={lang} isNew={concert === undefined} isDirty={editor.isDirty} outcome={editor.outcome}>
+        <Switch lang={lang} isOn={values.isPublished} onChange={(isOn) => set("isPublished", isOn)} />
+      </SaveBar>
     </form>
   );
-}
-
-/** Every way a save can fail, as messages under the fields they belong to. */
-function describeFailure(caught: unknown, lang: Lang): FieldErrors {
-  const en = lang === "en";
-
-  if (caught instanceof ApiError) {
-    switch (caught.status) {
-      case 400:
-        return translateErrors(caught.errors, lang);
-
-      case 404:
-        return { form: [en ? "This concert has been deleted." : "Този концерт е изтрит."] };
-
-      case 409:
-        return {
-          form: [
-            en
-              ? "Someone else saved this concert while you were editing it. Reload the page to see their changes."
-              : "Някой друг е записал този концерт, докато го редактираше. Презареди страницата, за да видиш промените.",
-          ],
-        };
-    }
-  }
-
-  return { form: [en ? "Could not save. Try again." : "Записът не се получи. Опитай пак."] };
 }
