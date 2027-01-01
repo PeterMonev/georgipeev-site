@@ -55,6 +55,19 @@ export function EditConcertPage({ lang }: { lang: Lang }) {
                 {en ? "On the site" : "На сайта"}
               </a>
             )}
+            {concert.isPublished && (
+              /* What Facebook and Viber show beside the link, for a post of his
+                 own. The version is there so that an edited concert does not
+                 come back from the browser's cache as it was. */
+              <a
+                href={`/concerts/${concert.slug}/ticket.jpg?v=${concert.version}`}
+                download={`${concert.slug}.jpg`}
+                className="btn btn-quiet"
+              >
+                <Icon name="photos" size={16} />
+                {en ? "Ticket picture" : "Снимка на билета"}
+              </a>
+            )}
             <Link to={`/admin/concerts/new?from=${concert.id}`} className="btn btn-quiet">
               <Icon name="copy" size={16} />
               {en ? "Use again" : "Същото на нова дата"}
