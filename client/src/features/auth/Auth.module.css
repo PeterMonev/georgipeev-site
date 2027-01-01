@@ -1,0 +1,163 @@
+/* ---------- the door ---------- */
+
+.login {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(640px, 72svh);
+}
+
+/* Half out of sight behind the card, and never in the way of it. */
+.record {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(560px, 104vw);
+  translate: -50% -50%;
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+
+  & img {
+    width: 100%;
+    animation: turn 26s infinite linear;
+  }
+
+  /* Beside the card there is room for it to show more of itself. */
+  @media (min-width: 900px) {
+    left: calc(50% - 170px);
+  }
+
+  /* On a phone it rises over the card instead: wider than the screen it would
+     only be a dark ground. */
+  @media (max-width: 560px) {
+    top: 27%;
+    width: 86vw;
+  }
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  width: min(400px, 100%);
+  padding: clamp(24px, 4vw, 38px);
+  border-radius: var(--r);
+  /* The grooves behind would fight with the letters: more of the tint here. */
+  background: var(--glass), color-mix(in srgb, var(--bg) 78%, transparent);
+
+  & h1 {
+    margin-top: 12px;
+    font-size: var(--fs-6);
+    line-height: 1.08;
+  }
+
+  & > button {
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  @media (min-width: 900px) {
+    left: 120px;
+  }
+
+  @media (max-width: 560px) {
+    margin-top: 130px;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record img {
+    animation: none;
+  }
+}
+
+/* ---------- a password ---------- */
+
+.password {
+  position: relative;
+
+  & input {
+    padding-right: 54px;
+  }
+
+  & button {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: calc(100% - 2px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--t-col) var(--ez);
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+
+  & svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+}
+
+/* Crossed out while the password is hidden, and uncrossed when it is not. */
+.slash {
+  stroke-dasharray: 24;
+  transition: stroke-dashoffset var(--t-col) var(--ez);
+
+  [aria-pressed="true"] & {
+    stroke-dashoffset: 24;
+  }
+}
+
+.change {
+  max-width: 560px;
+}
+
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--fs-2);
+  list-style: none;
+
+  & li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: color var(--t-col) var(--ez);
+  }
+
+  & svg {
+    opacity: 0.35;
+    transition: opacity var(--t-col) var(--ez);
+  }
+
+  & [data-met="true"] {
+    color: var(--ok);
+
+    & svg {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ok) 60%, transparent));
+    }
+  }
+}
