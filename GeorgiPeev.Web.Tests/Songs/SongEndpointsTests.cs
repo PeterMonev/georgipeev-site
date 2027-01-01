@@ -53,7 +53,7 @@ public sealed class SongEndpointsTests(TestApp app)
     }
 
     [Fact]
-    public async Task A_new_song_goes_last_and_can_be_moved_up()
+    public async Task A_new_song_goes_last()
     {
         var client = await app.SignedInClientAsync();
 
@@ -61,21 +61,6 @@ public sealed class SongEndpointsTests(TestApp app)
         var second = await Create(client, NewSong() with { Title = Title("Втора") });
 
         Assert.True(second.SortOrder > first.SortOrder);
-
-        var moved = await client.PutAsJsonAsync($"{Admin}/{second.Id}/move?up=true", new { }, Cancel);
-        Assert.Equal(HttpStatusCode.NoContent, moved.StatusCode);
-
-        var list = await client.GetFromJsonAsync<List<SongAdminListItem>>(Admin, Cancel);
-        Assert.NotNull(list);
-        var order = list.Where(s => s.Id == first.Id || s.Id == second.Id)
-            .Select(s => s.Id)
-            .ToList();
-        Assert.Equal([second.Id, first.Id], order);
-
-        // Moving the top one up again is not an error: there is simply
-        // nowhere further to go.
-        var again = await client.PutAsJsonAsync($"{Admin}/{second.Id}/move?up=true", new { }, Cancel);
-        Assert.Equal(HttpStatusCode.NoContent, again.StatusCode);
 
         await client.DeleteAsync($"{Admin}/{first.Id}", Cancel);
         await client.DeleteAsync($"{Admin}/{second.Id}", Cancel);

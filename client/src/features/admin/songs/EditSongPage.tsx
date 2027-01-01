@@ -1,44 +1,80 @@
-import { Link, useParams } from "react-router";
+import { useCallback } from "react";
+import { useNavigate, useParams } from "react-router";
+import { deleteSong, getAdminSong } from "../../../api/adminSongs";
 import type { Lang } from "../../../api/types";
 import { usePageTitle } from "../../../lib/usePageTitle";
-import a from "../../../styles/admin.module.css";
+import { Icon } from "../ui/Icon";
+import { PageHead } from "../ui/PageHead";
+import { Empty, LoadError, Skeleton } from "../ui/States";
+import { useLoad } from "../ui/useLoad";
+import { useRemove } from "../ui/useRemove";
+import { deleteQuestion } from "./deleteQuestion";
 import { SongForm } from "./SongForm";
-import { useAdminSong } from "./useAdminSong";
 
 export function EditSongPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
-  const { id } = useParams<{ id: string }>();
-  const state = useAdminSong(id);
-  usePageTitle(en ? "Edit song" : "Редакция на песен", lang);
+  const { id = "" } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const remove = useRemove(lang);
+  const { state, reload } = useLoad(useCallback((signal: AbortSignal) => getAdminSong(id, signal), [id]));
+  usePageTitle(state.status === "ready" ? state.data.title.bg : en ? "Song" : "Песен", lang);
+
+  const back = { to: "/admin/songs", label: en ? "Songs" : "Песни" };
 
   switch (state.status) {
     case "loading":
-      return <p>{en ? "Loading…" : "Зарежда се…"}</p>;
+      return (
+        <section>
+          <PageHead back={back} title={en ? "Song" : "Песен"} />
+          <Skeleton lang={lang} rows={2} shape="block" />
+        </section>
+      );
 
     case "notFound":
       return (
-        <p>
-          {en ? "There is no such song." : "Няма такава песен."}{" "}
-          <Link to="/admin/songs">{en ? "Back to the list" : "Към списъка"}</Link>
-        </p>
+        <section>
+          <PageHead back={back} title={en ? "Song" : "Песен"} />
+          <Empty icon="songs" title={en ? "There is no such song" : "Няма такава песен"}>
+            {en ? "It has probably been deleted." : "Сигурно вече е изтрита."}
+          </Empty>
+        </section>
       );
 
     case "error":
-      return <p role="alert">{en ? "Could not load the song." : "Песента не се зареди."}</p>;
+      return <LoadError lang={lang} onRetry={reload} />;
 
-    case "ready":
+    case "ready": {
+      const song = state.data;
+
       return (
         <section>
-          <div className={a.head}>
-            <div>
-              <p className="kicker">{en ? "Songs" : "Песни"}</p>
-              <h2>{en ? "Edit song" : "Редакция на песен"}</h2>
-            </div>
-          </div>
+          <PageHead back={back} title={song.title.bg}>
+            <a
+              href={`https://www.youtube.com/watch?v=${song.youTubeId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-quiet"
+            >
+              <Icon name="out" size={16} />
+              {en ? "On YouTube" : "В YouTube"}
+            </a>
+            <button
+              type="button"
+              className="btn btn-quiet btn-danger"
+              onClick={async () => {
+                const isGone = await remove(deleteQuestion(song.title.bg, lang), () => deleteSong(song.id));
+                if (isGone) await navigate("/admin/songs");
+              }}
+            >
+              <Icon name="trash" size={16} />
+              {en ? "Delete" : "Изтрий"}
+            </button>
+          </PageHead>
           {/* Keyed by id: changing the address builds a fresh form rather than
               showing the old values under the new one. */}
-          <SongForm key={state.song.id} lang={lang} song={state.song} />
+          <SongForm key={song.id} lang={lang} song={song} />
         </section>
       );
+    }
   }
 }

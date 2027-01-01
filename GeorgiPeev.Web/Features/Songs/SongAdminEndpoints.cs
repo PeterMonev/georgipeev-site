@@ -19,7 +19,6 @@ internal static class SongAdminEndpoints
         group.MapPut("/order", ReorderAsync).WithName("ReorderSongs");
         group.MapPut("/{id:guid}", UpdateAsync).WithName("UpdateSong");
         group.MapPut("/{id:guid}/published", PublishAsync).WithName("PublishSong");
-        group.MapPut("/{id:guid}/move", MoveAsync).WithName("MoveSong");
         group.MapDelete("/{id:guid}", DeleteAsync).WithName("DeleteSong");
 
         return routes;
@@ -152,47 +151,6 @@ internal static class SongAdminEndpoints
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        return TypedResults.NoContent();
-    }
-
-    /// <summary>
-    /// Swaps a song with its neighbour.
-    ///
-    /// Two rows change and nothing else moves, so the order cannot drift the
-    /// way renumbering a whole list can when two people save at once.
-    /// </summary>
-    private static async Task<Results<NoContent, NotFound>> MoveAsync(
-        Guid id,
-        bool up,
-        AppDbContext db,
-        CancellationToken cancellationToken)
-    {
-        var song = await db.Songs.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
-        if (song is null)
-        {
-            return TypedResults.NotFound();
-        }
-
-        var neighbour = up
-            ? await db.Songs
-                .Where(s => s.SortOrder < song.SortOrder)
-                .OrderByDescending(s => s.SortOrder)
-                .FirstOrDefaultAsync(cancellationToken)
-            : await db.Songs
-                .Where(s => s.SortOrder > song.SortOrder)
-                .OrderBy(s => s.SortOrder)
-                .FirstOrDefaultAsync(cancellationToken);
-
-        // Already at the end it is being moved towards: nothing to do, and
-        // nothing wrong either.
-        if (neighbour is null)
-        {
-            return TypedResults.NoContent();
-        }
-
-        (song.SortOrder, neighbour.SortOrder) = (neighbour.SortOrder, song.SortOrder);
-        await db.SaveChangesAsync(cancellationToken);
-
         return TypedResults.NoContent();
     }
 
