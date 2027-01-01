@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { Lang } from "../../api/types";
+import type { Lang } from "../api/types";
 import styles from "./Waiting.module.css";
 
 /** How wide each line is, in per cent: uneven, the way lines of text are. */

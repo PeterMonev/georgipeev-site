@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import type { Lang } from "../../api/types";
 import { Reveal } from "../../components/Reveal";
 import { formatDate } from "../../lib/dates";
-import { Arrow } from "./Arrow";
+import { Arrow } from "../../components/Arrow";
 import styles from "./NextStory.module.css";
 import { useNews } from "./useNews";
 

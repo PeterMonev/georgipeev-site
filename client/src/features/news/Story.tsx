@@ -3,10 +3,10 @@ import type { Lang, NewsDetail } from "../../api/types";
 import { Reveal } from "../../components/Reveal";
 import { Title } from "../../components/Title";
 import { formatDate } from "../../lib/dates";
-import { Arrow } from "./Arrow";
+import { Arrow } from "../../components/Arrow";
 import { NextStory } from "./NextStory";
-import { toParagraphs } from "./paragraphs";
-import { ShareButton } from "./ShareButton";
+import { toParagraphs } from "../../lib/paragraphs";
+import { ShareButton } from "../../components/ShareButton";
 import styles from "./Story.module.css";
 
 /** Below this an opening letter three lines tall would have nothing to stand in. */

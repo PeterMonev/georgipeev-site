@@ -2,8 +2,7 @@
  * The shelf. Two records side by side where there is room for two, the second
  * standing a little lower than the first: a shelf somebody uses, not a table.
  */
-.shelf,
-.grid {
+.shelf {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -32,8 +31,4 @@
   .shelf > :nth-child(odd):not(:first-child) {
     margin-top: calc(clamp(40px, 7vw, 112px) * -0.4);
   }
-}
-
-.card {
-  min-width: 0;
 }

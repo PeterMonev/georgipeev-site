@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import type { Lang, NewsListItem } from "../../api/types";
 import { Reveal } from "../../components/Reveal";
 import { Title } from "../../components/Title";
-import { Arrow } from "./Arrow";
+import { Arrow } from "../../components/Arrow";
 import { dateParts } from "./dateParts";
 import styles from "./LeadStory.module.css";
 

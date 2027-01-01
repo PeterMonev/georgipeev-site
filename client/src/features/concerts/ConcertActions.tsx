@@ -1,5 +1,5 @@
-import { useState } from "react";
 import type { ConcertDetail, Lang } from "../../api/types";
+import { ShareButton } from "../../components/ShareButton";
 import styles from "./ConcertActions.module.css";
 
 /**
@@ -45,44 +45,7 @@ export function ConcertActions({ concert, over, lang }: { concert: ConcertDetail
         <span className={styles.away} aria-hidden="true">↗</span>
       </a>
 
-      <Share title={`${concert.venue}, ${concert.city}`} en={en} />
+      <ShareButton title={`${concert.venue}, ${concert.city}`} lang={lang} />
     </div>
-  );
-}
-
-/**
- * The telephone's own sharing sheet where there is one, the clipboard where
- * there is not. Neither needs a button, a script or a cookie from any network.
- */
-function Share({ title, en }: { title: string; en: boolean }) {
-  const [said, setSaid] = useState("");
-
-  async function share() {
-    const url = window.location.href;
-
-    try {
-      if (typeof navigator.share === "function") {
-        await navigator.share({ title, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setSaid(en ? "The address is copied." : "Адресът е копиран.");
-    } catch (caught: unknown) {
-      // Closing the sheet without choosing anything also lands here. That is
-      // a change of mind and not a failure, and deserves no comment.
-      if (caught instanceof DOMException && caught.name === "AbortError") return;
-      setSaid(en ? "Copy the address from the bar above." : "Копирайте адреса от лентата горе.");
-    }
-  }
-
-  return (
-    <>
-      <button type="button" className={`btn ${styles.share}`} onClick={() => void share()}>
-        {en ? "Share" : "Сподели"}
-      </button>
-      <span role="status" className={styles.said}>
-        {said}
-      </span>
-    </>
   );
 }

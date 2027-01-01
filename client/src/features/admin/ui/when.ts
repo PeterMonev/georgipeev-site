@@ -34,6 +34,3 @@ export function formatDay(iso: string, lang: Lang): string {
     timeZone: "Europe/Sofia",
   }).format(new Date(iso));
 }
-
-/** The right form of the word after a number: 1 концерт, 2 концерта. */
-export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

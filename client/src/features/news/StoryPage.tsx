@@ -1,10 +1,10 @@
 import { Link, useParams } from "react-router";
 import type { Lang } from "../../api/types";
 import { usePageTitle } from "../../lib/usePageTitle";
-import { Failure, Notice } from "./Notice";
+import { Failure, Notice } from "../../components/Notice";
 import { Story } from "./Story";
 import { useStory, type StoryState } from "./useStory";
-import { Waiting } from "./Waiting";
+import { Waiting } from "../../components/Waiting";
 
 /** What the tab is called in each state; null while there is nothing to call it. */
 function titleOf(state: StoryState, en: boolean): string | null {

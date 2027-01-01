@@ -4,9 +4,9 @@ import { PageHead } from "../../components/PageHead";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { LeadStory } from "./LeadStory";
 import { NewsIndex } from "./NewsIndex";
-import { Failure, Notice } from "./Notice";
+import { Failure, Notice } from "../../components/Notice";
 import { useNews } from "./useNews";
-import { Waiting } from "./Waiting";
+import { Waiting } from "../../components/Waiting";
 
 /** The front page of a paper: one story that takes half of it, and an index. */
 export function NewsList({ lang }: { lang: Lang }) {

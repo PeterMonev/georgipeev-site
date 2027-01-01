@@ -21,13 +21,12 @@
     }
 
     > .main,
-    > .over,
-    > .said {
+    > .over {
       grid-column: 1 / -1;
     }
 
     /* Three in two columns leave a hole; the last one closes it. */
-    &:not(:has(> .over)) > .share {
+    &:not(:has(> .over)) > button {
       grid-column: 1 / -1;
     }
   }
@@ -56,13 +55,4 @@
   margin: 0;
   color: var(--dim);
   font-size: var(--fs-4);
-}
-
-.said {
-  color: var(--ok);
-  font-size: var(--fs-2);
-
-  &:empty {
-    display: none;
-  }
 }

@@ -30,8 +30,6 @@ export const poster = (shape: Shape) => address(shape, "ride", 0);
 const TURNS_AT = 25; // pictures a second: one turn in 1.8 seconds is 33 1/3
 const SPIN_UP = 2.4; // seconds a real platter takes to reach its speed
 
-export type Projector = ReturnType<typeof createProjector>;
-
 export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
   const film = FILMS[shape];
   const context = canvas.getContext("2d", { alpha: false });

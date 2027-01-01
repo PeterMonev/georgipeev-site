@@ -1,5 +1,5 @@
 import type { Lang } from "../../api/types";
-import { toParagraphs } from "../news/paragraphs";
+import { toParagraphs } from "../../lib/paragraphs";
 import styles from "./Biography.module.css";
 
 /** A whole biography this short is a statement, and is set like one. */

@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
-import type { Lang } from "../../api/types";
-import { share } from "./share";
+import type { Lang } from "../api/types";
+import { share } from "../lib/share";
 
 /** How long the button says what it has done before it is a button again. */
 const SAID_FOR = 2600;
 
+/**
+ * The telephone's own sharing sheet where there is one, the clipboard where
+ * there is not. Neither needs a button, a script or a cookie from any network.
+ */
 export function ShareButton({ title, lang }: { title: string; lang: Lang }) {
   const en = lang === "en";
   const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);

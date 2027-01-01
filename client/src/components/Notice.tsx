@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Lang } from "../../api/types";
+import type { Lang } from "../api/types";
 import styles from "./Notice.module.css";
 
 /**

@@ -62,6 +62,19 @@ Three things learnt on the way:
 `node art/marks.mjs <the same folder>` cuts the phone's home screen icon and the
 picture shown with a shared link out of the same film.
 
+## ticket.py, sleeve.py and silence.py
+
+Each says at its top what it makes, for which page, and how to run it:
+
+- `ticket.py`: the paper of the ticket on the concerts pages, without its words
+- `sleeve.py`: the record, its label and the light on the cardboard, for the
+  shelf of songs
+- `silence.py`: the needle past the end of the groove, for the page that does
+  not exist
+
+The last two build with what is in turntable.py, so the record is the same
+object everywhere on the site.
+
 ## vinyl.py: the record seen from above
 
 The pointer that follows the mouse, and the button back to the top.

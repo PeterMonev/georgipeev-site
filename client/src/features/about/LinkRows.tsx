@@ -1,6 +1,6 @@
 import type { Lang, ProfileLink } from "../../api/types";
 import { Reveal } from "../../components/Reveal";
-import { Arrow } from "../news/Arrow";
+import { Arrow } from "../../components/Arrow";
 import styles from "./LinkRows.module.css";
 import { serviceName } from "./services";
 
