@@ -1,4 +1,4 @@
-import { useRef, type FocusEvent, type ReactNode } from "react";
+import { useRef, type CSSProperties, type FocusEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { Lang, PhotoItem } from "../../api/types";
 import { Reveal } from "../../components/Reveal";
@@ -13,6 +13,7 @@ import { useGallery } from "../gallery/useGallery";
 import { useNews } from "../news/useNews";
 import { Sleeve } from "../songs/Sleeve";
 import { useSongs } from "../songs/useSongs";
+import { still } from "./film/projector";
 import styles from "./Home.module.css";
 import { Show } from "./Show";
 
@@ -21,6 +22,12 @@ const MORE_CONCERTS = 3;
 const STORIES = 3;
 const PHOTOS = 9;
 const SONGS = 6;
+
+/** The record coming to rest, behind the invitation at the end. */
+const LAST_PICTURE = {
+  "--wide": `url("${still("wide", 60)}")`,
+  "--tall": `url("${still("tall", 45)}")`,
+} as CSSProperties;
 
 /**
  * The front door.
@@ -130,7 +137,7 @@ export function HomePage({ lang }: { lang: Lang }) {
           </section>
         )}
 
-        <section className={styles.last}>
+        <section className={styles.last} style={LAST_PICTURE}>
           <div>
             <p className="kicker">{en ? "Booking" : "Запитване"}</p>
             <Title as="h2">{en ? "An evening with him" : "Вечер с него"}</Title>

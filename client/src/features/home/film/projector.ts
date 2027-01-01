@@ -12,7 +12,7 @@ import wide from "./wide.json";
  * ride, which the scroll plays.
  */
 type Cut = { frames: number; left: number; top: number; width: number; height: number };
-type Film = { width: number; height: number; frames: number; loop: Cut | null; label: number[][] };
+type Film = { edition: number; width: number; height: number; frames: number; loop: Cut | null; label: number[][] };
 
 const FILMS: Record<Shape, Film> = { wide: wide as Film, tall: tall as Film };
 
@@ -22,10 +22,13 @@ export type Shape = "wide" | "tall";
 export const shapeFor = (width: number, height: number): Shape => (width / height < 0.86 ? "tall" : "wide");
 
 const address = (shape: Shape, strip: "ride" | "loop", index: number) =>
-  `/art/film/${shape}/${strip}-${String(index).padStart(3, "0")}.webp`;
+  `/art/film/${FILMS[shape].edition}/${shape}/${strip}-${String(index).padStart(3, "0")}.webp`;
 
 /** The first picture, which stands in until the film is there, and instead of it. */
-export const poster = (shape: Shape) => address(shape, "ride", 0);
+export const poster = (shape: Shape) => still(shape, 0);
+
+/** One picture of the film on its own, for a place where nothing moves. */
+export const still = (shape: Shape, index: number) => address(shape, "ride", index);
 
 const TURNS_AT = 25; // pictures a second: one turn in 1.8 seconds is 33 1/3
 const SPIN_UP = 2.4; // seconds a real platter takes to reach its speed

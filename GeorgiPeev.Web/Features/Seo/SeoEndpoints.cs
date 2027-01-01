@@ -47,22 +47,29 @@ internal static class SeoEndpoints
         var meta = await resolver.ResolveAsync(request.Path, cancellationToken);
         var origin = $"{request.Scheme}://{request.Host}{request.PathBase}";
 
+        // One page, one address: /concerts/ is /concerts.
+        var address = origin + "/" + request.Path.Value?.Trim('/');
+
         // Storage hands back a path for the disk and a full URL for R2. A
         // shared link needs the full form either way.
-        var image = meta.ImageUrl is { } url && url.StartsWith('/') ? origin + url : meta.ImageUrl;
+        var image = meta.Image is { } picture && picture.Url.StartsWith('/')
+            ? picture with { Url = origin + picture.Url }
+            : meta.Image;
 
         // Search engines want the picture among the facts too, and the address
         // of the page: both are known only here, where the host is.
         if (meta.Facts is { } facts)
         {
-            facts["url"] = origin + request.Path;
-            if (image is not null)
+            facts["url"] = address;
+            // A record player is a good picture for a link and a wrong one for
+            // the question of what the singer looks like.
+            if (image is not null && meta.Image != PageMetaResolver.FilmStill)
             {
-                facts["image"] = image;
+                facts["image"] = image.Url;
             }
         }
 
-        var html = SeoHtml.Render(await ReadAsync(file, cancellationToken), meta with { ImageUrl = image }, origin + request.Path);
+        var html = SeoHtml.Render(await ReadAsync(file, cancellationToken), meta with { Image = image }, address);
 
         response.StatusCode = meta.StatusCode;
         response.ContentType = "text/html; charset=utf-8";

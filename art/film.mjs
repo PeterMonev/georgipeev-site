@@ -4,7 +4,7 @@
  *   npm install --no-save sharp      (once; the site itself never needs it)
  *   node art/film.mjs <folder turntable.py wrote to>
  *
- * Out come client/public/art/film/<shape>/ride-000.webp and so on, and
+ * Out come client/public/art/film/<edition>/<shape>/ride-000.webp and so on, and
  * client/src/features/home/film/<shape>.json, which tells the page how many
  * pictures there are and where the record's label is in each of them.
  *
@@ -22,6 +22,12 @@ const sharp = require("sharp");
 const source = path.resolve(process.argv[2] ?? ".");
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "client");
 
+// A browser keeps these pictures for a year, so a new film needs new addresses.
+// Raise this whenever the film changes, delete the folder of the old one, and
+// change PageMetaResolver.cs, the one place that knows an address by heart.
+// film.test.ts fails until all of that is done.
+const EDITION = 1;
+
 // Dark pictures show their compression in the gradients long before they show
 // it in the detail, so the quality is higher than a photograph would need.
 const QUALITY = { wide: 62, tall: 58 };
@@ -36,7 +42,7 @@ for (const shape of ["wide", "tall"]) {
     continue;
   }
 
-  const out = path.join(root, "public", "art", "film", shape);
+  const out = path.join(root, "public", "art", "film", String(EDITION), shape);
   fs.mkdirSync(out, { recursive: true });
 
   const ride = JSON.parse(fs.readFileSync(path.join(source, `ride-${shape}.json`), "utf8"));
@@ -68,7 +74,7 @@ for (const shape of ["wide", "tall"]) {
 
   const data = path.join(root, "src", "features", "home", "film", `${shape}.json`);
   fs.mkdirSync(path.dirname(data), { recursive: true });
-  fs.writeFileSync(data, `${JSON.stringify({ width, height, frames: ride.frames, loop, label: ride.label })}\n`);
+  fs.writeFileSync(data, `${JSON.stringify({ edition: EDITION, width, height, frames: ride.frames, loop, label: ride.label })}\n`);
   console.log(`${shape}: ${rides.length}/${ride.frames} + ${turns.length} pictures, ${(bytes / 1e6).toFixed(2)} MB`);
 }
 

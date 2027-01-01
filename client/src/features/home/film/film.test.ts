@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { shapeFor } from "./projector";
+import server from "../../../../../GeorgiPeev.Web/Features/Seo/PageMetaResolver.cs?raw";
+import { poster, shapeFor } from "./projector";
 import { coarseFirst } from "./reel";
 import { filmAt, SCORE, within } from "./score";
 import tall from "./tall.json";
 import wide from "./wide.json";
+
+const PICTURES = new Set(Object.keys(import.meta.glob("../../../../public/art/film/**/*.webp", { query: "?url" }))
+  .map((path) => path.slice(path.indexOf("/art/film/"))));
 
 describe("the order the film is fetched in", () => {
   it("asks for every picture once", () => {
@@ -41,7 +45,14 @@ describe("the score", () => {
 describe.each([
   ["wide", wide],
   ["tall", tall],
-] as const)("the %s film", (_, film) => {
+] as const)("the %s film", (shape, film) => {
+  it("is whole, and there is no other beside it", () => {
+    const strip = (name: string, length: number) =>
+      Array.from({ length }, (_, i) => `/art/film/${film.edition}/${shape}/${name}-${String(i).padStart(3, "0")}.webp`);
+    const ours = [...PICTURES].filter((path) => path.includes(`/${shape}/`)).sort();
+    expect(ours).toEqual([...strip("loop", film.loop.frames), ...strip("ride", film.frames)]);
+  });
+
   it("knows where the label is in every picture", () => {
     expect(film.label).toHaveLength(film.frames);
   });
@@ -51,6 +62,14 @@ describe.each([
     expect(x).toBeCloseTo(film.width / film.height / 2, 2);
     expect(y).toBeCloseTo(0.5, 2);
   });
+});
+
+// The server sends the first picture along with the page, before any script has
+// run to say which edition of the film this is, so it knows the address by heart.
+it("is asked for by the server under the address it has", () => {
+  const named = [...server.matchAll(/\/art\/film\/[^"]+\.webp/g)].map(([path]) => path);
+  expect(named).toEqual([poster("wide"), poster("tall")]);
+  for (const path of named) expect(PICTURES).toContain(path);
 });
 
 it("chooses the film by the shape of the screen", () => {

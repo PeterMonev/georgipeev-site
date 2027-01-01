@@ -29,12 +29,12 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
     /// </summary>
     private static readonly PagePicture[] Film =
     [
-        new("/art/film/wide/ride-000.webp", "(min-aspect-ratio: 86/100)"),
-        new("/art/film/tall/ride-000.webp", "(max-aspect-ratio: 859/1000)"),
+        new("/art/film/1/wide/ride-000.webp", "(min-aspect-ratio: 86/100)"),
+        new("/art/film/1/tall/ride-000.webp", "(max-aspect-ratio: 859/1000)"),
     ];
 
     /// <summary>What a shared link shows until Georgi has published a photograph.</summary>
-    private const string FilmStill = "/art/share.jpg";
+    internal static readonly SharedPicture FilmStill = new("/art/share.jpg", 1200, 630);
 
     private static readonly CultureInfo Bulgarian = CultureInfo.GetCultureInfo("bg-BG");
     private static readonly TimeZoneInfo Sofia = TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia");
@@ -176,7 +176,10 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
             $"{concert.Bg}, {concert.City} — {SiteName}",
             description,
             // The ticket itself. The version changes with what is printed on it.
-            $"/concerts/{slug}/ticket.jpg?v={TicketPicture.VersionOf(concert.StartsAt, concert.Bg, concert.City, concert.Note)}",
+            new SharedPicture(
+                $"/concerts/{slug}/ticket.jpg?v={TicketPicture.VersionOf(concert.StartsAt, concert.Bg, concert.City, concert.Note)}",
+                TicketPicture.Width,
+                TicketPicture.Height),
             Facts: facts);
     }
 
@@ -207,17 +210,19 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
     /// The first picture in the gallery stands for the site wherever a page
     /// has no picture of its own. Georgi chooses it by putting it first.
     /// </summary>
-    private async Task<string> SiteImageAsync(CancellationToken cancellationToken)
+    private async Task<SharedPicture> SiteImageAsync(CancellationToken cancellationToken)
     {
-        var id = await db.Photos
+        var photo = await db.Photos
             .AsNoTracking()
             .Where(p => p.IsPublished)
             .OrderBy(p => p.SortOrder)
             .ThenBy(p => p.CreatedUtc)
-            .Select(p => (Guid?)p.Id)
+            .Select(p => new { p.Id, p.Width, p.Height })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return id is null ? FilmStill : storage.UrlFor(PhotoProcessor.KeyFor(id.Value, PhotoProcessor.Sizes[^1]));
+        return photo is null
+            ? FilmStill
+            : new SharedPicture(storage.UrlFor(PhotoProcessor.KeyFor(photo.Id, PhotoProcessor.Sizes[^1])), photo.Width, photo.Height);
     }
 
     /// <summary>A real 404: the status tells crawlers to drop the URL, the React app still renders its own message.</summary>

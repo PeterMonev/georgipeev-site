@@ -317,7 +317,7 @@
   padding: 120px var(--pad) clamp(56px, 8vw, 110px);
   background:
     linear-gradient(0deg, var(--stage) 4%, color-mix(in srgb, var(--stage) 30%, transparent) 62%, transparent),
-    url("/art/film/wide/ride-060.webp") 70% 40% / cover;
+    var(--wide) 70% 40% / cover;
   /* No hard edge between the page and the picture. */
   mask: linear-gradient(0deg, #000 72%, transparent);
 
@@ -356,6 +356,6 @@
   .last {
     background:
       linear-gradient(0deg, var(--stage) 10%, color-mix(in srgb, var(--stage) 36%, transparent) 70%, transparent),
-      url("/art/film/tall/ride-045.webp") 50% 20% / cover;
+      var(--tall) 50% 20% / cover;
   }
 }

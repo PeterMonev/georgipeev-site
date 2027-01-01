@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 
@@ -28,9 +29,11 @@ internal static partial class SeoHtml
             Meta("property", "og:locale", "bg_BG"),
         };
 
-        if (meta.ImageUrl is not null)
+        if (meta.Image is { } image)
         {
-            tags.Add(Meta("property", "og:image", meta.ImageUrl));
+            tags.Add(Meta("property", "og:image", image.Url));
+            tags.Add(Meta("property", "og:image:width", image.Width.ToString(CultureInfo.InvariantCulture)));
+            tags.Add(Meta("property", "og:image:height", image.Height.ToString(CultureInfo.InvariantCulture)));
             tags.Add(Meta("name", "twitter:card", "summary_large_image"));
         }
 

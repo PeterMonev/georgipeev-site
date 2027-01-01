@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Features.Concerts;
+using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Seo;
 using GeorgiPeev.Web.Tests.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
@@ -18,15 +19,54 @@ public sealed class SeoTests(TestApp app)
     [Fact]
     public void Values_are_encoded_before_they_reach_the_html()
     {
-        var meta = new PageMeta("Зала \"Х\" <script>", "A & B", "https://cdn/x.webp");
+        var meta = new PageMeta("Зала \"Х\" <script>", "A & B", new SharedPicture("https://cdn/x.webp", 1600, 900));
 
         var html = SeoHtml.Render(TestApp.IndexHtml, meta, "https://example.test/concerts/x");
 
         Assert.Contains("<title>Зала &quot;Х&quot; &lt;script&gt;</title>", html);
         Assert.Contains("<meta property=\"og:description\" content=\"A &amp; B\" />", html);
         Assert.Contains("<link rel=\"canonical\" href=\"https://example.test/concerts/x\" />", html);
+        Assert.Contains("<meta property=\"og:image:width\" content=\"1600\" />", html);
         Assert.DoesNotContain("<script>", html);
         Assert.DoesNotContain("noindex", html);
+    }
+
+    [Fact]
+    public void A_title_with_a_dollar_sign_is_only_a_title()
+    {
+        var html = SeoHtml.Render(TestApp.IndexHtml, new PageMeta("Вход $0 и $1", "", null), "https://example.test/");
+
+        Assert.Contains("<title>Вход $0 и $1</title>", html);
+    }
+
+    [Theory]
+    [InlineData("/concerts/", "https://localhost/concerts")]
+    [InlineData("/concerts", "https://localhost/concerts")]
+    [InlineData("/", "https://localhost/")]
+    public async Task A_page_has_one_address_however_it_was_asked_for(string asked, string canonical)
+    {
+        var html = await app.CreateClient().GetStringAsync(asked, Cancel);
+
+        Assert.Contains($"<link rel=\"canonical\" href=\"{canonical}\" />", html);
+        Assert.Contains($"<meta property=\"og:url\" content=\"{canonical}\" />", html);
+    }
+
+    [Fact]
+    public async Task A_story_is_not_told_to_crawlers_before_its_day()
+    {
+        var admin = await app.SignedInClientAsync();
+        var slug = $"later-{Guid.NewGuid():N}";
+        var created = await admin.PostAsJsonAsync("/api/admin/news", new NewsInput(
+            slug, DateTimeOffset.UtcNow.AddDays(3),
+            new Localized("Нов албум", ""), new Localized("Излиза след три дни", ""),
+            new Localized("", ""), null, true, 0), Cancel);
+        created.EnsureSuccessStatusCode();
+
+        var response = await app.CreateClient().GetAsync($"/news/{slug}", Cancel);
+        var html = await response.Content.ReadAsStringAsync(Cancel);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.DoesNotContain("Нов албум", html);
     }
 
     [Fact]
@@ -75,7 +115,7 @@ public sealed class SeoTests(TestApp app)
         Assert.Equal("2030-05-09T20:00:00+03:00", facts["startDate"]!.GetValue<string>());
         Assert.Equal("https://tickets.example/1", facts["offers"]!["url"]!.GetValue<string>());
         Assert.Equal($"https://localhost/concerts/{slug}", facts["url"]!.GetValue<string>());
-        Assert.StartsWith("http", facts["image"]!.GetValue<string>());
+        Assert.StartsWith($"https://localhost/concerts/{slug}/ticket.jpg?v=", facts["image"]!.GetValue<string>(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -84,7 +124,7 @@ public sealed class SeoTests(TestApp app)
         var html = await app.CreateClient().GetStringAsync("/", Cancel);
 
         Assert.Equal("Person", FactsIn(html)["@type"]!.GetValue<string>());
-        Assert.Contains("rel=\"preload\" as=\"image\" fetchpriority=\"high\" href=\"/art/film/wide/ride-000.webp\"", html);
+        Assert.Contains("rel=\"preload\" as=\"image\" fetchpriority=\"high\" href=\"/art/film/1/wide/ride-000.webp\"", html);
 
         // A page without the film must not pay for it.
         var other = await app.CreateClient().GetStringAsync("/songs", Cancel);

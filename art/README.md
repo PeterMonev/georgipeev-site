@@ -44,9 +44,11 @@ folder with the site's typefaces as .ttf files, because Blender does not read
 woff2; `FRAMES=0-95:8` renders every eighth picture, which is how to look at a
 change before paying for all of it.
 
-film.mjs compresses the pictures into `client/public/art/film` and writes
+film.mjs compresses the pictures into `client/public/art/film/<edition>` and writes
 `client/src/features/home/film/*.json`, where the page reads how many there are
-and where the label is in each, because a photograph opens out of it.
+and where the label is in each, because a photograph opens out of it. Browsers
+keep the pictures for a year, so a changed film gets a new edition: see the top
+of film.mjs.
 
 Three things learnt on the way:
 
