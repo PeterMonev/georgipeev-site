@@ -1,0 +1,185 @@
+.index {
+  display: grid;
+  gap: clamp(30px, 5vw, 80px);
+}
+
+.year {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: clamp(8px, 3vw, 48px);
+}
+
+/* Stays beside its stories for as long as any of them is on the screen. */
+.number {
+  position: sticky;
+  top: calc(var(--header) + 24px);
+  align-self: start;
+  padding-top: clamp(14px, 1.8vw, 24px);
+  color: var(--muted);
+  font-size: var(--fs-6);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+
+  /* Where there is a mouse, the one under it comes forward and the rest step
+     back. Said from the list, so that the gaps between rows do not flicker. */
+  @media (hover: hover) {
+    &:hover .row:not(:hover) {
+      opacity: 0.5;
+    }
+  }
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(64px, 9vw, 132px) minmax(0, 1fr) auto;
+  gap: clamp(12px, 2vw, 32px);
+  align-items: start;
+  padding-block: clamp(16px, 2vw, 28px);
+  border-top: 1px solid var(--line);
+  transition: opacity var(--t-col);
+
+  /* The mist, and the thin edge it comes from. */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 calc(var(--pad) * -0.5);
+    pointer-events: none;
+  }
+
+  &::before {
+    opacity: 0;
+    translate: -2.5% 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 17%, transparent),
+      color-mix(in srgb, var(--pink) 6%, transparent) 42%,
+      transparent 78%
+    );
+    transition:
+      opacity var(--t-col),
+      translate var(--t-mov) var(--ez);
+  }
+
+  &::after {
+    right: auto;
+    width: 1px;
+    background: linear-gradient(transparent, rgba(255, 255, 255, 0.85), transparent);
+    scale: 1 0;
+    transition: scale var(--t-mov) var(--ez);
+  }
+
+  &:hover,
+  &:focus-visible {
+    &::before {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    &::after {
+      scale: 1 1;
+    }
+
+    .words {
+      translate: clamp(4px, 0.7vw, 10px) 0;
+    }
+
+    .arrow {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+
+.when {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.day {
+  font-family: var(--display);
+  font-size: var(--fs-7);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+}
+
+.month {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--fs-1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.words {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  transition: translate var(--t-mov) var(--ez);
+}
+
+.title {
+  font-size: var(--fs-5);
+  line-height: 1.16;
+}
+
+.summary {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--dim);
+  line-height: 1.55;
+}
+
+.arrow {
+  position: relative;
+  align-self: center;
+  font-size: var(--fs-5);
+  opacity: 0;
+  translate: -60% 0;
+  transition:
+    opacity var(--t-col),
+    translate var(--t-mov) var(--ez);
+}
+
+@media (max-width: 760px) {
+  .year {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .number {
+    position: static;
+    padding-top: 0;
+  }
+
+  .row {
+    grid-template-columns: 74px minmax(0, 1fr);
+    min-height: var(--tap);
+  }
+
+  /* Nothing hovers here, so there is nothing for it to answer. */
+  .arrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .row::before,
+  .row::after,
+  .words,
+  .arrow {
+    transition: none;
+  }
+}
