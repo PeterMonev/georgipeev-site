@@ -45,7 +45,7 @@ internal static class AboutEndpoints
     /// The links that have an address, in the order they are shown: music
     /// first, because that is what the site is for.
     /// </summary>
-    private static List<ProfileLink> LinksOf(SiteProfile profile) =>
+    internal static List<ProfileLink> LinksOf(SiteProfile profile) =>
         new (string Kind, string? Url)[]
             {
                 ("spotify", profile.SpotifyUrl),

@@ -51,6 +51,17 @@ internal static class SeoEndpoints
         // shared link needs the full form either way.
         var image = meta.ImageUrl is { } url && url.StartsWith('/') ? origin + url : meta.ImageUrl;
 
+        // Search engines want the picture among the facts too, and the address
+        // of the page: both are known only here, where the host is.
+        if (meta.Facts is { } facts)
+        {
+            facts["url"] = origin + request.Path;
+            if (image is not null)
+            {
+                facts["image"] = image;
+            }
+        }
+
         var html = SeoHtml.Render(await ReadAsync(file, cancellationToken), meta with { ImageUrl = image }, origin + request.Path);
 
         response.StatusCode = meta.StatusCode;

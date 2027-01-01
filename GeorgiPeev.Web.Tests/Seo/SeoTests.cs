@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.Seo;
@@ -51,6 +52,50 @@ public sealed class SeoTests(TestApp app)
         Assert.Contains($"<meta property=\"og:url\" content=\"https://localhost/concerts/{slug}\" />", html);
         // The React app still gets its root to render into.
         Assert.Contains("<div id=\"root\"></div>", html);
+    }
+
+    [Fact]
+    public async Task A_concert_is_described_to_search_engines_as_an_event()
+    {
+        var admin = await app.SignedInClientAsync();
+        var slug = $"event-{Guid.NewGuid():N}";
+        var created = await admin.PostAsJsonAsync("/api/admin/concerts", new ConcertInput(
+            slug, new DateTimeOffset(2030, 5, 9, 17, 0, 0, TimeSpan.Zero),
+            new Localized("Зала </script><b>", ""), new Localized("Бургас", ""),
+            new Localized("", ""), new Localized("", ""), "https://tickets.example/1", true, 0), Cancel);
+        created.EnsureSuccessStatusCode();
+
+        var html = await app.CreateClient().GetStringAsync($"/concerts/{slug}", Cancel);
+        var facts = FactsIn(html);
+
+        // The whole value came back, so the venue did not end the script early.
+        Assert.Equal("Зала </script><b>", facts["location"]!["name"]!.GetValue<string>());
+        Assert.Equal("MusicEvent", facts["@type"]!.GetValue<string>());
+        // The hour in Sofia, with the offset it has in May.
+        Assert.Equal("2030-05-09T20:00:00+03:00", facts["startDate"]!.GetValue<string>());
+        Assert.Equal("https://tickets.example/1", facts["offers"]!["url"]!.GetValue<string>());
+        Assert.Equal($"https://localhost/concerts/{slug}", facts["url"]!.GetValue<string>());
+        Assert.StartsWith("http", facts["image"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task The_home_page_says_who_he_is_and_fetches_its_first_picture()
+    {
+        var html = await app.CreateClient().GetStringAsync("/", Cancel);
+
+        Assert.Equal("Person", FactsIn(html)["@type"]!.GetValue<string>());
+        Assert.Contains("rel=\"preload\" as=\"image\" fetchpriority=\"high\" href=\"/art/film/wide/ride-000.webp\"", html);
+
+        // A page without the film must not pay for it.
+        var other = await app.CreateClient().GetStringAsync("/songs", Cancel);
+        Assert.DoesNotContain("/art/film/", other);
+    }
+
+    private static JsonNode FactsIn(string html)
+    {
+        const string opens = "<script type=\"application/ld+json\">";
+        var start = html.IndexOf(opens, StringComparison.Ordinal) + opens.Length;
+        return JsonNode.Parse(html[start..html.IndexOf("</script>", start, StringComparison.Ordinal)])!;
     }
 
     [Fact]

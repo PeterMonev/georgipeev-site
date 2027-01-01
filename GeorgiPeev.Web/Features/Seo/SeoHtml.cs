@@ -34,6 +34,19 @@ internal static partial class SeoHtml
             tags.Add(Meta("name", "twitter:card", "summary_large_image"));
         }
 
+        foreach (var picture in meta.Pictures ?? [])
+        {
+            tags.Add($"<link rel=\"preload\" as=\"image\" fetchpriority=\"high\" href=\"{Encode(picture.Url)}\" media=\"{Encode(picture.Media)}\" />");
+        }
+
+        if (meta.Facts is not null)
+        {
+            // Not HTML-encoded: inside a script element nothing is decoded. The
+            // serializer writes < and > as \u003C and \u003E by itself, which
+            // is what keeps a venue named "</script>" from ending this one.
+            tags.Add($"<script type=\"application/ld+json\">{meta.Facts.ToJsonString()}</script>");
+        }
+
         var block = string.Concat(tags.Select(tag => "    " + tag + "\n"));
 
         return TitleTag()

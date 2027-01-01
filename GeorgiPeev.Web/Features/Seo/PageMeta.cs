@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace GeorgiPeev.Web.Features.Seo;
 
 /// <summary>
@@ -14,4 +16,15 @@ public sealed record PageMeta(
     string Type = "website",
     /// <summary>Admin pages and pages that do not exist must stay out of search results.</summary>
     bool Index = true,
-    int StatusCode = StatusCodes.Status200OK);
+    int StatusCode = StatusCodes.Status200OK,
+    /// <summary>
+    /// The same facts in the form search engines read: see schema.org. A concert
+    /// described this way can appear in the results as a date and a place,
+    /// and not only as a link.
+    /// </summary>
+    JsonObject? Facts = null,
+    /// <summary>Pictures the page is sure to need, so the browser need not wait for the script to ask.</summary>
+    IReadOnlyList<PagePicture>? Pictures = null);
+
+/// <summary>A picture to fetch with the page, and the shape of screen it is meant for.</summary>
+public sealed record PagePicture(string Url, string Media);
