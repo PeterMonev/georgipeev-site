@@ -72,7 +72,7 @@ export function EnquiriesPage({ lang }: { lang: Lang }) {
           <h2>
             {en ? "Enquiries" : "Запитвания"}
             {state.status === "ready" && state.list.unread > 0 && (
-              <span className={styles.badge}>{state.list.unread}</span>
+              <span className={a.count}>{state.list.unread}</span>
             )}
           </h2>
         </div>

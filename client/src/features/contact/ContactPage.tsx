@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { ApiError, type FieldErrors } from "../../api/client";
 import { sendEnquiry } from "../../api/enquiries";
 import { translateErrors } from "../../api/errorMessages";
@@ -191,6 +192,13 @@ export function ContactPage({ lang }: { lang: Lang }) {
                 : en ? "Send" : "Изпрати"}
             </button>
           </div>
+
+          <p className={styles.privacy}>
+            {en
+              ? "What you write is used only to answer you, and is deleted after a year. "
+              : "Написаното се ползва само за да получите отговор и се изтрива след година. "}
+            <Link to="/privacy">{en ? "More about it" : "Повече за личните данни"}</Link>
+          </p>
         </form>
       )}
     </section>

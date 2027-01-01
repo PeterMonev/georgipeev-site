@@ -13,6 +13,7 @@ internal static class EnquiryAdminEndpoints
             .RequireAuthorization();
 
         group.MapGet("/", ListAsync).WithName("ListEnquiries");
+        group.MapGet("/unread", CountUnreadAsync).WithName("CountUnreadEnquiries");
         group.MapPut("/{id:guid}/read", MarkReadAsync).WithName("MarkEnquiryRead");
         group.MapDelete("/{id:guid}", DeleteAsync).WithName("DeleteEnquiry");
 
@@ -35,6 +36,14 @@ internal static class EnquiryAdminEndpoints
 
         return TypedResults.Ok(new EnquiryList(enquiries, enquiries.Count(e => !e.IsRead)));
     }
+
+    // A question of its own rather than the length of the list: the page that
+    // asks wants a number, and the list is everybody's name and telephone.
+    private static async Task<Ok<UnreadEnquiries>> CountUnreadAsync(
+        AppDbContext db,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(new UnreadEnquiries(
+            await db.Enquiries.CountAsync(e => !e.IsRead, cancellationToken)));
 
     private static async Task<Results<NoContent, NotFound>> MarkReadAsync(
         Guid id,

@@ -271,6 +271,24 @@
   justify-content: space-between;
   gap: 14px 24px;
 
+  .print {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 24px;
+  }
+
+  .print a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    transition: color var(--t-col);
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+
   /* The links carry their own type; the footer must not shout over them. */
   nav {
     margin-top: 0;

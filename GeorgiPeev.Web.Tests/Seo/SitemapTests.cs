@@ -33,6 +33,32 @@ public sealed class SitemapTests(TestApp app)
     }
 
     [Fact]
+    public async Task Every_address_in_the_sitemap_is_a_page_and_no_two_sections_share_a_title()
+    {
+        var client = app.CreateClient();
+        var titles = new List<string>();
+
+        foreach (var location in await LocationsAsync(await client.GetAsync("/sitemap.xml", Cancel)))
+        {
+            // The list of pages and the titles of the pages live in two files.
+            // An address in only one of them is sent to crawlers as a 404.
+            var response = await client.GetAsync(location, Cancel);
+            Assert.True(response.IsSuccessStatusCode, $"{location} answered {response.StatusCode}");
+
+            // Two evenings in the same hall may well be called the same, and in
+            // these tests they are. The sections of the site may not.
+            if (new Uri(location).Segments.Length <= 2)
+            {
+                var html = await response.Content.ReadAsStringAsync(Cancel);
+                titles.Add(html.Split("<title>")[1].Split("</title>")[0]);
+            }
+        }
+
+        Assert.NotEmpty(titles);
+        Assert.Equal(titles.Count, titles.Distinct().Count());
+    }
+
+    [Fact]
     public async Task A_published_concert_is_listed_and_an_unpublished_one_is_not()
     {
         var admin = await app.SignedInClientAsync();

@@ -1,8 +1,13 @@
 import { del, getJson, put } from "./client";
-import type { EnquiryList } from "./types";
+import type { EnquiryList, UnreadEnquiries } from "./types";
 
 export function getEnquiries(signal?: AbortSignal) {
   return getJson<EnquiryList>("/api/admin/enquiries", signal);
+}
+
+/** Only how many are waiting, for the page that leads to them. */
+export function getUnreadEnquiries(signal?: AbortSignal) {
+  return getJson<UnreadEnquiries>("/api/admin/enquiries/unread", signal);
 }
 
 export function markEnquiryRead(id: string, read: boolean, signal?: AbortSignal) {

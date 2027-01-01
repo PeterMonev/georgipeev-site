@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { getUnreadEnquiries } from "../../api/adminEnquiries";
 import type { Lang } from "../../api/types";
 import { usePageTitle } from "../../lib/usePageTitle";
 import a from "../../styles/admin.module.css";
@@ -8,6 +10,21 @@ export function AdminHome({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { state, signOut } = useAuth();
   usePageTitle(en ? "Admin" : "Админ", lang);
+
+  // Nobody is told when an enquiry arrives, so the first page after signing in
+  // has to say it. If the count cannot be read there is simply no count: the
+  // link is still there, and the page behind it reports what is wrong.
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getUnreadEnquiries(controller.signal)
+      .then((answer) => setUnread(answer.unread))
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, []);
 
   // RequireAuth already guaranteed this. The check here is for TypeScript:
   // narrowing the union so state.user exists on the next line.
@@ -46,7 +63,14 @@ export function AdminHome({ lang }: { lang: Lang }) {
           <Link to="/admin/photos">{en ? "Pictures" : "Снимки"}</Link>
         </li>
         <li>
-          <Link to="/admin/enquiries">{en ? "Enquiries" : "Запитвания"}</Link>
+          <Link to="/admin/enquiries">
+            {en ? "Enquiries" : "Запитвания"}
+            {unread > 0 && (
+              <span className={a.count}>
+                {unread} {en ? "new" : unread === 1 ? "ново" : "нови"}
+              </span>
+            )}
+          </Link>
         </li>
         <li>
           <Link to="/admin/about">{en ? "Biography and links" : "Биография и връзки"}</Link>
@@ -54,7 +78,7 @@ export function AdminHome({ lang }: { lang: Lang }) {
         <li>
           <Link to="/admin/password">{en ? "Change password" : "Смяна на паролата"}</Link>
         </li>
-                <li>
+        <li>
           <Link to="/admin/news">{en ? "News" : "Новини"}</Link>
         </li>
       </ul>

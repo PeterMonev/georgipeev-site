@@ -128,6 +128,9 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
+// What the form collects is not kept for ever: see EnquiryRetention.
+builder.Services.AddHostedService<EnquiryRetention>();
+
 // Pictures: one interface, two homes. The disk while developing, Cloudflare
 // R2 in production — chosen by Photos:Storage. Choosing R2 without its keys
 // is refused at start-up, not discovered at the first upload.
