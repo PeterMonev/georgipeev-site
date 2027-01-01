@@ -91,6 +91,10 @@ paid instance, or the netcup VPS that was always the plan.
 **Pictures survive a redeployment, the database survives everything.** Nothing
 is stored in the container: it is replaced wholesale on every deployment.
 
+**Nobody is signed out by a deployment.** The keys that seal the sign-in cookie
+are in the database, in `data_protection_keys`. Emptying that table signs
+everybody out, which is also the way to do it on purpose.
+
 **The image is Ubuntu, not Alpine.** SkiaSharp, which resizes the photographs,
 ships native code built against glibc; on Alpine's musl it does not load at
 all. The Ubuntu runtime image is about 300 MB against Alpine's 120 MB, and it

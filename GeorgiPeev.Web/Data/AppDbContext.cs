@@ -5,6 +5,7 @@ using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Photos;
 using GeorgiPeev.Web.Features.Songs;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GeorgiPeev.Web.Data;
 
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options)
+    : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
 {
     public DbSet<Concert> Concerts => Set<Concert>();
     public DbSet<NewsItem> News => Set<NewsItem>();
@@ -26,6 +27,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     /// <summary>The biography and the links: one row, always.</summary>
     public DbSet<SiteProfile> Profile => Set<SiteProfile>();
+
+    /// <summary>The keys the sign-in cookies are sealed with. Written and read by ASP.NET alone.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
