@@ -1,15 +1,25 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import { ApiError } from "../../api/client";
 import type { Lang } from "../../api/types";
+import { FieldError } from "../../components/FieldError";
 import { usePageTitle } from "../../lib/usePageTitle";
-import f from "../../styles/form.module.css";
+import f from "../../styles/adminForm.module.css";
+import styles from "./Auth.module.css";
+import { PasswordField } from "./PasswordField";
 import { useAuth } from "./useAuth";
+
+/** Where the gate turned somebody back from, if it did. Only ever our own pages. */
+function cameFrom(state: unknown): string {
+  if (typeof state !== "object" || state === null || !("from" in state)) return "/admin";
+  return typeof state.from === "string" && state.from.startsWith("/admin") ? state.from : "/admin";
+}
 
 export function LoginPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { state, signIn } = useAuth();
   const navigate = useNavigate();
+  const to = cameFrom(useLocation().state);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,7 +29,7 @@ export function LoginPage({ lang }: { lang: Lang }) {
 
   // Already signed in? There is nothing to do here.
   if (state.status === "signedIn") {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to={to} replace />;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -31,68 +41,67 @@ export function LoginPage({ lang }: { lang: Lang }) {
     setIsSubmitting(true);
 
     try {
-      await signIn(email, password);
-      navigate("/admin", { replace: true });
+      await signIn(email.trim(), password);
+      await navigate(to, { replace: true });
     } catch (caught: unknown) {
       // 401 is "wrong email or password" — one message for both, on purpose.
       // Anything else is a real failure and the user deserves to know.
-      const message =
+      setError(
         caught instanceof ApiError && caught.status === 401
           ? en
-            ? "Wrong email or password."
-            : "Грешен имейл или парола."
+            ? "Wrong email or password. After five wrong tries the door stays locked for half an hour."
+            : "Грешен имейл или парола. След пет грешни опита входът се заключва за половин час."
           : en
-            ? "Could not sign in. Try again."
-            : "Входът не се получи. Опитай пак.";
-
-      setError(message);
+            ? "Could not sign in. Check the connection and try again."
+            : "Входът не се получи. Провери връзката и опитай пак.",
+      );
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className={`${f.card} glass panel`}>
-      <div className={f.title}>
-        <p className="kicker">{en ? "Admin" : "Админ"}</p>
-        <h2>{en ? "Sign in" : "Вход"}</h2>
+    <div className={styles.login}>
+      {/* The record from the front page, turning slowly behind the door. */}
+      <div className={styles.record} aria-hidden="true">
+        <img src="/art/sleeve-record.webp" alt="" width={1100} height={1100} />
+        {/* Only the label is seen to turn: the light lies still in the grooves. */}
+        <img className={styles.label} src="/art/sleeve-label.webp" alt="" width={550} height={550} />
       </div>
 
-      <label className={f.field}>
-        <span>{en ? "Email" : "Имейл"}</span>
-        <input
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          autoComplete="username"
-          required
-        />
-      </label>
+      <form onSubmit={(event) => void handleSubmit(event)} className={`${styles.card} glass`}>
+        <header>
+          <p className="kicker">{en ? "Backstage" : "Зад кулисите"}</p>
+          <h1>{en ? "Come in, Georgi" : "Влизай, Георги"}</h1>
+        </header>
 
-      <label className={f.field}>
-        <span>{en ? "Password" : "Парола"}</span>
-        <input
-          type="password"
+        <div className={f.field}>
+          <label htmlFor="email">{en ? "Email" : "Имейл"}</label>
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            required
+          />
+        </div>
+
+        <PasswordField
+          lang={lang}
+          label={en ? "Password" : "Парола"}
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={setPassword}
           autoComplete="current-password"
-          required
         />
-      </label>
 
-      {error && (
-        <p role="alert" className="alert">
-          {error}
-        </p>
-      )}
+        <FieldError messages={error === null ? undefined : [error]} />
 
-      <div className={f.actions}>
         <button type="submit" className="btn" disabled={isSubmitting}>
-          {isSubmitting
-            ? en ? "Signing in…" : "Влизане…"
-            : en ? "Sign in" : "Вход"}
+          {isSubmitting ? (en ? "Opening…" : "Отваря се…") : en ? "Sign in" : "Вход"}
         </button>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }

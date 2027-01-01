@@ -1,0 +1,89 @@
+/* What just happened, in a corner. Above the bars at the bottom of a phone. */
+
+.notes {
+  position: fixed;
+  z-index: 70;
+  right: max(var(--pad), 20px);
+  bottom: 28px;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+
+  /* On a form, above the bar and not over its button. */
+  :root:has([data-savebar]) & {
+    bottom: 96px;
+  }
+
+  @media (max-width: 1000px) {
+    inset-inline: var(--pad);
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    justify-items: center;
+  }
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(440px, 100%);
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--brd);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--bg-2) 94%, transparent);
+  box-shadow: var(--sh);
+  font-size: var(--fs-2);
+  line-height: 1.4;
+  pointer-events: auto;
+  transition:
+    opacity var(--t-col) var(--ez),
+    translate var(--t-col) var(--ez);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  & > svg {
+    flex: none;
+    color: var(--ok);
+    filter: drop-shadow(0 0 7px color-mix(in srgb, var(--ok) 55%, transparent));
+  }
+
+  & button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: max(36px, var(--tap));
+    margin-left: auto;
+    border: 0;
+    border-radius: var(--r-xs);
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--t-col);
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
+.bad {
+  border-color: color-mix(in srgb, var(--danger) 44%, transparent);
+
+  & > svg {
+    color: var(--danger);
+    filter: drop-shadow(0 0 7px color-mix(in srgb, var(--danger) 55%, transparent));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note {
+    transition: none;
+  }
+}

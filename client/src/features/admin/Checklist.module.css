@@ -1,0 +1,111 @@
+.card {
+  padding: clamp(18px, 2.2vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--tint);
+
+  & header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    & h2 {
+      font-size: var(--fs-5);
+      line-height: 1.15;
+    }
+
+    & p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: var(--fs-2);
+    }
+  }
+
+  & ul {
+    display: grid;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & li {
+    border-top: 1px solid var(--line);
+  }
+
+  & a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 2px;
+    line-height: 1.35;
+
+    & small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: var(--fs-2);
+    }
+
+    & svg {
+      flex: none;
+      color: var(--muted);
+      transition:
+        color var(--t-col) var(--ez),
+        translate var(--t-col) var(--ez),
+        filter var(--t-col) var(--ez);
+    }
+
+    &:hover svg {
+      translate: 4px 0;
+      color: color-mix(in srgb, var(--accent) 88%, var(--text));
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 66%, transparent));
+    }
+  }
+}
+
+/* Black vinyl with a cream label, and the part already played is lit. */
+.record {
+  flex: none;
+  overflow: visible;
+}
+
+.disc {
+  fill: #0b0610;
+  stroke: var(--line-2);
+}
+
+.groove {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+}
+
+.label {
+  fill: #e9dcc6;
+}
+
+.hole {
+  fill: #0b0610;
+}
+
+.played {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 80%, transparent));
+  animation: play 0.9s var(--ez) both;
+}
+
+@keyframes play {
+  from {
+    stroke-dashoffset: 4;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .played {
+    animation: none;
+  }
+}

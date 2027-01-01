@@ -166,6 +166,31 @@ public sealed class PhotoAdminEndpointsTests(TestApp app)
         Assert.DoesNotContain(gallery, p => p.Urls == hidden.Urls);
     }
 
+    [Fact]
+    public async Task Several_pictures_are_shown_or_hidden_together()
+    {
+        var client = await app.SignedInClientAsync();
+        var ids = new List<Guid>();
+        for (var i = 0; i < 3; i++)
+        {
+            var created = await client.PostAsync(Base, Picture(300, 300), Cancel);
+            var photo = await created.Content.ReadFromJsonAsync<PhotoAdminItem>(Cancel);
+            Assert.NotNull(photo);
+            ids.Add(photo.Id);
+        }
+
+        await client.PutAsJsonAsync($"{Base}/published?published=false", ids, Cancel);
+        // Two of the three go back on the site; the third was not asked about.
+        var response = await client.PutAsJsonAsync($"{Base}/published?published=true", ids.Take(2), Cancel);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var listed = await client.GetFromJsonAsync<List<PhotoAdminItem>>(Base, Cancel);
+        Assert.NotNull(listed);
+        Assert.Equal(
+            [true, true, false],
+            ids.Select(id => listed.Single(p => p.Id == id).IsPublished));
+    }
+
     /// <summary>A real JPEG of the given size, drawn on the spot — no test files to keep in the repo.</summary>
     private static MultipartFormDataContent Picture(int width, int height)
     {

@@ -1,0 +1,257 @@
+/* The room behind the stage: the same lights, turned down. */
+
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 1001px) {
+    grid-template-columns: 228px minmax(0, 1fr);
+    gap: clamp(26px, 3.2vw, 52px);
+    align-items: start;
+  }
+}
+
+/* The glow of the site stays, but work is easier on the eyes without most of
+   it. Painted once over the page's own background and never moved. */
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 66%, transparent);
+  pointer-events: none;
+}
+
+.page {
+  min-width: 0;
+
+  /* Room for the bar along the bottom. */
+  @media (max-width: 1000px) {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+/* A form brings its own bar, and the page ends where that one sits. */
+:root:has([data-savebar]) .page {
+  padding-bottom: 0;
+}
+
+/* ---------- on a computer: the menu at the side ---------- */
+
+.side {
+  position: sticky;
+  top: 96px;
+  display: none;
+  gap: 18px;
+
+  @media (min-width: 1001px) {
+    display: grid;
+  }
+
+  & nav,
+  & .foot {
+    display: grid;
+    gap: 2px;
+  }
+
+  & :global(.kicker) {
+    margin: 0 0 12px 14px;
+  }
+
+  & .foot {
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  & small {
+    overflow: hidden;
+    padding: 10px 14px 0;
+    color: var(--muted);
+    font-size: var(--fs-2);
+    text-overflow: ellipsis;
+  }
+}
+
+.side a,
+.side button,
+.sheet a,
+.sheet button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: max(42px, var(--tap));
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--dim);
+  font-size: var(--fs-3);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color var(--t-col) var(--ez),
+    border-color var(--t-col) var(--ez),
+    background var(--t-col) var(--ez);
+
+  & svg {
+    flex: none;
+    color: var(--muted);
+    transition:
+      color var(--t-col) var(--ez),
+      filter var(--t-col) var(--ez);
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+
+    & svg {
+      color: var(--text);
+    }
+  }
+
+  /* Where you are: a mist from the left, and the sign lights up. */
+  &[aria-current="page"] {
+    border-color: var(--line);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 17%, transparent), transparent 82%);
+    color: var(--text);
+
+    & svg {
+      color: color-mix(in srgb, var(--accent) 88%, var(--text));
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 66%, transparent));
+    }
+  }
+}
+
+/* How many are waiting. The accent as light around bright text. */
+.count {
+  min-width: 24px;
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: 0 0 14px -3px color-mix(in srgb, var(--accent) 70%, transparent);
+  color: var(--text);
+  font-size: var(--fs-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ---------- on a phone: a bar under the thumb ---------- */
+
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line-2);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+
+  @media (min-width: 1001px) {
+    display: none;
+  }
+
+  & a,
+  & button {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 4px;
+    height: 62px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: color var(--t-col) var(--ez);
+
+    & svg {
+      width: 23px;
+      height: 23px;
+      transition:
+        color var(--t-col) var(--ez),
+        filter var(--t-col) var(--ez);
+    }
+
+    &[aria-current="page"],
+    &[data-active="true"] {
+      color: var(--text);
+
+      & svg {
+        color: color-mix(in srgb, var(--accent) 88%, var(--text));
+        filter: drop-shadow(0 0 9px color-mix(in srgb, var(--accent) 72%, transparent));
+      }
+    }
+  }
+
+  & .count {
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 5px);
+    min-width: 19px;
+    margin: 0;
+    padding: 1px 5px;
+    background: color-mix(in srgb, var(--accent) 34%, var(--bg));
+    font-size: 11px;
+  }
+}
+
+:root:has([data-savebar]) .tabs {
+  display: none;
+}
+
+/* What did not fit in the bar comes up from it. */
+.sheet {
+  width: 100%;
+  max-width: none;
+  margin: auto 0 0;
+  padding: 0;
+  border: 1px solid var(--brd);
+  border-width: 1px 0 0;
+  border-radius: var(--r) var(--r) 0 0;
+  background: var(--glass), var(--bg-2);
+  color: var(--text);
+  transition: translate var(--t-col) var(--ez);
+
+  @starting-style {
+    translate: 0 40%;
+  }
+
+  &::backdrop {
+    background: rgba(10, 4, 14, 0.6);
+  }
+
+  & > div {
+    display: grid;
+    gap: 2px;
+    padding: 14px calc(var(--pad) - 4px) calc(14px + env(safe-area-inset-bottom));
+  }
+
+  & a,
+  & button {
+    min-height: 52px;
+  }
+
+  & hr {
+    width: 100%;
+    margin: 8px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+}

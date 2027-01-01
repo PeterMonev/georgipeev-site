@@ -1,4 +1,4 @@
-import { del, getJson, postJson, putJson } from "./client";
+import { del, getJson, postJson, put, putJson } from "./client";
 import type { NewsAdminDetail, NewsAdminListItem, NewsInput } from "./types";
 
 const base = "/api/admin/news";
@@ -17,6 +17,10 @@ export function createStory(input: NewsInput) {
 
 export function updateStory(id: string, input: NewsInput) {
   return putJson<NewsAdminDetail>(`${base}/${encodeURIComponent(id)}`, input);
+}
+
+export function publishStory(id: string, published: boolean) {
+  return put(`${base}/${encodeURIComponent(id)}/published?published=${published}`, {});
 }
 
 export function deleteStory(id: string) {

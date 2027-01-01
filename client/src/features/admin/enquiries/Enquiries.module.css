@@ -1,134 +1,295 @@
-/* The enquiries, as Georgi reads them. */
+/* An inbox: names on the left, one letter on the right. Below 1160 pixels the
+   menu and the two of them do not fit, and it is one or the other. */
 
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.inbox {
   display: grid;
-  /* Never wider than the page, however long an address somebody has. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
 
-.card {
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--tint);
-}
-
-/* What has not been answered is what matters: it gets the accent, as light. */
-.unread {
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
-  box-shadow: inset 2px 0 0 var(--accent);
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 16px;
-
-  & h3 {
-    margin: 0 0 2px;
-    font-family: var(--display);
-    font-size: var(--fs-5);
-    font-weight: var(--w-reg);
-    line-height: 1.15;
+  @media (min-width: 1161px) {
+    grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
   }
 }
 
-.meta {
-  margin: 0;
-  font-size: var(--fs-2);
-  color: var(--muted);
-  overflow-wrap: anywhere;
+@media (max-width: 1160px) {
+  .pane,
+  .reading .names,
+  .reading > header {
+    display: none;
+  }
 
-  & a {
+  .reading .pane {
+    display: block;
+  }
+}
+
+/* ---------- who wrote ---------- */
+
+.names {
+  min-width: 0;
+
+  & ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.name {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 14px;
+  padding: 13px 16px 14px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  line-height: 1.4;
+  transition:
+    border-color var(--t-col) var(--ez),
+    background var(--t-col) var(--ez);
+
+  & strong {
+    /* So that what is only for a screen reader is cut off here as well. */
+    position: relative;
+    overflow: hidden;
     color: var(--dim);
-    border-bottom: 1px solid transparent;
-    transition: color var(--t-col) var(--ez), border-color var(--t-col) var(--ez);
+    font-weight: var(--w-reg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-    &:hover {
-      color: var(--accent);
-      border-bottom-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  & time {
+    color: var(--muted);
+    font-size: var(--fs-2);
+    white-space: nowrap;
+  }
+
+  & > span {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: var(--fs-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    border-color: var(--line-2);
+  }
+
+  &[aria-current="true"] {
+    border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 84%),
+      var(--tint);
+  }
+}
+
+/* Not read yet: the name brightens, and a small lamp is on beside it. */
+.unread {
+  & strong {
+    color: var(--text);
+    font-weight: var(--w-med);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 21px;
+    left: 11px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+}
+
+/* ---------- what they wrote ---------- */
+
+.pane {
+  min-width: 0;
+
+  @media (min-width: 1161px) {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.nothing {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(50px, 9vw, 120px) 24px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r);
+  color: var(--muted);
+  text-align: center;
+
+  & p {
+    max-width: 30ch;
+    margin: 0;
+  }
+}
+
+.letter {
+  padding: clamp(18px, 2.4vw, 32px);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--glass), var(--tint);
+
+  /* Focused for the sake of a screen reader, not as something to press. */
+  &:focus {
+    outline: none;
+  }
+
+  & header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 18px;
+
+    & h2 {
+      font-size: var(--fs-5);
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    & time {
+      color: var(--muted);
+      font-size: var(--fs-2);
     }
   }
 }
 
-/* In a hand the address and the number are two buttons, one under another:
-   the first opens the mail, the second starts a call. */
-@media (max-width: 760px) {
-  .meta a {
-    display: flex;
-    align-items: center;
-    min-height: var(--tap);
-  }
+.toList {
+  margin: -6px 0 8px;
 
-  .dot {
+  @media (min-width: 1161px) {
     display: none;
   }
 }
 
+/* The day they ask about, and whether it is free. */
 .when {
-  font-family: var(--mono);
-  font-size: var(--fs-0);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.date {
-  margin: 12px 0 0;
-  font-size: var(--fs-2);
+  display: flex;
+  gap: 13px;
+  margin: 18px 0 0;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.035);
   color: var(--dim);
+  font-size: var(--fs-2);
+  line-height: 1.5;
+
+  & svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--muted);
+  }
 
   & strong {
-    font-weight: var(--w-med);
+    display: block;
     color: var(--text);
+    font-size: var(--fs-3);
+    font-weight: var(--w-med);
+  }
+
+  & a {
+    display: block;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  &[data-taken="true"] {
+    border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+
+    & svg {
+      color: color-mix(in srgb, var(--accent) 88%, var(--text));
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 66%, transparent));
+    }
   }
 }
 
 .message {
-  margin: 12px 0 0;
-  color: var(--dim);
-  line-height: 1.7;
+  margin: 20px 0 24px;
+  color: var(--text);
+  line-height: 1.72;
   /* Written in a textarea: the line breaks the sender made are kept. */
   white-space: pre-wrap;
   /* A stranger can send one very long word; it wraps instead of widening. */
   overflow-wrap: anywhere;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
+.reach {
+  display: grid;
+  margin: 0 0 20px;
+  border-top: 1px solid var(--line);
 
-.delete {
-  min-height: var(--tap);
-  background: none;
-  border: 1px solid transparent;
-  padding: 7px 14px;
-  border-radius: 999px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: var(--fs-1);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color var(--t-col) var(--ez), border-color var(--t-col) var(--ez);
+  & > div {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    border-bottom: 1px solid var(--line);
+  }
 
-  &:hover {
-    color: var(--danger);
-    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  & dt {
+    color: var(--muted);
+    font-size: var(--fs-2);
+  }
+
+  & dd {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 }
 
-.empty {
-  margin: 0;
-  color: var(--muted);
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  & svg {
+    flex: none;
+  }
+
+  & a svg {
+    margin-right: 10px;
+  }
+
+  & a {
+    padding-inline: 22px;
+  }
+
+  /* On a phone answering and calling are the two big ones, side by side. */
+  @media (max-width: 760px) {
+    & > a {
+      flex: 1 1 130px;
+      min-height: 50px;
+      padding-inline: 12px;
+    }
+  }
+}
+
+.quiet {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+
+  @media (max-width: 760px) {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    margin-left: -14px;
+  }
 }

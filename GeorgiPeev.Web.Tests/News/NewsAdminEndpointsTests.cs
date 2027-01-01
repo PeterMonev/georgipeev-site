@@ -164,6 +164,36 @@ public sealed class NewsAdminEndpointsTests(TestApp app)
         Assert.Equal(HttpStatusCode.NotFound, second.StatusCode);
     }
 
+    [Fact]
+    public async Task The_switch_publishes_a_draft_without_opening_it()
+    {
+        var client = await app.SignedInClientAsync();
+        var draft = await CreateAsync(client, NewStory() with { IsPublished = false });
+
+        var response = await client.PutAsJsonAsync($"{Base}/{draft.Id}/published?published=true", new { }, Cancel);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var page = await client.GetAsync($"/api/news/{draft.Slug}", Cancel);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+
+        var gone = await client.PutAsJsonAsync($"{Base}/{Guid.NewGuid()}/published?published=true", new { }, Cancel);
+        Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_list_says_which_stories_still_wait_for_their_English()
+    {
+        var client = await app.SignedInClientAsync();
+        var done = await CreateAsync(client, NewStory());
+        var half = await CreateAsync(client, NewStory() with { Summary = new Localized("Само тук", "") });
+
+        var list = await client.GetFromJsonAsync<List<NewsAdminListItem>>(Base, Cancel);
+
+        Assert.NotNull(list);
+        Assert.False(list.Single(s => s.Id == done.Id).AwaitsEnglish);
+        Assert.True(list.Single(s => s.Id == half.Id).AwaitsEnglish);
+    }
+
     /// <summary>A valid story with a slug no other test will ever produce.</summary>
     private static NewsInput NewStory() => new(
         Slug: $"test-{Guid.NewGuid():N}",

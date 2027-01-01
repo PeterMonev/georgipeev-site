@@ -45,8 +45,8 @@ export function Layout({
   // The home page begins with a film that fills the screen, so it gets the
   // whole width, and the header lies over it.
   const home = path === "/";
-  // The admin is Georgi's desk. It has its own frame, and wants neither the
-  // public footer nor a record for a pointer.
+  // The admin is Georgi's desk. It brings a menu of its own, and wants neither
+  // the public one, nor the footer, nor a record for a pointer.
   const desk = path.startsWith("/admin");
 
   // On a phone the links live behind a button. What is kept is where the menu
@@ -102,14 +102,14 @@ export function Layout({
         data-over={(home && !covers) || undefined}
         onKeyDown={closeOnEscape}
       >
-        <div className={styles.bar}>
+        <div className={styles.bar} data-desk={desk || undefined}>
           <Link to="/" className={styles.brand}>
             {en ? "Georgi Peev" : "Георги Пеев"}
           </Link>
 
           {/* NavLink knows whether its address is the current one and sets
               aria-current="page" — the CSS keys the underline off that. */}
-          <nav id="menu" className={`${styles.nav} ${isOpen ? styles.open : ""}`}>
+          {!desk && <nav id="menu" className={`${styles.nav} ${isOpen ? styles.open : ""}`}>
             {PAGES.map((page, i) => (
               <NavLink key={page.to} to={page.to} style={{ "--i": i } as CSSProperties}>
                 {page[lang]}
@@ -120,7 +120,7 @@ export function Layout({
                 {en ? "Admin" : "Админ"}
               </NavLink>
             )}
-          </nav>
+          </nav>}
 
           <div className={styles.lang} role="group" aria-label={en ? "Language" : "Език"}>
             <button type="button" aria-pressed={!en} onClick={() => onLang("bg")}>
@@ -131,7 +131,7 @@ export function Layout({
             </button>
           </div>
 
-          <button
+          {!desk && <button
             ref={toggle}
             type="button"
             className={styles.toggle}
@@ -141,13 +141,13 @@ export function Layout({
             onClick={() => setOpenedAt(isOpen ? null : location.key)}
           >
             <span className={styles.lines} aria-hidden="true" />
-          </button>
+          </button>}
         </div>
       </header>
 
       {/* Focused by the page transition, so that a screen reader starts reading
           the new page; it cannot be reached with the keyboard itself. */}
-      <main id="main" tabIndex={-1} className={`${styles.main} ${home ? styles.bleed : ""}`}>
+      <main id="main" tabIndex={-1} className={`${styles.main} ${home ? styles.bleed : ""} ${desk ? styles.desk : ""}`}>
         {children}
       </main>
 

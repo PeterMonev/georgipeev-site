@@ -53,7 +53,7 @@ public sealed class SongEndpointsTests(TestApp app)
     }
 
     [Fact]
-    public async Task A_new_song_goes_last_and_can_be_moved_up()
+    public async Task A_new_song_goes_last()
     {
         var client = await app.SignedInClientAsync();
 
@@ -61,21 +61,6 @@ public sealed class SongEndpointsTests(TestApp app)
         var second = await Create(client, NewSong() with { Title = Title("Втора") });
 
         Assert.True(second.SortOrder > first.SortOrder);
-
-        var moved = await client.PutAsJsonAsync($"{Admin}/{second.Id}/move?up=true", new { }, Cancel);
-        Assert.Equal(HttpStatusCode.NoContent, moved.StatusCode);
-
-        var list = await client.GetFromJsonAsync<List<SongAdminListItem>>(Admin, Cancel);
-        Assert.NotNull(list);
-        var order = list.Where(s => s.Id == first.Id || s.Id == second.Id)
-            .Select(s => s.Id)
-            .ToList();
-        Assert.Equal([second.Id, first.Id], order);
-
-        // Moving the top one up again is not an error: there is simply
-        // nowhere further to go.
-        var again = await client.PutAsJsonAsync($"{Admin}/{second.Id}/move?up=true", new { }, Cancel);
-        Assert.Equal(HttpStatusCode.NoContent, again.StatusCode);
 
         await client.DeleteAsync($"{Admin}/{first.Id}", Cancel);
         await client.DeleteAsync($"{Admin}/{second.Id}", Cancel);
@@ -116,6 +101,49 @@ public sealed class SongEndpointsTests(TestApp app)
 
         Assert.NotNull(songs);
         Assert.Contains(songs, s => s.Title == "Само на български");
+
+        await client.DeleteAsync($"{Admin}/{song.Id}", Cancel);
+    }
+
+    [Fact]
+    public async Task A_song_dragged_past_two_others_lands_where_it_was_dropped()
+    {
+        var client = await app.SignedInClientAsync();
+        var first = await Create(client, NewSong() with { Title = Title("Едно") });
+        var second = await Create(client, NewSong() with { Title = Title("Две") });
+        var third = await Create(client, NewSong() with { Title = Title("Три") });
+        // Somebody adds one from another telephone in the meantime.
+        var unknown = await Create(client, NewSong() with { Title = Title("Четири") });
+
+        var response = await client.PutAsJsonAsync(
+            $"{Admin}/order", new[] { third.Id, first.Id, second.Id }, Cancel);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        var list = await client.GetFromJsonAsync<List<SongAdminListItem>>(Admin, Cancel);
+        Assert.NotNull(list);
+        Guid[] mine = [first.Id, second.Id, third.Id, unknown.Id];
+        Assert.Equal(
+            [third.Id, first.Id, second.Id, unknown.Id],
+            list.Where(s => mine.Contains(s.Id)).Select(s => s.Id));
+
+        foreach (var id in mine)
+        {
+            await client.DeleteAsync($"{Admin}/{id}", Cancel);
+        }
+    }
+
+    [Fact]
+    public async Task The_switch_publishes_a_song_without_opening_it()
+    {
+        var client = await app.SignedInClientAsync();
+        var song = await Create(client, NewSong() with { Title = Title("От ключето") });
+
+        var response = await client.PutAsJsonAsync($"{Admin}/{song.Id}/published?published=true", new { }, Cancel);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var songs = await app.CreateClient().GetFromJsonAsync<List<SongItem>>($"{Public}?lang=bg", Cancel);
+        Assert.NotNull(songs);
+        Assert.Contains(songs, s => s.Title == "От ключето");
 
         await client.DeleteAsync($"{Admin}/{song.Id}", Cancel);
     }

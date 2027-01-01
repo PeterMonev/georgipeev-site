@@ -1,3 +1,4 @@
+using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,9 @@ internal static class NewsAdminEndpoints
         group.MapPut("/{id:guid}", UpdateAsync)
             .WithName("UpdateNewsItem");
 
+        group.MapPut("/{id:guid}/published", PublishAsync)
+            .WithName("PublishNewsItem");
+
         group.MapDelete("/{id:guid}", DeleteAsync)
             .WithName("DeleteNewsItem");
 
@@ -37,7 +41,10 @@ internal static class NewsAdminEndpoints
         var stories = await db.News
             .AsNoTracking()
             .OrderByDescending(n => n.PublishedAt)
-            .Select(n => new NewsAdminListItem(n.Id, n.Slug, n.PublishedAt, n.Title.Bg, n.IsPublished))
+            .Select(n => new NewsAdminListItem(
+                n.Id, n.Slug, n.PublishedAt, n.Title.Bg,
+                Localized.AwaitsEnglish(n.Title, n.Summary, n.Body),
+                n.IsPublished))
             .ToListAsync(cancellationToken);
 
         return TypedResults.Ok(stories);
@@ -125,6 +132,24 @@ internal static class NewsAdminEndpoints
         }
 
         return TypedResults.Ok(ToDetail(db, story));
+    }
+
+    /// <summary>The switch in the list. One column, and the last press of it decides.</summary>
+    private static async Task<Results<NoContent, NotFound>> PublishAsync(
+        Guid id,
+        bool published,
+        AppDbContext db,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var changed = await db.News
+            .Where(n => n.Id == id)
+            .ExecuteUpdateAsync(
+                n => n.SetProperty(x => x.IsPublished, published).SetProperty(x => x.UpdatedUtc, now),
+                cancellationToken);
+
+        return changed == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
     }
 
     private static async Task<Results<NoContent, NotFound>> DeleteAsync(

@@ -121,6 +121,10 @@
   }
 }
 
+.bar[data-desk] .lang {
+  margin-left: auto;
+}
+
 .lang {
   display: flex;
   border: 1px solid var(--brd-2);
@@ -162,6 +166,12 @@
   padding: clamp(28px, 5vw, 72px) var(--pad) clamp(40px, 8vw, 120px);
 }
 
+/* A desk is for working at: what is on it begins at once. */
+.main.desk {
+  padding-top: clamp(18px, 2.4vw, 32px);
+  padding-bottom: clamp(28px, 4vw, 56px);
+}
+
 .main.bleed {
   max-width: none;
   margin-top: calc(var(--header) * -1);
@@ -182,8 +192,9 @@
     margin-left: auto;
 
     button {
-      min-width: 44px;
-      padding: 9px 12px;
+      min-width: var(--tap);
+      min-height: var(--tap);
+      padding: 0 12px;
     }
   }
 

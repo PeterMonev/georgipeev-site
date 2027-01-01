@@ -1,145 +1,202 @@
-import { useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router";
-import { updatePhoto } from "../../../api/adminPhotos";
-import { ApiError, type FieldErrors } from "../../../api/client";
-import { translateErrors } from "../../../api/errorMessages";
+import { useRef } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { deletePhoto, listAdminPhotos, updatePhoto } from "../../../api/adminPhotos";
 import type { Lang, Localized, PhotoAdminItem } from "../../../api/types";
 import { usePageTitle } from "../../../lib/usePageTitle";
-import { FieldError } from "../../../components/FieldError";
-import { LocalizedField } from "../../../components/LocalizedField";
 import a from "../../../styles/admin.module.css";
-import f from "../../../styles/form.module.css";
+import f from "../../../styles/adminForm.module.css";
+import { Section } from "../ui/Field";
+import { Icon } from "../ui/Icon";
+import { LocalizedField } from "../ui/LocalizedField";
+import { PageHead } from "../ui/PageHead";
+import { SaveBar } from "../ui/SaveBar";
+import { Empty, LoadError, Skeleton } from "../ui/States";
+import { Switch } from "../ui/Switch";
+import { useEditor } from "../ui/useEditor";
+import { useLoad } from "../ui/useLoad";
+import { useRemove } from "../ui/useRemove";
 import { FocusPicker, type Focus } from "./FocusPicker";
-import { useAdminPhoto } from "./useAdminPhoto";
+import styles from "./PhotosAdmin.module.css";
 
 export function EditPhotoPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
-  const { id } = useParams<{ id: string }>();
-  const state = useAdminPhoto(id);
-  usePageTitle(en ? "Edit picture" : "Редакция на снимка", lang);
+  const { id = "" } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const remove = useRemove(lang);
+  // The whole gallery and not one picture: it is the same small answer, and
+  // with it the next picture is one press away.
+  const { state, reload, change } = useLoad(listAdminPhotos);
+  usePageTitle(en ? "Picture" : "Снимка", lang);
 
-  switch (state.status) {
-    case "loading":
-      return <p>{en ? "Loading…" : "Зарежда се…"}</p>;
+  const back = { to: "/admin/photos", label: en ? "All pictures" : "Всички снимки" };
+  const title = en ? "Picture" : "Снимка";
 
-    case "notFound":
-      return (
-        <p>
-          {en ? "There is no such picture." : "Няма такава снимка."}{" "}
-          <Link to="/admin/photos">{en ? "Back to the pictures" : "Към снимките"}</Link>
-        </p>
-      );
-
-    case "error":
-      return (
-        <p role="alert" className="alert">
-          {en ? "Could not load the picture." : "Снимката не се зареди."}
-        </p>
-      );
-
-    case "ready":
-      return (
-        <section>
-          <div className={a.head}>
-            <div>
-              <p className="kicker">{en ? "Pictures" : "Снимки"}</p>
-              <h2>{en ? "Edit picture" : "Редакция на снимка"}</h2>
-            </div>
-            <Link to="/admin/photos" className="btn btn-quiet">
-              ← {en ? "All pictures" : "Всички снимки"}
-            </Link>
-          </div>
-          <PhotoForm key={state.photo.id} lang={lang} photo={state.photo} />
-        </section>
-      );
+  if (state.status === "loading") {
+    return (
+      <section>
+        <PageHead back={back} title={title} />
+        <Skeleton lang={lang} rows={2} shape="block" />
+      </section>
+    );
   }
-}
 
-type Outcome =
-  | { status: "idle" }
-  | { status: "submitting" }
-  | { status: "saved" }
-  | { status: "failed"; errors: FieldErrors };
+  if (state.status !== "ready") return <LoadError lang={lang} onRetry={reload} />;
 
-function PhotoForm({ lang, photo }: { lang: Lang; photo: PhotoAdminItem }) {
-  const en = lang === "en";
-  const [alt, setAlt] = useState<Localized>(photo.alt);
-  const [focus, setFocus] = useState<Focus>({ x: photo.focusX, y: photo.focusY });
-  const [isPublished, setIsPublished] = useState(photo.isPublished);
-  const [outcome, setOutcome] = useState<Outcome>({ status: "idle" });
+  const photos = state.data;
+  const index = photos.findIndex((photo) => photo.id === id);
+  const photo = photos[index];
 
-  const errors: FieldErrors = outcome.status === "failed" ? outcome.errors : {};
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setOutcome({ status: "submitting" });
-
-    try {
-      await updatePhoto(photo.id, {
-        alt: { bg: alt.bg.trim(), en: alt.en.trim() },
-        focusX: focus.x,
-        focusY: focus.y,
-        isPublished,
-      });
-      setOutcome({ status: "saved" });
-    } catch (caught: unknown) {
-      setOutcome({ status: "failed", errors: describeFailure(caught, lang) });
-    }
+  if (photo === undefined) {
+    return (
+      <section>
+        <PageHead back={back} title={title} />
+        <Empty icon="photos" title={en ? "There is no such picture" : "Няма такава снимка"}>
+          {en ? "It has probably been deleted." : "Сигурно вече е изтрита."}
+        </Empty>
+      </section>
+    );
   }
+
+  const beside = (by: number, icon: "left" | "right", label: string) => {
+    const other = photos[index + by];
+    return other === undefined ? (
+      <span className={a.icon} aria-hidden="true" style={{ opacity: 0.3 }}>
+        <Icon name={icon} />
+      </span>
+    ) : (
+      // In place of this one: back leads to the gallery, not through every
+      // picture that was looked at.
+      <Link to={`/admin/photos/${other.id}`} replace className={a.icon} aria-label={label} title={label}>
+        <Icon name={icon} />
+      </Link>
+    );
+  };
 
   return (
-    <form onSubmit={handleSubmit} className={f.form}>
-      <FocusPicker lang={lang} urls={photo.urls} alt={alt.bg} value={focus} onChange={setFocus} />
-      <FieldError messages={errors.focusX} />
-      <FieldError messages={errors.focusY} />
-
-      <LocalizedField
-        label={en ? "Description for screen readers and Google" : "Описание за екранни четци и Google"}
-        value={alt}
-        onChange={setAlt}
-        messages={errors.alt}
-        maxLength={300}
-      />
-
-      <label className={f.check}>
-        <input
-          type="checkbox"
-          checked={isPublished}
-          onChange={(event) => setIsPublished(event.target.checked)}
-        />
-        {en ? "Shown in the gallery" : "Показва се в галерията"}
-      </label>
-
-      <FieldError messages={errors.form} />
-      {outcome.status === "saved" && (
-        <p role="status" className="status">
-          {en ? "Saved." : "Записано."}
-        </p>
-      )}
-
-      <div className={f.actions}>
-        <button type="submit" className="btn" disabled={outcome.status === "submitting"}>
-          {outcome.status === "submitting"
-            ? en ? "Saving…" : "Запис…"
-            : en ? "Save" : "Запази"}
+    <section>
+      <PageHead back={back} title={title}>
+        <div className={styles.turn}>
+          {beside(-1, "left", en ? "Previous" : "Предишна")}
+          <small>
+            {index + 1} / {photos.length}
+          </small>
+          {beside(1, "right", en ? "Next" : "Следваща")}
+        </div>
+        <button
+          type="button"
+          className="btn btn-quiet btn-danger"
+          onClick={async () => {
+            const isGone = await remove(
+              {
+                title: en ? "Delete this picture?" : "Да изтрия ли снимката?",
+                text: en
+                  ? "It cannot be brought back. To take it off the site and keep it, hide it instead."
+                  : "После няма връщане. Ако искаш само да не се вижда на сайта, скрий я.",
+                yes: en ? "Delete" : "Изтрий",
+                isDanger: true,
+              },
+              () => deletePhoto(photo.id),
+            );
+            if (isGone) await navigate("/admin/photos");
+          }}
+        >
+          <Icon name="trash" size={16} />
+          {en ? "Delete" : "Изтрий"}
         </button>
-      </div>
-    </form>
+      </PageHead>
+
+      {/* Keyed by id: the next picture gets a fresh form, not the last one's words. */}
+      <PhotoForm
+        key={photo.id}
+        lang={lang}
+        photo={photo}
+        onSaved={(saved) => change((all) => all.map((p) => (p.id === saved.id ? saved : p)))}
+      />
+    </section>
   );
 }
 
-function describeFailure(caught: unknown, lang: Lang): FieldErrors {
+type FormValues = { alt: Localized; focus: Focus; isPublished: boolean };
+
+const initialValues = (photo: PhotoAdminItem): FormValues => ({
+  alt: photo.alt,
+  focus: { x: photo.focusX, y: photo.focusY },
+  isPublished: photo.isPublished,
+});
+
+function PhotoForm({
+  lang,
+  photo,
+  onSaved,
+}: {
+  lang: Lang;
+  photo: PhotoAdminItem;
+  onSaved: (photo: PhotoAdminItem) => void;
+}) {
   const en = lang === "en";
+  const form = useRef<HTMLFormElement>(null);
+  const editor = useEditor(() => initialValues(photo), lang, form);
+  const { values, set, errors } = editor;
 
-  if (caught instanceof ApiError) {
-    switch (caught.status) {
-      case 400:
-        return translateErrors(caught.errors, lang);
-
-      case 404:
-        return { form: [en ? "This picture has been deleted." : "Тази снимка е изтрита."] };
-    }
+  async function save(): Promise<FormValues> {
+    const saved = await updatePhoto(photo.id, {
+      alt: { bg: values.alt.bg.trim(), en: values.alt.en.trim() },
+      focusX: values.focus.x,
+      focusY: values.focus.y,
+      isPublished: values.isPublished,
+    });
+    onSaved(saved);
+    return initialValues(saved);
   }
 
-  return { form: [en ? "Could not save. Try again." : "Записът не се получи. Опитай пак."] };
+  return (
+    <form
+      ref={form}
+      onSubmit={(event) => void editor.submit(event, () => ({}), save)}
+      className={f.editor}
+      noValidate
+    >
+      <div className={f.main}>
+        <Section
+          title={en ? "Where the light falls" : "Къде пада светлината"}
+          about={
+            en
+              ? "Press the face, or whatever matters most. However the site crops the picture, this stays in it."
+              : "Цъкни върху лицето или върху най-важното. Както и да отреже сайтът снимката, то остава вътре."
+          }
+        >
+          <FocusPicker
+            lang={lang}
+            urls={photo.urls}
+            alt={values.alt.bg}
+            size={{ width: photo.width, height: photo.height }}
+            value={values.focus}
+            onChange={(focus) => set("focus", focus)}
+          />
+        </Section>
+
+        <Section title={en ? "In words" : "С думи"}>
+          <LocalizedField
+            lang={lang}
+            label={en ? "What is in the picture" : "Какво има на снимката"}
+            value={values.alt}
+            onChange={(alt) => set("alt", alt)}
+            messages={errors.alt}
+            maxLength={300}
+            isOptional
+            placeholder={{ bg: "Георги на сцената в Пловдив", en: "Georgi on stage in Plovdiv" }}
+            hint={
+              en
+                ? "Read out to people who cannot see it, and by Google."
+                : "Чува го човек, който не вижда, и го чете Google."
+            }
+          />
+        </Section>
+      </div>
+
+      <SaveBar lang={lang} isDirty={editor.isDirty} outcome={editor.outcome}>
+        <Switch lang={lang} isOn={values.isPublished} onChange={(isOn) => set("isPublished", isOn)} />
+      </SaveBar>
+    </form>
+  );
 }
