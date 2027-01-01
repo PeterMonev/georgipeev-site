@@ -110,7 +110,10 @@ export function Layout({
             label={en ? "Listen and follow" : "Слушай и следвай"}
           />
         )}
-        <small>© {new Date().getFullYear()} Георги Пеев</small>
+        <div className={styles.print}>
+          <Link to="/privacy">{en ? "Privacy" : "Лични данни"}</Link>
+          <small>© {new Date().getFullYear()} Георги Пеев</small>
+        </div>
       </footer>
     </>
   );

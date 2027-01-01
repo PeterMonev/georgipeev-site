@@ -239,6 +239,11 @@ export type EnquiryList = {
   unread: number;
 };
 
+/** Mirrors GeorgiPeev.Web.Features.Enquiries.UnreadEnquiries. */
+export type UnreadEnquiries = {
+  unread: number;
+};
+
 /** Mirrors GeorgiPeev.Web.Features.Songs.SongItem. */
 export type SongItem = {
   title: string;

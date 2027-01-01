@@ -1,0 +1,44 @@
+/* A page to read, from top to bottom. */
+
+.page {
+  padding-block: clamp(18px, 3vw, 40px);
+  max-width: 62ch;
+
+  h1 {
+    margin: 10px 0 0;
+    font-size: var(--fs-7);
+    line-height: 1.08;
+  }
+
+  h2 {
+    margin: clamp(24px, 3vw, 36px) 0 8px;
+    font-size: var(--fs-5);
+    line-height: 1.15;
+  }
+
+  p:not(:first-child) {
+    margin: 0 0 0.8em;
+    color: var(--dim);
+    line-height: 1.7;
+  }
+
+  p.lede {
+    margin-top: 16px;
+    color: var(--text);
+    font-size: var(--fs-4);
+    line-height: 1.5;
+  }
+
+  /* A link in the middle of a sentence has to look like one. */
+  p a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--t-col);
+
+    &:hover {
+      text-decoration-color: var(--accent);
+    }
+  }
+}

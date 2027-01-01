@@ -13,3 +13,6 @@ public sealed record EnquiryItem(
 
 /// <summary>The list, with the count that belongs on a badge.</summary>
 public sealed record EnquiryList(IReadOnlyList<EnquiryItem> Enquiries, int Unread);
+
+/// <summary>Only the count, for the page that says there is something to read.</summary>
+public sealed record UnreadEnquiries(int Unread);

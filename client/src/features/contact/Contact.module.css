@@ -41,6 +41,25 @@
   overflow: hidden;
 }
 
+/* Said beside the button that sends it, not on a page nobody opens. */
+.privacy {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-2);
+  line-height: 1.6;
+
+  a {
+    color: var(--dim);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
 .thanks {
   margin: 0;
   padding: 22px 24px;

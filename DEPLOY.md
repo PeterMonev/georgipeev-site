@@ -95,6 +95,10 @@ is stored in the container: it is replaced wholesale on every deployment.
 are in the database, in `data_protection_keys`. Emptying that table signs
 everybody out, which is also the way to do it on purpose.
 
+**The privacy page names the hosts.** It says the data is in Frankfurt, with
+Render and Neon, and that the pictures come from Cloudflare. When one of them
+changes, `PrivacyPage.tsx` changes with it.
+
 **The image is Ubuntu, not Alpine.** SkiaSharp, which resizes the photographs,
 ships native code built against glibc; on Alpine's musl it does not load at
 all. The Ubuntu runtime image is about 300 MB against Alpine's 120 MB, and it

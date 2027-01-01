@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using GeorgiPeev.Web.Data;
 using GeorgiPeev.Web.Features.Enquiries;
 using GeorgiPeev.Web.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GeorgiPeev.Web.Tests.Enquiries;
 
@@ -115,6 +118,69 @@ public sealed class EnquiryEndpointsTests(TestApp app)
         var second = await client.DeleteAsync($"{Admin}/{doomed.Id}", Cancel);
         Assert.Equal(HttpStatusCode.NotFound, second.StatusCode);
     }
+
+    [Fact]
+    public async Task The_count_goes_up_when_one_arrives_and_is_not_for_strangers()
+    {
+        var stranger = app.CreateClient();
+        var refused = await stranger.GetAsync($"{Admin}/unread", Cancel);
+        Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
+
+        var client = await app.SignedInClientAsync();
+        var before = await client.GetFromJsonAsync<UnreadEnquiries>($"{Admin}/unread", Cancel);
+
+        await stranger.PostAsJsonAsync(Public, NewEnquiry() with { Name = "За брояча" }, Cancel);
+
+        var after = await client.GetFromJsonAsync<UnreadEnquiries>($"{Admin}/unread", Cancel);
+        Assert.NotNull(before);
+        Assert.NotNull(after);
+        Assert.Equal(before.Unread + 1, after.Unread);
+    }
+
+    [Fact]
+    public async Task A_server_that_starts_forgets_what_is_over_a_year_old_and_nothing_else()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var longAgo = now.AddMonths(-EnquiryRetention.Months).AddDays(-1);
+        var notYet = now.AddMonths(-EnquiryRetention.Months).AddDays(1);
+
+        var old = Stored("Стар, без дата", longAgo, eventDate: null);
+        var oldAndOver = Stored("Стар, събитието е минало", longAgo.AddMonths(-3), eventDate: longAgo);
+        var oldButAhead = Stored("Стар, сватбата предстои", longAgo, eventDate: now.AddMonths(2));
+        var recentlySung = Stored("Стар, събитието беше наскоро", longAgo, eventDate: notYet);
+        var young = Stored("Още няма година", notYet, eventDate: null);
+
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Enquiries.AddRange(old, oldAndOver, oldButAhead, recentlySung, young);
+        await db.SaveChangesAsync(Cancel);
+
+        // The one in the fixture has already done its round for today. A second
+        // server on the same database does its own as soon as it is up.
+        await using var next = app.WithWebHostBuilder(_ => { });
+        next.CreateClient();
+
+        Guid[] mine = [old.Id, oldAndOver.Id, oldButAhead.Id, recentlySung.Id, young.Id];
+        List<Guid> left = [.. mine];
+        for (var attempt = 0; attempt < 100 && left.Contains(old.Id); attempt++)
+        {
+            await Task.Delay(50, Cancel);
+            left = await db.Enquiries.Where(e => mine.Contains(e.Id)).Select(e => e.Id).ToListAsync(Cancel);
+        }
+
+        Assert.Equal(
+            new[] { oldButAhead.Id, recentlySung.Id, young.Id }.Order(),
+            left.Order());
+    }
+
+    private static Enquiry Stored(string name, DateTimeOffset created, DateTimeOffset? eventDate) => new()
+    {
+        Name = name,
+        Email = "a@b.bg",
+        Message = "Запитване, което чака реда си.",
+        CreatedUtc = created,
+        EventDate = eventDate,
+    };
 
     private static EnquiryInput NewEnquiry() => new(
         Name: "Иван Петров",

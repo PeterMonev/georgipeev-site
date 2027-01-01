@@ -7,6 +7,7 @@ import { RequireAuth } from "./features/auth/RequireAuth";
 import { ConcertList } from "./features/concerts/ConcertList";
 import { ConcertPage } from "./features/concerts/ConcertPage";
 import { NotFoundPage } from "./features/NotFoundPage";
+import { PrivacyPage } from "./features/privacy/PrivacyPage";
 import { AboutPage } from "./features/about/AboutPage";
 import { ContactPage } from "./features/contact/ContactPage";
 import { SongsPage } from "./features/songs/SongsPage";
@@ -69,6 +70,8 @@ export default function App() {
             <Route path="/about" element={<AboutPage lang={lang} />} />
 
             <Route path="/contact" element={<ContactPage lang={lang} />} />
+
+            <Route path="/privacy" element={<PrivacyPage lang={lang} />} />
 
             <Route path="/admin/login" element={<LoginPage lang={lang} />} />
 
