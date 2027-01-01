@@ -85,7 +85,9 @@ export function createReel({
     for (let index = queue.shift(); index !== undefined; index = queue.shift()) {
       if (quit.signal.aborted) return;
       try {
-        const response = await fetch(address(index), { signal: quit.signal });
+        // Behind everything else the page is waiting for: the poster is already
+        // on the screen, and the words and photographs are not.
+        const response = await fetch(address(index), { signal: quit.signal, priority: "low" });
         if (!response.ok) continue;
         files.set(index, await response.blob());
         if (away(index) <= keep) void unpack(index);

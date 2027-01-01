@@ -1,35 +1,14 @@
-import { useEffect, useState } from "react";
 import { getPhotos } from "../../api/photos";
 import type { Lang, PhotoItem } from "../../api/types";
+import { useAnswer } from "../../lib/useAnswer";
 
 export type GalleryState =
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "ready"; photos: PhotoItem[] };
 
-type Answer = { lang: Lang; state: GalleryState };
-
+/** The photographs, in the order Georgi put them. */
 export function useGallery(lang: Lang): GalleryState {
-  const [answer, setAnswer] = useState<Answer | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    getPhotos(lang, controller.signal)
-      .then((photos) => setAnswer({ lang, state: { status: "ready", photos } }))
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-
-        const message = error instanceof Error ? error.message : "Unknown error";
-        setAnswer({ lang, state: { status: "error", message } });
-      });
-
-    return () => controller.abort();
-  }, [lang]);
-
-  if (answer === null || answer.lang !== lang) {
-    return { status: "loading" };
-  }
-
-  return answer.state;
+  const answer = useAnswer(`photos ${lang}`, (signal) => getPhotos(lang, signal));
+  return answer.status === "ready" ? { status: "ready", photos: answer.data } : answer;
 }

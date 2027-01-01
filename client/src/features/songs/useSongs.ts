@@ -1,30 +1,14 @@
-import { useEffect, useState } from "react";
 import { getSongs } from "../../api/songs";
 import type { Lang, SongItem } from "../../api/types";
+import { useAnswer } from "../../lib/useAnswer";
 
 export type SongsState =
   | { status: "loading" }
-  | { status: "error" }
+  | { status: "error"; message: string }
   | { status: "ready"; songs: SongItem[] };
 
-type Answer = { lang: Lang; state: SongsState };
-
+/** The songs, in the order Georgi put them. */
 export function useSongs(lang: Lang): SongsState {
-  const [answer, setAnswer] = useState<Answer | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    getSongs(lang, controller.signal)
-      .then((songs) => setAnswer({ lang, state: { status: "ready", songs } }))
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setAnswer({ lang, state: { status: "error" } });
-      });
-
-    return () => controller.abort();
-  }, [lang]);
-
-  // Worked out, not stored: "no answer yet for the language being asked about".
-  return answer === null || answer.lang !== lang ? { status: "loading" } : answer.state;
+  const answer = useAnswer(`songs ${lang}`, (signal) => getSongs(lang, signal));
+  return answer.status === "ready" ? { status: "ready", songs: answer.data } : answer;
 }
