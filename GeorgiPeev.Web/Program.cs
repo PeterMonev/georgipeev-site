@@ -218,7 +218,20 @@ app.MapGet("/healthz", (TimeProvider clock) =>
 // Use UseStaticFiles, NOT MapStaticAssets.
 // MapStaticAssets reads a manifest built at C# compile time. Vite's output is
 // written after that, so it never appears in the manifest and every asset 404s.
-app.UseStaticFiles();
+//
+// Vite puts a hash of the contents in the name of everything under /assets, so
+// a file there never changes and may be kept for a year: a new deployment asks
+// for new names. The fonts are the reason to care, being the heaviest of them.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        if (context.Context.Request.Path.StartsWithSegments("/assets"))
+        {
+            context.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+        }
+    },
+});
 
 // Pictures saved to disk are served from /media. Every key is written once
 // and never changed, so the browser may cache a file forever. With R2 this
