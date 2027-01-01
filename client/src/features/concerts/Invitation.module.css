@@ -1,0 +1,24 @@
+.invitation {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: start;
+  gap: clamp(16px, 2.2vw, 30px);
+  margin-top: clamp(64px, 11vw, 180px);
+
+  /* A lamp somewhere behind the words, far off. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -30% 20% -40% -10%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 20%, transparent), transparent);
+    pointer-events: none;
+  }
+}
+
+.title {
+  max-width: 14ch;
+  font-size: clamp(38px, 7.4vw, 116px);
+  line-height: 1;
+}
