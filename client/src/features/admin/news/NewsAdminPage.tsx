@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { deleteStory } from "../../../api/adminNews";
 import type { Lang, NewsAdminListItem } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import { formatDate } from "../../../lib/dates";
 import a from "../../../styles/admin.module.css";
 import { useAdminNews } from "./useAdminNews";
@@ -10,6 +11,7 @@ export function NewsAdminPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { state, forget } = useAdminNews();
   const [problem, setProblem] = useState<string | null>(null);
+  usePageTitle(en ? "News" : "Новини", lang);
 
   async function remove(story: NewsAdminListItem) {
     const question = en ? `Delete "${story.title}"?` : `Да изтрия ли „${story.title}“?`;

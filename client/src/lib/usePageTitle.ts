@@ -13,10 +13,13 @@ const SITE = { bg: "Георги Пеев", en: "Georgi Peev" } as const;
  * right on the client side, where the language is also known.
  *
  * Pass null while a page is still loading: the title then stays as it is
- * rather than flashing the site name and changing again a moment later.
+ * rather than flashing the site name and changing again a moment later. Pass
+ * an empty string for the page that is the site itself.
  */
 export function usePageTitle(page: string | null, lang: "bg" | "en") {
   useEffect(() => {
-    document.title = page === null || page === "" ? SITE[lang] : `${page} — ${SITE[lang]}`;
+    if (page === null) return;
+
+    document.title = page === "" ? SITE[lang] : `${page} — ${SITE[lang]}`;
   }, [page, lang]);
 }

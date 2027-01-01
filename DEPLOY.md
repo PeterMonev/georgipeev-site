@@ -61,6 +61,25 @@ its own `<title>`, and `/admin/login` should take one of the accounts above.
 Render were only used to create the accounts; they stay readable in the Render
 panel, and the account's real password is whatever it is changed to.
 
+### 4. Count the proxies, once
+
+The booking form allows five enquiries in ten minutes per address, and the
+address comes from `X-Forwarded-For`. Every proxy adds an entry to that header
+and Render does not document how many there are, so `Proxy__Hops` starts at 1
+and has to be checked against the live site. Empty enquiries are refused but
+still counted, so nothing is stored:
+
+```
+for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Content-Type: application/json" -d "{}" https://<site>/api/enquiries; done
+```
+
+Five times 400 and then 429. Straight after that:
+
+| Try | Expected | Otherwise |
+| --- | --- | --- |
+| The same request from another network, such as a phone on mobile data | 400 | 429: everybody shares one count, raise `Proxy__Hops` by one |
+| The same request from the first machine with `-H "X-Forwarded-For: 203.0.113.9"` | 429 | 400: a made-up address is believed, lower `Proxy__Hops` by one |
+
 ## Things worth knowing
 
 **The free Render service sleeps.** After fifteen minutes with no visitors the

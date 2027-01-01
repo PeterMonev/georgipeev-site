@@ -5,6 +5,7 @@ import {
   markEnquiryRead,
 } from "../../../api/adminEnquiries";
 import type { EnquiryItem, EnquiryList, Lang } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import { formatDate, formatWhen } from "../../../lib/dates";
 import a from "../../../styles/admin.module.css";
 import styles from "./Enquiries.module.css";
@@ -17,6 +18,7 @@ type State =
 export function EnquiriesPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const [state, setState] = useState<State>({ status: "loading" });
+  usePageTitle(en ? "Enquiries" : "Запитвания", lang);
 
   useEffect(() => {
     const controller = new AbortController();

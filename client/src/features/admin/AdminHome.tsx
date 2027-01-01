@@ -1,11 +1,13 @@
 import { Link } from "react-router";
 import type { Lang } from "../../api/types";
+import { usePageTitle } from "../../lib/usePageTitle";
 import a from "../../styles/admin.module.css";
 import { useAuth } from "../auth/useAuth";
 
 export function AdminHome({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { state, signOut } = useAuth();
+  usePageTitle(en ? "Admin" : "Админ", lang);
 
   // RequireAuth already guaranteed this. The check here is for TypeScript:
   // narrowing the union so state.user exists on the next line.

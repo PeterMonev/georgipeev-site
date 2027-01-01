@@ -3,6 +3,7 @@ import { getAdminAbout, saveAbout } from "../../../api/adminAbout";
 import { ApiError, type FieldErrors } from "../../../api/client";
 import { translateErrors } from "../../../api/errorMessages";
 import type { AboutAdminDetail, AboutInput, Lang, Localized } from "../../../api/types";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import { FieldError } from "../../../components/FieldError";
 import { LocalizedField } from "../../../components/LocalizedField";
 import a from "../../../styles/admin.module.css";
@@ -43,6 +44,7 @@ export function AboutAdminPage({ lang }: { lang: Lang }) {
   const [values, setValues] = useState<FormValues | null>(null);
   const [version, setVersion] = useState(0);
   const [outcome, setOutcome] = useState<Outcome>({ status: "idle" });
+  usePageTitle(en ? "Biography and links" : "Биография и връзки", lang);
 
   useEffect(() => {
     const controller = new AbortController();

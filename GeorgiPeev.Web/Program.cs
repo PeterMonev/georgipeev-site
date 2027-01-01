@@ -164,15 +164,25 @@ var app = builder.Build();
 // http with X-Forwarded-Proto: https. Without this the app thinks it is on
 // http: Secure cookies are never set and every absolute URL says http://.
 // First in the pipeline, so everything after it sees the real scheme and IP.
-// KnownIPNetworks/KnownProxies are cleared because the proxy is the only thing
-// that can reach the app on a platform like Render; on a VPS with a public
-// port this must be narrowed to the reverse proxy's address.
-app.UseForwardedHeaders(new ForwardedHeadersOptions
+var forwarded = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
-    KnownIPNetworks = { },
-    KnownProxies = { },
-});
+
+    // Each proxy on the way appends the address it heard from, so the visitor
+    // is this many entries from the right. Too few and every visitor looks
+    // like the same proxy; too many and a made-up entry sent by the visitor is
+    // believed. Only a live request shows the right number: see DEPLOY.md.
+    ForwardLimit = builder.Configuration.GetValue("Proxy:Hops", 1),
+};
+
+// Out of the box only a proxy on this very machine is believed, and Render's
+// is not. Cleared with Clear(): an empty initialiser, KnownProxies = { }, adds
+// nothing to the list and removes nothing from it. Safe because on Render the
+// proxy is the only thing that can reach the app; on a VPS with a public port
+// this must be narrowed to the reverse proxy's address.
+forwarded.KnownIPNetworks.Clear();
+forwarded.KnownProxies.Clear();
+app.UseForwardedHeaders(forwarded);
 
 // Wherever the accounts are configured, not only in development: on the
 // server they arrive as environment variables and have to become real accounts
