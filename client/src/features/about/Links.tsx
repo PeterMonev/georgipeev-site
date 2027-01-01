@@ -1,23 +1,8 @@
 import type { Lang, ProfileLink } from "../../api/types";
-import styles from "./About.module.css";
+import styles from "./Links.module.css";
+import { serviceName } from "./services";
 
-/**
- * What each service is called, and in which order it is shown.
- *
- * The server sends only "which service" and the address. The names live here
- * because they are presentation: a service renaming itself is a change to one
- * line of a page, not a deployment of the server and a migration of the rows.
- * A kind that is not in this table is still shown, under its own name, rather
- * than disappearing — the safer failure of the two.
- */
-const SERVICES: Record<string, string> = {
-  spotify: "Spotify",
-  appleMusic: "Apple Music",
-  youTube: "YouTube",
-  instagram: "Instagram",
-  facebook: "Facebook",
-};
-
+/** The links as a row of small buttons: what the footer shows on every page. */
 export function Links({
   links,
   lang,
@@ -46,7 +31,7 @@ export function Links({
           target="_blank"
           rel="noopener noreferrer"
         >
-          {SERVICES[link.kind] ?? link.kind}
+          {serviceName(link.kind)}
         </a>
       ))}
     </nav>

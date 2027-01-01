@@ -1,82 +1,67 @@
+import { Link } from "react-router";
+import type { Lang, PhotoItem } from "../../api/types";
+import { PageHead } from "../../components/PageHead";
 import { usePageTitle } from "../../lib/usePageTitle";
-import type { Lang } from "../../api/types";
 import { useGallery } from "../gallery/useGallery";
+import { Failure } from "../news/Notice";
+import { Waiting } from "../news/Waiting";
 import styles from "./About.module.css";
-import { Links } from "./Links";
+import { Biography } from "./Biography";
+import { LinkRows } from "./LinkRows";
+import { Portrait } from "./Portrait";
 import { useAboutData } from "./useAboutData";
 
 export function AboutPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
-  const state = useAboutData();
+  const about = useAboutData();
   const gallery = useGallery(lang);
   usePageTitle(en ? "About" : "За мен", lang);
 
-  // The portrait is simply the first picture in the gallery — the one Georgi
-  // has already put first. A second place to upload a photograph would be a
-  // second place to forget to.
-  const portrait = gallery.status === "ready" ? gallery.photos[0] : undefined;
+  // Both or nothing: text set at full width that jumps aside a moment later,
+  // to make room for a photograph, is worse than waiting for the two together.
+  // A gallery that failed is waited for no longer; the text does without it.
+  const isWaiting = about.status === "loading" || gallery.status === "loading";
+  const portrait = gallery.status === "ready" ? choosePortrait(gallery.photos) : undefined;
+  const isUpright = portrait !== undefined && portrait.height > portrait.width;
 
   return (
-    <section className={styles.page}>
-      <div className={styles.head}>
-        <p className="kicker">{en ? "About" : "За мен"}</p>
-        <h1>{en ? "Georgi Peev" : "Георги Пеев"}</h1>
-      </div>
+    <section>
+      <PageHead kicker={en ? "About" : "За мен"} title={en ? "Georgi Peev" : "Георги Пеев"} />
 
-      {state.status === "loading" && <p>{en ? "Loading…" : "Зарежда се…"}</p>}
+      {isWaiting && <Waiting lang={lang} />}
 
-      {state.status === "error" && (
-        <p role="alert" className="alert">
-          {en ? "Could not load the biography." : "Биографията не се зареди."}
-        </p>
+      {!isWaiting && about.status === "error" && (
+        <Failure lang={lang}>{en ? "Could not load the biography." : "Биографията не се зареди."}</Failure>
       )}
 
-      {state.status === "ready" && (
-        <div className={portrait === undefined ? styles.alone : styles.columns}>
-          <article className={styles.bio}>
-            {state.about.bio === "" ? (
-              <p className={styles.empty}>
-                {en ? "Nothing written here yet." : "Тук още не е писано нищо."}
-              </p>
-            ) : (
-              // Blank lines separate paragraphs, the way the text is typed in
-              // the admin. Rendering it as HTML would mean trusting a field
-              // with the page it is shown on; this cannot be anything but text.
-              toParagraphs(state.about.bio).map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))
-            )}
+      {!isWaiting && about.status === "ready" && (
+        <>
+          <div className={`${styles.life} ${isUpright ? styles.beside : ""}`}>
+            {portrait !== undefined && <Portrait photo={portrait} isUpright={isUpright} />}
+            <Biography text={about.about.bio} lang={lang} />
+          </div>
 
-            <Links links={state.about.links} lang={lang} />
-          </article>
+          <LinkRows links={about.about.links} lang={lang} />
 
-          {portrait !== undefined && (
-            <figure className={styles.portrait}>
-              <img
-                src={portrait.urls.medium}
-                srcSet={`${portrait.urls.medium} 900w, ${portrait.urls.large} 1600w`}
-                sizes="(max-width: 760px) 92vw, 38vw"
-                alt={portrait.alt}
-                width={portrait.width}
-                height={portrait.height}
-                loading="lazy"
-                decoding="async"
-                style={{
-                  objectPosition: `${portrait.focusX * 100}% ${portrait.focusY * 100}%`,
-                }}
-              />
-            </figure>
-          )}
-        </div>
+          <p className={styles.onward}>
+            <Link to="/concerts" className="btn">
+              {en ? "Concerts" : "Концерти"}
+            </Link>
+            <Link to="/contact" className="btn">
+              {en ? "Booking" : "Запитване"}
+            </Link>
+          </p>
+        </>
       )}
     </section>
   );
 }
 
-/** Splits on blank lines and drops the empty pieces a stray newline leaves. */
-function toParagraphs(text: string): string[] {
-  return text
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter((paragraph) => paragraph !== "");
+/**
+ * The first upright photograph, in the order Georgi has put them in, or the
+ * first of all when none is upright. A second place to upload a portrait would
+ * be a second place to forget to.
+ */
+function choosePortrait(photos: PhotoItem[]): PhotoItem | undefined {
+  return photos.find((photo) => photo.height > photo.width) ?? photos[0];
 }

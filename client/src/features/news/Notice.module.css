@@ -1,0 +1,19 @@
+.notice {
+  padding-block: clamp(20px, 4vw, 64px);
+}
+
+.words {
+  max-width: 24ch;
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-7);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(20px, 2.6vw, 36px);
+}

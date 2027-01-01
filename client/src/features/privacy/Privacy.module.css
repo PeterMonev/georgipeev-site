@@ -1,32 +1,54 @@
 /* A page to read, from top to bottom. */
 
-.page {
-  padding-block: clamp(18px, 3vw, 40px);
-  max-width: 62ch;
+.head {
+  margin-bottom: clamp(28px, 5vw, 80px);
+  padding-bottom: clamp(22px, 3.6vw, 56px);
+  border-bottom: 1px solid var(--line);
+}
 
-  h1 {
-    margin: 10px 0 0;
-    font-size: var(--fs-7);
-    line-height: 1.08;
+.title {
+  max-width: 16ch;
+  margin-top: clamp(10px, 1.4vw, 20px);
+  font-size: var(--fs-8);
+  line-height: 1.02;
+}
+
+.lede {
+  max-width: 46ch;
+  margin: clamp(16px, 2.2vw, 32px) 0 0;
+  font-size: var(--fs-5);
+  line-height: 1.45;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: clamp(8px, 3vw, 48px);
+}
+
+.section {
+  max-width: 64ch;
+  /* A link to it must not leave its heading behind the header. */
+  scroll-margin-top: calc(var(--header) + 28px);
+  /* It takes the focus only when jumped to; a frame round a whole section
+     would say that it can be pressed. */
+  outline: none;
+
+  & + & {
+    margin-top: clamp(28px, 3.8vw, 58px);
   }
 
   h2 {
-    margin: clamp(24px, 3vw, 36px) 0 8px;
-    font-size: var(--fs-5);
-    line-height: 1.15;
+    margin-bottom: 0.5em;
+    font-size: var(--fs-6);
+    line-height: 1.12;
   }
 
-  p:not(:first-child) {
-    margin: 0 0 0.8em;
+  p {
+    margin: 0 0 0.85em;
     color: var(--dim);
-    line-height: 1.7;
-  }
-
-  p.lede {
-    margin-top: 16px;
-    color: var(--text);
     font-size: var(--fs-4);
-    line-height: 1.5;
+    line-height: 1.65;
   }
 
   /* A link in the middle of a sentence has to look like one. */
@@ -40,5 +62,11 @@
     &:hover {
       text-decoration-color: var(--accent);
     }
+  }
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

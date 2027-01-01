@@ -1,0 +1,161 @@
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  column-gap: clamp(8px, 3vw, 48px);
+  /* What the line at the top of the window measures itself against. */
+  view-timeline: --story block;
+}
+
+/* ------------------------------------------------------- the line at the top */
+
+/* The browser moves it, off the main thread and with no script at all. Where
+   it does not know how to yet, the line is simply not there. */
+.read {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  .read {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 51;
+    height: 2px;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, transparent, var(--pink) 50%, var(--accent));
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+    animation: read linear both;
+    animation-timeline: --story;
+    /* From the story's first line being on the screen to its last one. */
+    animation-range: contain 0% contain 100%;
+  }
+}
+
+@keyframes read {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------------------------------------------------------------- the opening */
+
+.head {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(24px, 4vw, 64px);
+  padding-bottom: clamp(22px, 3.4vw, 52px);
+  border-bottom: 1px solid var(--line);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: var(--fs-1);
+  font-weight: var(--w-med);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: color var(--t-col);
+
+  &:hover {
+    color: var(--text);
+
+    .backward {
+      translate: -0.35em 0;
+    }
+  }
+}
+
+.backward {
+  rotate: 180deg;
+  font-size: 1.7em;
+  transition: translate var(--t-mov) var(--ez);
+}
+
+.title {
+  max-width: 18ch;
+  margin-top: clamp(12px, 2vw, 30px);
+  font-size: var(--fs-8);
+  line-height: 1.02;
+  /* A long word on a narrow phone breaks rather than pushing the page wide. */
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------- beside the text */
+
+.aside {
+  position: sticky;
+  top: calc(var(--header) + 28px);
+  align-self: start;
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding-top: 0.5em;
+}
+
+/* -------------------------------------------------------------------- the text */
+
+.text {
+  /* Measure, not width: a line much longer than this is tiring to read. */
+  max-width: 64ch;
+  font-size: var(--fs-4);
+
+  p {
+    margin: 0 0 1.15em;
+    color: var(--dim);
+    line-height: 1.68;
+    /* A single line break typed in the admin is meant. */
+    white-space: pre-line;
+  }
+
+  .summary {
+    margin-bottom: 1.3em;
+    color: var(--text);
+    font-family: var(--display);
+    font-size: var(--fs-6);
+    line-height: 1.24;
+    text-wrap: balance;
+  }
+}
+
+/* The first letter, three lines tall, the way a printed story begins. */
+.opening::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 -0.04em;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 4.1em;
+  line-height: 0.82;
+}
+
+.actions {
+  margin-top: clamp(22px, 3vw, 40px);
+}
+
+@media (max-width: 760px) {
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    position: static;
+    grid-auto-flow: column;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .read {
+    display: none;
+  }
+
+  .back,
+  .backward {
+    transition: none;
+  }
+}

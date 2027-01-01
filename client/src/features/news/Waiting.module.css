@@ -1,0 +1,35 @@
+.waiting {
+  display: grid;
+  gap: clamp(14px, 1.8vw, 24px);
+  max-width: 62ch;
+  padding-block: clamp(10px, 2vw, 28px);
+}
+
+.line {
+  width: var(--w);
+  height: 1.1em;
+  border-radius: var(--r-xs);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waiting {
+    animation: show var(--t-mov) var(--ez) 0.25s backwards;
+  }
+
+  .line {
+    animation: breathe 1.8s ease-in-out calc(var(--i) * 0.14s) infinite alternate;
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.4;
+  }
+}

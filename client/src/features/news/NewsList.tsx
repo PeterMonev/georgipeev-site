@@ -1,10 +1,14 @@
-import { usePageTitle } from "../../lib/usePageTitle";
 import { Link } from "react-router";
-import type { Lang } from "../../api/types";
-import { formatDate } from "../../lib/dates";
-import styles from "./NewsList.module.css";
+import type { Lang, NewsListItem } from "../../api/types";
+import { PageHead } from "../../components/PageHead";
+import { usePageTitle } from "../../lib/usePageTitle";
+import { LeadStory } from "./LeadStory";
+import { NewsIndex } from "./NewsIndex";
+import { Failure, Notice } from "./Notice";
 import { useNews } from "./useNews";
+import { Waiting } from "./Waiting";
 
+/** The front page of a paper: one story that takes half of it, and an index. */
 export function NewsList({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const state = useNews(lang);
@@ -12,41 +16,40 @@ export function NewsList({ lang }: { lang: Lang }) {
 
   return (
     <section>
-      <div className={styles.head}>
-        <p className="kicker">{en ? "Latest" : "Последно"}</p>
-        <h1>{en ? "News" : "Новини"}</h1>
-      </div>
+      <PageHead
+        kicker={en ? "Latest" : "Последно"}
+        title={en ? "News" : "Новини"}
+        aside={state.status === "ready" && state.stories.length > 1 ? count(state.stories, en) : undefined}
+      />
 
-      {state.status === "loading" && <p>{en ? "Loading…" : "Зарежда се…"}</p>}
+      {state.status === "loading" && <Waiting lang={lang} />}
 
       {state.status === "error" && (
-        <p role="alert" className="alert">
-          {en ? "Could not load the news." : "Новините не се заредиха."}
-        </p>
+        <Failure lang={lang}>{en ? "Could not load the news." : "Новините не се заредиха."}</Failure>
       )}
 
       {state.status === "ready" && state.stories.length === 0 && (
-        <p className={styles.empty}>{en ? "No news yet." : "Още няма новини."}</p>
+        <Notice
+          actions={
+            <Link to="/concerts" className="btn">
+              {en ? "Concerts" : "Концерти"}
+            </Link>
+          }
+        >
+          {en ? "No news yet." : "Още няма новини."}
+        </Notice>
       )}
 
       {state.status === "ready" && state.stories.length > 0 && (
-        <ul className={styles.list}>
-          {state.stories.map((story) => (
-            <li key={story.slug}>
-              <Link to={`/news/${story.slug}`} className={styles.story}>
-                <div>
-                  <time dateTime={story.publishedAt} className={styles.date}>
-                    {formatDate(story.publishedAt, lang)}
-                  </time>
-                  <h2>{story.title}</h2>
-                  <p>{story.summary}</p>
-                </div>
-                <span className="btn">{en ? "Read" : "Прочети"}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <LeadStory story={state.stories[0]} lang={lang} />
+          <NewsIndex stories={state.stories.slice(1)} lang={lang} />
+        </>
       )}
     </section>
   );
+}
+
+function count(stories: NewsListItem[], en: boolean) {
+  return en ? `${stories.length} stories` : `${stories.length} новини`;
 }
