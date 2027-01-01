@@ -1,0 +1,251 @@
+/*
+ * One photograph and the dark around it.
+ *
+ * --x and --y say where the finger has taken the picture and --dark how much
+ * of the dark is left; the script writes them and nothing else, and everything
+ * they move is a transform or an opacity.
+ */
+.lightbox {
+  --bottom: 76px;
+  --edge: clamp(14px, 3vw, 52px);
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  /* The part of the screen a phone's own bars leave, so the caption shows. */
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: clip;
+  background: none;
+  color: var(--text);
+  /* One finger is ours, two are the browser's. */
+  touch-action: pinch-zoom;
+  cursor: default;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &::backdrop {
+    background: none;
+  }
+}
+
+.dark {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--stage);
+  opacity: var(--dark, 1);
+
+  & img {
+    position: absolute;
+    inset: -12%;
+    width: 124%;
+    height: 124%;
+    object-fit: cover;
+    /* Blurred once, as a picture that then stays still. */
+    filter: blur(64px) saturate(1.5) brightness(0.62);
+    opacity: 0.78;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(90% 80% at 50% 46%, rgba(11, 6, 16, 0), rgba(11, 6, 16, 0.72));
+  }
+}
+
+.window {
+  position: absolute;
+  inset: 0 0 var(--bottom);
+}
+
+.strip {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(var(--x, 0), var(--y, 0), 0);
+  transition: transform var(--t-mov) var(--ez-out);
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* A little more than a screen apart, so that two never touch. */
+  transform: translateX(calc(var(--side) * 106%));
+}
+
+/*
+ * Its size is worked out and not left to the file: the picture has to have
+ * the right shape before it has arrived, or there would be nothing for the
+ * one on the wall to grow into.
+ */
+.photo {
+  width: min(100% - 2 * var(--edge), calc((100dvh - var(--bottom) - var(--edge) * 2) * var(--ratio)));
+  max-width: none;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  border-radius: var(--r-xs);
+  background: 50% 50% / cover;
+  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.8);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.under {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: var(--bottom);
+  padding: 0 max(var(--edge), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--edge), env(safe-area-inset-left));
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  gap: 1.4em;
+  min-width: 0;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--fs-2);
+  line-height: 1.4;
+}
+
+.count {
+  font-family: var(--mono);
+  font-weight: var(--w-med);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: var(--text);
+
+  & i {
+    font-style: normal;
+    color: var(--muted);
+  }
+}
+
+.turns {
+  display: flex;
+  gap: 10px;
+}
+
+.turns button,
+.close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--brd-2);
+  border-radius: 50%;
+  background: rgba(20, 10, 24, 0.5);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background var(--t-col),
+    border-color var(--t-col),
+    transform var(--t-mov) var(--ez);
+
+  &:hover {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  & svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.close {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: var(--edge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dark img {
+    animation: fade var(--t-slow) var(--ez-out) backwards;
+  }
+
+  /* Where the browser cannot turn one picture into the other, the large one
+     at least does not appear from nowhere. */
+  @supports not (view-transition-name: none) {
+    .lightbox {
+      animation: fade var(--t-mov) var(--ez-out) backwards;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    transition: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * The journey from the wall to the middle of the screen and back. See morph.ts.
+ *
+ * Left alone, the browser fades the old out while it fades the new in and adds
+ * the two together. Where a light page follows a dark one that sum flashes
+ * white for a frame or two. So here the old one stays as it is, and the new
+ * one comes up over it.
+ */
+/* Behind both. Without it a frame that is drawn late is a white one. */
+:global(html[data-morph="photo"])::view-transition {
+  background: var(--stage);
+}
+
+:global(html[data-morph="photo"])::view-transition-group(photo) {
+  animation-duration: 0.62s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:global(html[data-morph="photo"])::view-transition-old(photo),
+:global(html[data-morph="photo"])::view-transition-new(photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:global(html[data-morph="photo"])::view-transition-old(photo),
+:global(html[data-morph="photo"])::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:global(html[data-morph="photo"])::view-transition-new(photo),
+:global(html[data-morph="photo"])::view-transition-new(root) {
+  animation: fade 0.42s ease both;
+  mix-blend-mode: normal;
+}
+
+:global(html[data-morph="photo"])::view-transition-new(photo) {
+  animation-duration: 0.24s;
+}

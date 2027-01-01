@@ -1,0 +1,71 @@
+/* The same measures as in Sleeve.module.css, without the record. */
+.place {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.sleeve {
+  position: relative;
+  width: 100cqi;
+  aspect-ratio: 1;
+  border-radius: 0.5cqi;
+  overflow: clip;
+  background: #2b1630;
+  color: #f0e2d2;
+  box-shadow: 0 2cqi 5cqi -2cqi rgba(0, 0, 0, 0.72);
+}
+
+@container (min-width: 470px) {
+  .sleeve {
+    width: calc(100cqi / 1.53);
+  }
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  background: url("/art/sleeve-light.webp") 0 0 / 100% 100%;
+  pointer-events: none;
+}
+
+.print {
+  position: absolute;
+  inset: auto 7% 8%;
+  font-family: var(--display);
+  font-size: var(--fs-6);
+  line-height: 1.15;
+
+  & p {
+    margin: 0;
+  }
+
+  & button {
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--body);
+    font-size: var(--fs-3);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.4em;
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sleeve[data-waiting] {
+    animation: wait 1.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes wait {
+  from {
+    opacity: 0.45;
+  }
+
+  to {
+    opacity: 0.9;
+  }
+}
