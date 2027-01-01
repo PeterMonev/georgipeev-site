@@ -26,7 +26,16 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "clie
 // it in the detail, so the quality is higher than a photograph would need.
 const QUALITY = { wide: 62, tall: 58 };
 
+// A grade, as every film gets one. The violet lamps leave a cream label looking
+// pink; this much less blue and it is paper again, with the lamps still violet.
+const BALANCE = [1, 1.018, 0.93];
+
 for (const shape of ["wide", "tall"]) {
+  if (!fs.existsSync(path.join(source, `ride-${shape}`, "000.png"))) {
+    console.log(`${shape}: not rendered yet`);
+    continue;
+  }
+
   const out = path.join(root, "public", "art", "film", shape);
   fs.mkdirSync(out, { recursive: true });
 
@@ -37,7 +46,7 @@ for (const shape of ["wide", "tall"]) {
 
   const rides = pictures(`ride-${shape}`);
   await inParallel(rides, async (file) => {
-    const size = await write(sharp(path.join(source, `ride-${shape}`, file)).webp(webp), path.join(out, `ride-${file.replace(".png", ".webp")}`));
+    const size = await write(sharp(path.join(source, `ride-${shape}`, file)).linear(BALANCE, [0, 0, 0]).webp(webp), path.join(out, `ride-${file.replace(".png", ".webp")}`));
     bytes += size;
   });
 
@@ -50,7 +59,7 @@ for (const shape of ["wide", "tall"]) {
     loop = { frames: turns.length, ...cut };
     await inParallel(turns, async (file) => {
       const size = await write(
-        sharp(path.join(source, `loop-${shape}`, file)).extract(cut).webp(webp),
+        sharp(path.join(source, `loop-${shape}`, file)).extract(cut).linear(BALANCE, [0, 0, 0]).webp(webp),
         path.join(out, `loop-${file.replace(".png", ".webp")}`),
       );
       bytes += size;

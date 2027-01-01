@@ -16,6 +16,7 @@ import { GalleryPage } from "./features/gallery/GalleryPage";
 import { HomePage } from "./features/home/HomePage";
 import { NewsList } from "./features/news/NewsList";
 import { StoryPage } from "./features/news/StoryPage";
+import { useTurnedPage } from "./components/useTurnedPage";
 import { useLanguage } from "./lib/useLanguage";
 
 /*
@@ -43,17 +44,18 @@ const EditSongPage = lazy(() => import("./features/admin/songs/EditSongPage").th
 
 export default function App() {
   const [lang, setLang] = useLanguage();
+  const location = useTurnedPage();
 
   return (
     <AuthProvider>
       {/* The biography and the links are read once and shared: the footer shows
           the links on every page, and the about page shows both. */}
       <AboutProvider lang={lang}>
-        <Layout lang={lang} onLang={setLang}>
+        <Layout lang={lang} onLang={setLang} path={location.pathname}>
           {/* While an admin screen is being fetched. A visitor never sees this:
             everything they can reach is in the first download. */}
         <Suspense fallback={<p>{lang === "en" ? "Loading…" : "Зарежда се…"}</p>}>
-          <Routes>
+          <Routes location={location}>
             <Route path="/" element={<HomePage lang={lang} />} />
 
             <Route path="/concerts" element={<ConcertList lang={lang} />} />

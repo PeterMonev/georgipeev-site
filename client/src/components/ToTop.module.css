@@ -1,0 +1,63 @@
+.top {
+  position: fixed;
+  right: max(var(--pad), calc((100vw - var(--maxw)) / 2 - 86px));
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 40;
+  view-transition-name: to-top;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+  transition:
+    opacity var(--t-col),
+    translate var(--t-mov) var(--ez),
+    scale var(--t-mov) var(--ez);
+
+  &[inert] {
+    opacity: 0;
+    translate: 0 22px;
+  }
+
+  &:hover {
+    scale: 1.08;
+  }
+
+  &:active {
+    scale: 0.94;
+  }
+
+  svg {
+    position: absolute;
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    rotate: -90deg;
+  }
+
+  circle {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-dasharray: var(--played, 0) 1;
+    opacity: 0.85;
+  }
+}
+
+.disc {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: url("/art/vinyl-cursor.webp") center / cover;
+  rotate: var(--turn, 0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc {
+    rotate: none;
+  }
+}

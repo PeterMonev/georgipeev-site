@@ -75,7 +75,7 @@
 
   /* layout */
   --pad: clamp(14px, 3.4vw, 52px);
-  --maxw: 1360px;
+  --maxw: 1480px;
   --header: 64px;
 
   /* the least height of anything meant to be pressed; a mouse needs none */

@@ -59,7 +59,12 @@ Three things learnt on the way:
 - The label's small print needs a font with the sign as well as the letters: a
   missing one is drawn as an empty box, a screen wide in the last picture.
 
+`node art/marks.mjs <the same folder>` cuts the phone's home screen icon and the
+picture shown with a shared link out of the same film.
+
 ## vinyl.py: the record seen from above
+
+The pointer that follows the mouse, and the button back to the top.
 
 ### Re-rendering
 

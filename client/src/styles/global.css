@@ -33,6 +33,13 @@ body {
     z-index: -1;
     pointer-events: none;
     background:
+      /* The hall itself. Without it the lights are paint; with it they are
+         lamps somewhere in the dark, as they are in the film. */
+      radial-gradient(
+        120vmax 90vmax at 50% 46%,
+        color-mix(in srgb, var(--stage) 82%, transparent),
+        color-mix(in srgb, var(--stage) 44%, transparent)
+      ),
       linear-gradient(
         96deg,
         color-mix(in srgb, var(--o1) 34%, transparent) 0%,
@@ -283,6 +290,56 @@ h3 {
   [data-reveal="open"][data-seen] > * {
     clip-path: inset(0);
     scale: none;
+  }
+}
+
+/* ---------- the pointer: see components/Cursor.tsx ---------- */
+
+html[data-cursor="on"],
+html[data-cursor="over"] {
+  &,
+  & * {
+    cursor: none;
+  }
+}
+
+/* ---------- turning the page: see components/useTurnedPage.ts ---------- */
+
+::view-transition-group(root) {
+  animation-duration: 0.85s;
+  animation-timing-function: var(--ez-out);
+}
+
+/* A page can be pressed again while it is still being turned. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The page being left sinks back into the dark... */
+::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: page-leaves 0.85s var(--ez-out) both;
+}
+
+/* ...and the next one opens over it from where the link was pressed. */
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: page-opens 0.85s var(--ez-out) both;
+}
+
+@keyframes page-leaves {
+  to {
+    opacity: 0.25;
+    scale: 0.965;
+  }
+}
+
+@keyframes page-opens {
+  from {
+    clip-path: circle(0 at var(--press-x, 50%) var(--press-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--press-x, 50%) var(--press-y, 50%));
   }
 }
 
