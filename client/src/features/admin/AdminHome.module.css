@@ -121,6 +121,14 @@
 
   & a {
     padding: 11px 20px;
+
+    /* On a narrow phone the two are one under the other, and words without a
+       frame then have to begin where the frame above them does. */
+    @media (max-width: 480px) {
+      &:nth-child(2) {
+        padding-inline: 2px;
+      }
+    }
   }
 }
 

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using GeorgiPeev.Web.Data;
 using GeorgiPeev.Web.Features.About;
+using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.Photos;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,7 @@ namespace GeorgiPeev.Web.Features.Seo;
 /// Bulgarian only: the language lives in React state, not in the URL, so a
 /// crawler has no way to ask for English.
 /// </summary>
-internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
+internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, TimeProvider clock)
 {
     private const string SiteName = "Георги Пеев";
     private const string SiteDescription =
@@ -174,15 +175,19 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
         return new PageMeta(
             $"{concert.Bg}, {concert.City} — {SiteName}",
             description,
-            await SiteImageAsync(cancellationToken),
+            // The ticket itself. The version changes with what is printed on it.
+            $"/concerts/{slug}/ticket.jpg?v={TicketPicture.VersionOf(concert.StartsAt, concert.Bg, concert.City, concert.Note)}",
             Facts: facts);
     }
 
     private async Task<PageMeta> StoryAsync(string slug, CancellationToken cancellationToken)
     {
+        // The same condition as in NewsEndpoints: a story with tomorrow's date
+        // is not news yet, and a crawler must not be the first to read it.
+        var now = clock.GetUtcNow();
         var story = await db.News
             .AsNoTracking()
-            .Where(n => n.IsPublished && n.Slug == slug)
+            .Where(n => n.IsPublished && n.PublishedAt <= now && n.Slug == slug)
             .Select(n => new { Title = n.Title.Bg, Summary = n.Summary.Bg })
             .FirstOrDefaultAsync(cancellationToken);
 

@@ -50,7 +50,9 @@ internal static partial class SeoHtml
         var block = string.Concat(tags.Select(tag => "    " + tag + "\n"));
 
         return TitleTag()
-            .Replace(template, $"<title>{Encode(meta.Title)}</title>", 1)
+            // Through a function: in a plain replacement a "$" in the title would
+            // be read as an instruction.
+            .Replace(template, _ => $"<title>{Encode(meta.Title)}</title>", 1)
             .Replace("</head>", block + "  </head>", StringComparison.Ordinal);
     }
 

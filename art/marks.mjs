@@ -38,6 +38,39 @@ await frame("000")
   .jpeg({ quality: 84, mozjpeg: true })
   .toFile(path.join(out, "art", "share.jpg"));
 
+// The paper of the ticket that is sent along with a link to a concert. The
+// server prints the words on it, see TicketPicture.cs, and both measure the
+// card in the same centimetres. Behind it is the same table, out of focus.
+{
+  const cm = 48;
+  const margin = 1.6; // MARGIN in ticket.py: the room for the shadow
+  const room = 120; // more than that shadow reaches past the picture
+  const [width, height] = [1200, 630];
+  const top = (height - 9.6 * cm) / 2;
+  const piece = async (name, wide, left) => ({
+    input: await sharp(path.join(out, "art", `${name}.webp`))
+      .resize(Math.round((wide + 2 * margin) * cm), Math.round((9.6 + 2 * margin) * cm))
+      .toBuffer(),
+    left: Math.round(left - margin * cm) + room,
+    top: Math.round(top - margin * cm) + room,
+  });
+
+  const table = await frame("030")
+    .resize(width, height, { fit: "cover" })
+    .blur(11)
+    .linear(0.85, 0)
+    .extend({ top: room, bottom: room, left: room, right: room, background: "#000" })
+    .toBuffer();
+  const left = (width - 23 * cm) / 2;
+  const laid = await sharp(table)
+    .composite([await piece("ticket-wide-body", 15.8, left), await piece("ticket-wide-stub", 7.2, left + 15.8 * cm)])
+    .toBuffer();
+  await sharp(laid)
+    .extract({ left: room, top: room, width, height })
+    .jpeg({ quality: 92, chromaSubsampling: "4:4:4", mozjpeg: true })
+    .toFile(path.join(out, "..", "..", "GeorgiPeev.Web", "Features", "Concerts", "Ticket", "paper.jpg"));
+}
+
 if (process.argv[3] !== undefined) {
   await sharp(path.resolve(process.argv[3])).resize(112, 112).webp({ quality: 82, alphaQuality: 90 }).toFile(path.join(out, "art", "vinyl-cursor.webp"));
 }

@@ -11,7 +11,7 @@ on it is edited from an admin area on the site itself.
 | `GeorgiPeev.Web` | The server: ASP.NET Core minimal APIs on .NET 10, EF Core, PostgreSQL. One folder per feature under `Features`. |
 | `client` | The pages: React 19 and TypeScript, built by Vite into the server's `wwwroot`. |
 | `GeorgiPeev.Web.Tests` | Integration tests that start the real server against a real PostgreSQL. |
-| `art` | The record on the home page, as a Blender script. |
+| `art` | The turntable, the records and the tickets, as Blender scripts, and what turns their pictures into files for the pages. |
 
 It is one application and one container. The server hands out the built client,
 answers under `/api`, and writes the title and the description of every public
@@ -61,6 +61,7 @@ Open <http://localhost:5173>. Vite serves the pages and passes `/api` and
 ```
 cd client
 npm run lint
+npm test
 npm run build
 ```
 
@@ -68,7 +69,11 @@ npm run build
 dotnet test
 ```
 
-The tests start a throwaway PostgreSQL in a container, so Docker has to be
+`npm test` covers what is only arithmetic: the hour on the nights the clocks
+change, addresses made from titles, the timing of the home page's film. `dotnet
+test` covers the rest.
+
+Its tests start a throwaway PostgreSQL in a container, so Docker has to be
 running. The two that talk to the real R2 bucket skip themselves when its keys
 are not in User Secrets.
 

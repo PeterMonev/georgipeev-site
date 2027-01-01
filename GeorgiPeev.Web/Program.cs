@@ -191,6 +191,9 @@ else
 
 builder.Services.AddSingleton<PhotoProcessor>();
 
+// Holds the paper and the letters in memory, so there is one of it.
+builder.Services.AddSingleton<TicketPicture>();
+
 // Scoped like the DbContext it reads from: one per request.
 builder.Services.AddScoped<PageMetaResolver>();
 
