@@ -213,10 +213,11 @@ builder.Services.AddSingleton<TicketPicture>();
 // Scoped like the DbContext it reads from: one per request.
 builder.Services.AddScoped<PageMetaResolver>();
 
-// The form parser has its own ceiling, separate from ours; raise it to match
-// so a large upload is refused by our code with a code, not by the parser.
+// The form parser has its own ceiling, separate from ours and above it, so that
+// a picture that is too large is refused by our code, which says why, and not
+// by the parser, which does not.
 builder.Services.Configure<FormOptions>(options =>
-    options.MultipartBodyLengthLimit = builder.Configuration.GetValue("Photos:MaxUploadBytes", new PhotoOptions().MaxUploadBytes));
+    options.MultipartBodyLengthLimit = PhotoOptions.MaxRequestBytes);
 
 // Minimal APIs validate request bodies against their DataAnnotations and
 // answer 400 in the Problem Details format before a handler ever runs.

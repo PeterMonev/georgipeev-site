@@ -26,7 +26,7 @@ internal static class PhotoAdminEndpoints
             // The one address that takes more than a page of text. A little above
             // the limit in PhotoOptions, so that it is our code that refuses a
             // picture that is too large, and says so.
-            .WithMetadata(new RequestSizeLimitAttribute(32 * 1024 * 1024))
+            .WithMetadata(new RequestSizeLimitAttribute(PhotoOptions.MaxRequestBytes))
             // A form post needs an antiforgery token unless we say otherwise.
             // The cookie is SameSite=Strict: a form on another site cannot
             // send it, which is exactly the attack the token exists to stop.

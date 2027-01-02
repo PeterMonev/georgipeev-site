@@ -84,6 +84,23 @@ public sealed class PhotoAdminEndpointsTests(TestApp app)
     }
 
     [Fact]
+    public async Task A_file_over_the_limit_is_refused_with_the_reason()
+    {
+        var client = await app.SignedInClientAsync();
+        var form = new MultipartFormDataContent
+        {
+            { new ByteArrayContent(new byte[21 * 1024 * 1024]), "file", "huge.jpg" },
+        };
+
+        var response = await client.PostAsync(Base, form, Cancel);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancel);
+        Assert.NotNull(problem);
+        Assert.Equal("TooLarge", Assert.Single(problem.Errors["File"]));
+    }
+
+    [Fact]
     public async Task Deleting_removes_the_row_and_the_files()
     {
         var client = await app.SignedInClientAsync();
