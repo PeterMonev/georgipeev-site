@@ -1,3 +1,4 @@
+using GeorgiPeev.Web.Features.Site;
 using Microsoft.Extensions.FileProviders;
 
 namespace GeorgiPeev.Web.Features.Seo;
@@ -21,6 +22,7 @@ internal static class SeoEndpoints
     private static async Task RenderAsync(
         HttpContext context,
         PageMetaResolver resolver,
+        SiteReader reader,
         IWebHostEnvironment environment,
         CancellationToken cancellationToken)
     {
@@ -69,7 +71,7 @@ internal static class SeoEndpoints
             }
         }
 
-        var html = SeoHtml.Render(await ReadAsync(file, cancellationToken), meta with { Image = image }, address);
+        var html = SeoHtml.Render(await ReadAsync(file, cancellationToken), meta with { Image = image }, address, await reader.ReadAsync(cancellationToken));
 
         response.StatusCode = meta.StatusCode;
         response.ContentType = "text/html; charset=utf-8";

@@ -4,6 +4,7 @@ using GeorgiPeev.Web.Data;
 using GeorgiPeev.Web.Features.About;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.Photos;
+using GeorgiPeev.Web.Features.Site;
 using Microsoft.EntityFrameworkCore;
 
 namespace GeorgiPeev.Web.Features.Seo;
@@ -14,11 +15,13 @@ namespace GeorgiPeev.Web.Features.Seo;
 /// Bulgarian only: the language lives in React state, not in the URL, so a
 /// crawler has no way to ask for English.
 /// </summary>
-internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, TimeProvider clock)
+internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, SiteReader reader, TimeProvider clock)
 {
-    private const string SiteName = "Георги Пеев";
-    private const string SiteDescription =
-        "Официалният сайт на певеца Георги Пеев: предстоящи концерти, новини и снимки.";
+    /// <summary>The texts as they stand now. Read first, for everything below speaks with them.</summary>
+    private SiteView _site = null!;
+
+    private string SiteName => _site.Say("site.name");
+    private string SiteDescription => _site.Say("search.home");
 
     /// <summary>Search results show about 160 characters; the rest is cut anyway.</summary>
     private const int DescriptionLength = 160;
@@ -41,6 +44,7 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
 
     public async Task<PageMeta> ResolveAsync(PathString path, CancellationToken cancellationToken)
     {
+        _site = await reader.ReadAsync(cancellationToken);
         var segments = path.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries) ?? [];
 
         return segments switch
@@ -52,30 +56,11 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
                 Facts: await SingerAsync(cancellationToken),
                 Pictures: Film),
 
-            ["concerts"] => new PageMeta($"Концерти — {SiteName}", "Предстоящите участия на Георги Пеев: дати, зали и билети.", await SiteImageAsync(cancellationToken)),
+            ["concerts"] or ["news"] or ["songs"] or ["contact"] or ["privacy"] or ["gallery"] =>
+                await PageAsync(segments[0], cancellationToken),
             ["concerts", var slug] => await ConcertAsync(slug, cancellationToken),
-
-            ["news"] => new PageMeta($"Новини — {SiteName}", SiteDescription, await SiteImageAsync(cancellationToken)),
             ["news", var slug] => await StoryAsync(slug, cancellationToken),
-
             ["about"] => await AboutAsync(cancellationToken),
-
-            ["songs"] => new PageMeta(
-                $"Песни — {SiteName}",
-                "Песните на Георги Пеев: видеа и записи.",
-                await SiteImageAsync(cancellationToken)),
-
-            ["contact"] => new PageMeta(
-                $"Запитване за участие — {SiteName}",
-                "Сватба, градски празник или фирмена вечер: попитайте Георги Пеев за свободна дата.",
-                await SiteImageAsync(cancellationToken)),
-
-            ["privacy"] => new PageMeta(
-                $"Лични данни — {SiteName}",
-                "Какво пази сайтът на Георги Пеев, когато изпратите запитване, защо и докога.",
-                await SiteImageAsync(cancellationToken)),
-
-            ["gallery"] => new PageMeta($"Галерия — {SiteName}", "Снимки от концерти, студио и кулиси.", await SiteImageAsync(cancellationToken)),
 
             // The admin is a private tool. It must never appear in a search result.
             ["admin", ..] => new PageMeta("Админ", "", null, Index: false),
@@ -83,6 +68,12 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
             _ => NotFound(),
         };
     }
+
+    /// <summary>A page of the menu: called what it is called there, and described in Georgi's words.</summary>
+    private async Task<PageMeta> PageAsync(string page, CancellationToken cancellationToken) => new(
+        $"{_site.Say($"site.{page}")} — {SiteName}",
+        _site.Say($"search.{page}"),
+        await SiteImageAsync(cancellationToken));
 
     /// <summary>
     /// The biography page. Its description is the opening of the biography
@@ -97,7 +88,7 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
             .FirstOrDefaultAsync(cancellationToken);
 
         return new PageMeta(
-            $"За мен — {SiteName}",
+            $"{_site.Say("site.about")} — {SiteName}",
             string.IsNullOrWhiteSpace(bio) ? SiteDescription : Shorten(bio),
             await SiteImageAsync(cancellationToken),
             Type: "profile",
@@ -123,11 +114,11 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
         return singer;
     }
 
-    private static JsonObject Singer() => new()
+    private JsonObject Singer() => new()
     {
         ["@type"] = "Person",
         ["name"] = SiteName,
-        ["alternateName"] = "Georgi Peev",
+        ["alternateName"] = SiteCatalog.Words["site.name"].En,
         ["jobTitle"] = "Певец",
     };
 
@@ -207,11 +198,16 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
     }
 
     /// <summary>
-    /// The first picture in the gallery stands for the site wherever a page
-    /// has no picture of its own. Georgi chooses it by putting it first.
+    /// The picture that stands for the site wherever a page has none of its
+    /// own: the one Georgi has chosen for that, or the first in the gallery.
     /// </summary>
     private async Task<SharedPicture> SiteImageAsync(CancellationToken cancellationToken)
     {
+        if (_site.Photos.TryGetValue("search.share", out var chosen))
+        {
+            return new SharedPicture(chosen.Urls.Large, chosen.Width, chosen.Height);
+        }
+
         var photo = await db.Photos
             .AsNoTracking()
             .Where(p => p.IsPublished)
@@ -226,8 +222,8 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, T
     }
 
     /// <summary>A real 404: the status tells crawlers to drop the URL, the React app still renders its own message.</summary>
-    private static PageMeta NotFound() =>
-        new("Страницата я няма", "", null, Index: false, StatusCode: StatusCodes.Status404NotFound);
+    private PageMeta NotFound() =>
+        new(_site.Say("other.missing"), "", null, Index: false, StatusCode: StatusCodes.Status404NotFound);
 
     private static string FirstNonEmpty(string first, string second) => first != "" ? first : second;
 

@@ -4,6 +4,7 @@ using GeorgiPeev.Web.Features.Enquiries;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Photos;
+using GeorgiPeev.Web.Features.Site;
 using GeorgiPeev.Web.Features.Songs;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -27,6 +28,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     /// <summary>The biography and the links: one row, always.</summary>
     public DbSet<SiteProfile> Profile => Set<SiteProfile>();
+
+    /// <summary>The texts of the pages that Georgi has changed.</summary>
+    public DbSet<SiteWord> SiteWords => Set<SiteWord>();
+
+    /// <summary>The photographs he has chosen for a particular spot.</summary>
+    public DbSet<SitePhoto> SitePhotos => Set<SitePhoto>();
 
     /// <summary>The keys the sign-in cookies are sealed with. Written and read by ASP.NET alone.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Lang } from "../api/types";
+import { useWords } from "../site/useWords";
 import styles from "./Waiting.module.css";
 
 /** How wide each line is, in per cent: uneven, the way lines of text are. */
@@ -13,9 +14,11 @@ const LINES = [92, 78, 86, 54];
  * a slow one.
  */
 export function Waiting({ lang }: { lang: Lang }) {
+  const t = useWords(lang);
+
   return (
     <div className={styles.waiting} role="status">
-      <span className="unseen">{lang === "en" ? "Loading…" : "Зарежда се…"}</span>
+      <span className="unseen">{t("other.loading")}</span>
       {LINES.map((width, i) => (
         <span key={i} className={styles.line} style={{ "--w": `${width}%`, "--i": i } as CSSProperties} />
       ))}

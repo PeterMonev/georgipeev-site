@@ -3,6 +3,7 @@ import type { Lang } from "../api/types";
 import { Reveal } from "../components/Reveal";
 import { Title } from "../components/Title";
 import { usePageTitle } from "../lib/usePageTitle";
+import { useWords } from "../site/useWords";
 import styles from "./NotFoundPage.module.css";
 
 /**
@@ -13,35 +14,31 @@ import styles from "./NotFoundPage.module.css";
  * way; this is what a person sees. The picture is art/silence.py.
  */
 export function NotFoundPage({ lang }: { lang: Lang }) {
-  const en = lang === "en";
-  usePageTitle(en ? "Page not found" : "Страницата я няма", lang);
+  const t = useWords(lang);
+  usePageTitle(t("other.missing"), lang);
 
   return (
     <section className={styles.page}>
       <div>
-        <p className="kicker">404 · {en ? "Page not found" : "Страницата я няма"}</p>
-        <Title className={styles.title}>{en ? "Nothing is recorded here" : "Тук няма запис"}</Title>
+        <p className="kicker">404 · {t("other.missing")}</p>
+        <Title className={styles.title}>{t("other.missingTitle")}</Title>
         <Reveal index={2}>
           <p className={styles.lede}>
-            {en
-              ? "The needle has run past the last song, and there is only silence under it."
-              : "Иглата е подминала последната песен и под нея има само тишина."}
+            {t("other.missingLine")}
           </p>
           <p className={styles.why}>
-            {en
-              ? "The address is wrong, or the page has moved since the link was made."
-              : "Адресът е сгрешен или страницата се е преместила, откакто връзката е направена."}
+            {t("other.missingWhy")}
           </p>
         </Reveal>
         <Reveal index={3} className={styles.ways}>
           <Link to="/" className="btn">
-            {en ? "To the home page" : "Към началото"}
+            {t("other.toStart")}
           </Link>
           <Link to="/songs" className="btn">
-            {en ? "Songs" : "Песни"}
+            {t("site.songs")}
           </Link>
           <Link to="/concerts" className="btn">
-            {en ? "Concerts" : "Концерти"}
+            {t("site.concerts")}
           </Link>
         </Reveal>
       </div>

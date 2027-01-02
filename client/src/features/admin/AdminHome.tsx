@@ -179,6 +179,7 @@ const quick: { to: string; icon: IconName; bg: string; en: string }[] = [
   { to: "/admin/photos", icon: "upload", bg: "Качи снимки", en: "Add pictures" },
   { to: "/admin/news/new", icon: "news", bg: "Нова новина", en: "New story" },
   { to: "/admin/songs/new", icon: "songs", bg: "Нова песен", en: "New song" },
+  { to: "/admin/pages", icon: "pages", bg: "Смени текст или снимка", en: "Change a text or a picture" },
 ];
 
 function QuickActions({ lang }: { lang: Lang }) {

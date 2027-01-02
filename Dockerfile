@@ -41,6 +41,8 @@ COPY GeorgiPeev.Web/GeorgiPeev.Web.csproj ./GeorgiPeev.Web/
 RUN dotnet restore GeorgiPeev.Web/GeorgiPeev.Web.csproj --runtime linux-x64
 
 COPY GeorgiPeev.Web/ ./GeorgiPeev.Web/
+# The texts of the pages, which the server reads as well: see SiteCatalog.
+COPY client/src/site/words.json ./client/src/site/
 # The built site, so publish picks it up as static content.
 COPY --from=client /src/GeorgiPeev.Web/wwwroot/ ./GeorgiPeev.Web/wwwroot/
 

@@ -4,6 +4,7 @@ import { Reveal } from "../../components/Reveal";
 import { formatDate } from "../../lib/dates";
 import { Arrow } from "../../components/Arrow";
 import styles from "./NextStory.module.css";
+import { useWords } from "../../site/useWords";
 import { useNews } from "./useNews";
 
 /**
@@ -11,7 +12,7 @@ import { useNews } from "./useNews";
  * has read back to the very first is offered the newest again.
  */
 export function NextStory({ after, lang }: { after: string; lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const news = useNews(lang);
 
   // Nothing is said while this loads or if it fails: the story is there, and a
@@ -23,11 +24,11 @@ export function NextStory({ after, lang }: { after: string; lang: Lang }) {
   const next = news.stories[isOldest ? 0 : at + 1];
 
   return (
-    <nav aria-label={en ? "Keep reading" : "Продължи да четеш"}>
+    <nav aria-label={t("news.onward")}>
       <Reveal>
         <Link to={`/news/${next.slug}`} className={styles.next}>
           <span className="kicker">
-            {isOldest ? (en ? "The latest" : "Най-новата") : en ? "Next story" : "Следваща новина"}
+            {isOldest ? t("news.latest") : t("news.next")}
           </span>
           <strong className={styles.title}>{next.title}</strong>
           <span className={styles.foot}>

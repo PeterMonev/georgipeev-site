@@ -8,6 +8,7 @@ import App from "./App";
 import "@fontsource/prata";
 import "@fontsource-variable/golos-text";
 import "./styles/global.css";
+import { SiteProvider } from "./site/SiteProvider";
 
 // The admin arrives in pieces, and after a deployment the pieces an open page
 // knows by name are gone. Loading the page again brings the new names. Not
@@ -26,7 +27,9 @@ window.addEventListener("vite:preloadError", (event) => {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <SiteProvider>
+        <App />
+      </SiteProvider>
     </BrowserRouter>
   </StrictMode>,
 );

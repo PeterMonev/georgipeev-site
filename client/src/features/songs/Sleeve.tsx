@@ -4,6 +4,7 @@ import styles from "./Sleeve.module.css";
 import { Still } from "./Still";
 import { useCentred } from "./useCentred";
 import { useTilt } from "./useTilt";
+import { useWords } from "../../site/useWords";
 import { useTurntable } from "./useTurntable";
 
 /** The papers a cover is printed on, and how many of them there are. */
@@ -40,6 +41,7 @@ export function Sleeve({
   heading?: "h2" | "h3";
 }) {
   const en = lang === "en";
+  const t = useWords(lang);
   const sleeve = useCentred<HTMLElement>();
   const object = useRef<HTMLDivElement>(null);
   const { isPlaying, play, stop } = useTurntable(song.youTubeId);
@@ -69,7 +71,7 @@ export function Sleeve({
               {song.title}
             </Heading>
             <p className={styles.small}>
-              <span>{en ? "Georgi Peev" : "Георги Пеев"}</span>
+              <span>{t("site.name")}</span>
               {song.year !== null && <span>{song.year}</span>}
             </p>
           </div>
@@ -108,12 +110,12 @@ export function Sleeve({
           <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
             <path d={isPlaying ? "M1.5 1.5h9v9h-9Z" : "M2 .8 11 6l-9 5.2Z"} fill="currentColor" />
           </svg>
-          {isPlaying ? (en ? "Stop" : "Спрете") : en ? "Play" : "Пуснете"}
+          {isPlaying ? t("songs.stop") : t("songs.play")}
         </button>
 
         {song.spotifyUrl !== null && (
           <a className={styles.elsewhere} href={song.spotifyUrl} target="_blank" rel="noopener noreferrer">
-            {en ? "Listen on Spotify" : "Чуйте в Spotify"}
+            {t("songs.spotify")}
           </a>
         )}
       </div>

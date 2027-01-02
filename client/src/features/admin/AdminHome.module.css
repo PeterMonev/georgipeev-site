@@ -190,6 +190,11 @@
   padding: 0;
   list-style: none;
 
+  /* An odd one at the end is as wide as two. */
+  & li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   & a {
     display: grid;
     align-content: space-between;

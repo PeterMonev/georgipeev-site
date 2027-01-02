@@ -5,36 +5,37 @@ import { usePageTitle } from "../../lib/usePageTitle";
 import { Failure, Notice } from "../../components/Notice";
 import { Stories } from "./Stories";
 import { useNews } from "./useNews";
+import { useWords } from "../../site/useWords";
 import { Waiting } from "../../components/Waiting";
 
 /** Everything there is to read, the newest first. */
 export function NewsList({ lang }: { lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const state = useNews(lang);
-  usePageTitle(en ? "News" : "Новини", lang);
+  usePageTitle(t("site.news"), lang);
 
   return (
     <section>
       <PageHead
-        title={en ? "News" : "Новини"}
-        lede={en ? "New songs, concerts and what is coming next." : "Нови песни, концерти и какво предстои."}
+        title={t("site.news")}
+        lede={t("news.intro")}
       />
 
       {state.status === "loading" && <Waiting lang={lang} />}
 
       {state.status === "error" && (
-        <Failure lang={lang}>{en ? "Could not load the news." : "Новините не се заредиха."}</Failure>
+        <Failure lang={lang}>{t("other.failed")}</Failure>
       )}
 
       {state.status === "ready" && state.stories.length === 0 && (
         <Notice
           actions={
             <Link to="/concerts" className="btn">
-              {en ? "Concerts" : "Концерти"}
+              {t("site.concerts")}
             </Link>
           }
         >
-          {en ? "No news yet." : "Още няма новини."}
+          {t("news.empty")}
         </Notice>
       )}
 

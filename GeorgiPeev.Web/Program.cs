@@ -10,6 +10,7 @@ using GeorgiPeev.Web.Features.News;
 using GeorgiPeev.Web.Features.Overview;
 using GeorgiPeev.Web.Features.Photos;
 using GeorgiPeev.Web.Features.Seo;
+using GeorgiPeev.Web.Features.Site;
 using GeorgiPeev.Web.Features.Songs;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Features;
@@ -221,6 +222,7 @@ builder.Services.AddSingleton<TicketPicture>();
 
 // Scoped like the DbContext it reads from: one per request.
 builder.Services.AddScoped<PageMetaResolver>();
+builder.Services.AddScoped<SiteReader>();
 
 // The form parser has its own ceiling, separate from ours and above it, so that
 // a picture that is too large is refused by our code, which says why, and not
@@ -366,6 +368,7 @@ app.MapEnquiryAdminEndpoints();
 app.MapSongEndpoints();
 app.MapSongAdminEndpoints();
 app.MapOverviewEndpoints();
+app.MapSiteEndpoints();
 
 // Before the fallback: these are real files to a crawler, not pages of the
 // app, and the fallback would otherwise hand them the HTML.

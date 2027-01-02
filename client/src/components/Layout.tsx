@@ -6,19 +6,14 @@ import { useAboutData } from "../features/about/useAboutData";
 import { useAuth } from "../features/auth/useAuth";
 import { Embers } from "./embers/Embers";
 import styles from "./Layout.module.css";
+import { useWords } from "../site/useWords";
 import { ToTop } from "./ToTop";
 
 /** The public pages: who he is, where he sings, and what there is to hear and see. */
-const PAGES = [
-  { to: "/about", bg: "За мен", en: "About" },
-  { to: "/concerts", bg: "Концерти", en: "Concerts" },
-  { to: "/songs", bg: "Песни", en: "Songs" },
-  { to: "/gallery", bg: "Галерия", en: "Gallery" },
-  { to: "/news", bg: "Новини", en: "News" },
-] as const;
+const PAGES = ["about", "concerts", "songs", "gallery", "news"] as const;
 
 /** Apart from the others, because it is not something to read but to do. */
-const BOOKING = { to: "/contact", bg: "Запитване", en: "Booking" } as const;
+const BOOKING = "contact" as const;
 
 /**
  * The frame every page sits in: brand, navigation, language switch, and the
@@ -71,6 +66,7 @@ export function Layout({
     document.documentElement.lang = lang;
   }, [lang]);
   const en = lang === "en";
+  const t = useWords(lang);
 
   // Over the top of a page the header is only its words. Once something has
   // slid under it, it becomes glass, so that the words can still be read.
@@ -112,15 +108,15 @@ export function Layout({
       >
         <div className={styles.bar} data-desk={desk || undefined}>
           <Link to="/" className={styles.brand}>
-            {en ? "Georgi Peev" : "Георги Пеев"}
+            {t("site.name")}
           </Link>
 
           {/* NavLink knows whether its address is the current one and sets
               aria-current="page" — the CSS keys the underline off that. */}
           {!desk && <nav id="menu" className={`${styles.nav} ${isOpen ? styles.open : ""}`}>
             {PAGES.map((page, i) => (
-              <NavLink key={page.to} to={page.to} style={{ "--i": i } as CSSProperties}>
-                {page[lang]}
+              <NavLink key={page} to={`/${page}`} style={{ "--i": i } as CSSProperties}>
+                {t(`site.${page}`)}
               </NavLink>
             ))}
             {state.status === "signedIn" && (
@@ -128,8 +124,8 @@ export function Layout({
                 {en ? "Admin" : "Админ"}
               </NavLink>
             )}
-            <NavLink to={BOOKING.to} className={styles.booking} style={{ "--i": PAGES.length + 1 } as CSSProperties}>
-              {BOOKING[lang]}
+            <NavLink to={`/${BOOKING}`} className={styles.booking} style={{ "--i": PAGES.length + 1 } as CSSProperties}>
+              {t(`site.${BOOKING}`)}
             </NavLink>
           </nav>}
 
@@ -171,16 +167,16 @@ export function Layout({
         <div className={styles.end}>
           <div className={styles.who}>
             <Link to="/" className={styles.signature}>
-              {en ? "Georgi Peev" : "Георги Пеев"}
+              {t("site.name")}
             </Link>
-            <p>{en ? "Pop and rock singer, actor and musician" : "Поп и рок певец, актьор и музикант"}</p>
+            <p>{t("site.tagline")}</p>
           </div>
 
           <nav className={styles.column} aria-labelledby="foot-pages">
-            <h2 id="foot-pages">{en ? "Pages" : "Страници"}</h2>
+            <h2 id="foot-pages">{t("site.pages")}</h2>
             {[...PAGES, BOOKING].map((page) => (
-              <Link key={page.to} to={page.to}>
-                {page[lang]}
+              <Link key={page} to={`/${page}`}>
+                {t(`site.${page}`)}
               </Link>
             ))}
           </nav>
@@ -188,14 +184,14 @@ export function Layout({
           {/* Where to listen, on every page. Absent until Georgi has set one. */}
           {about.status === "ready" && about.about.links.length > 0 && (
             <div className={styles.column}>
-              <h2 id="foot-links">{en ? "Follow" : "Следвайте"}</h2>
+              <h2 id="foot-links">{t("site.follow")}</h2>
               <Links links={about.about.links} labelledBy="foot-links" />
             </div>
           )}
 
           <div className={styles.print}>
-            <small>© {new Date().getFullYear()} {en ? "Georgi Peev" : "Георги Пеев"}</small>
-            <Link to="/privacy">{en ? "Privacy" : "Лични данни"}</Link>
+            <small>© {new Date().getFullYear()} {t("site.name")}</small>
+            <Link to="/privacy">{t("site.privacy")}</Link>
           </div>
         </div>
       </footer>

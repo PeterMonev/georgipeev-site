@@ -1,29 +1,40 @@
+import { useMemo } from "react";
 import type { Lang } from "../../api/types";
 import { Reveal } from "../../components/Reveal";
+import { RichText } from "../../components/RichText";
 import { Title } from "../../components/Title";
+import { readSections } from "../../lib/richText";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { useWords } from "../../site/useWords";
 import { Contents } from "./Contents";
 import styles from "./Privacy.module.css";
-import { TEXT } from "./text";
 
-/** The words are in text.tsx; this only sets them. */
+/**
+ * What the site keeps about people, in words a person would use.
+ *
+ * The text is privacy.text in words.json, and describes what the code does. It
+ * is only true while the code does it: the twelve months are
+ * EnquiryRetention.Months on the server, and the hosts are the ones in
+ * DEPLOY.md. Changing either means coming back to it.
+ */
 export function PrivacyPage({ lang }: { lang: Lang }) {
-  const en = lang === "en";
-  const { title, lede, sections } = TEXT[lang];
-  usePageTitle(en ? "Privacy" : "Лични данни", lang);
+  const t = useWords(lang);
+  const text = t("privacy.text");
+  const sections = useMemo(() => readSections(text), [text]);
+  usePageTitle(t("site.privacy"), lang);
 
   return (
     <article>
       <header className={styles.head}>
-        <p className="kicker">{en ? "Privacy" : "Лични данни"}</p>
-        <Title className={styles.title}>{title}</Title>
+        <p className="kicker">{t("site.privacy")}</p>
+        <Title className={styles.title}>{t("privacy.title")}</Title>
         <Reveal as="p" index={2} className={styles.lede}>
-          {lede}
+          {t("privacy.intro")}
         </Reveal>
       </header>
 
       <div className={styles.columns}>
-        <Contents sections={sections} lang={lang} />
+        <Contents sections={sections} title={t("privacy.contents")} />
 
         <div>
           {sections.map((section) => (
@@ -31,7 +42,9 @@ export function PrivacyPage({ lang }: { lang: Lang }) {
             // keyboard here too, and the next Tab goes on from this section.
             <section key={section.id} id={section.id} tabIndex={-1} className={styles.section}>
               <h2>{section.title}</h2>
-              {section.body}
+              {section.paragraphs.map((paragraph, i) => (
+                <RichText key={i}>{paragraph}</RichText>
+              ))}
             </section>
           ))}
         </div>

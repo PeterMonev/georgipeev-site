@@ -23,6 +23,10 @@ An empty site does not start out empty: the first time the server runs against
 a database without a biography it writes in his, in both languages, and the
 songs that are out. The words are in `GeorgiPeev.Web/Data/FirstWords`. From
 then on they belong to the admin area, and nothing written there is touched.
+
+Every other heading, button and sentence is in `client/src/site/words.json`,
+which the pages and the server both read. The admin keeps only what was changed
+there, under Pages, together with the photographs chosen for a particular spot.
 Set `FirstWords` to `false` to start with nothing.
 
 Photographs go to Cloudflare R2 on the server and to a local folder during

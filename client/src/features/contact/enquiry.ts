@@ -1,6 +1,7 @@
 import { ApiError, type FieldErrors } from "../../api/client";
 import { translateErrors } from "../../api/errorMessages";
 import type { EnquiryInput, Lang } from "../../api/types";
+import type { Say } from "../../site/useWords";
 import { fromSofiaLocal, toSofiaLocal } from "../../lib/sofiaTime";
 
 export type Values = {
@@ -29,10 +30,7 @@ export const empty: Values = {
   website: "",
 };
 
-export const occasions: Record<Lang, string[]> = {
-  bg: ["Сватба", "Градски празник", "Фирмена вечер"],
-  en: ["A wedding", "A town festival", "A company evening"],
-};
+export const occasions = ["contact.occasion1", "contact.occasion2", "contact.occasion3"] as const;
 
 /** The shortest message the server will take; shown as a count while typing. */
 export const LEAST = 20;
@@ -41,13 +39,13 @@ export const LEAST = 20;
 export const MOST = 1950;
 
 /** The chosen occasion in words. It goes ahead of the message. */
-export const occasionOf = (values: Values, lang: Lang) =>
-  values.occasion === null ? "" : occasions[lang][values.occasion];
+export const occasionOf = (values: Values, t: Say) =>
+  values.occasion === null ? "" : t(occasions[values.occasion]);
 
 /** What the server is sent: trimmed, and with nothing where nothing was said. */
-export function toInput(values: Values, lang: Lang): EnquiryInput {
+export function toInput(values: Values, t: Say): EnquiryInput {
   const message = values.message.trim();
-  const occasion = occasionOf(values, lang);
+  const occasion = occasionOf(values, t);
 
   return {
     name: values.name.trim(),
@@ -92,9 +90,7 @@ export function check(values: Values, lang: Lang, now = new Date()): FieldErrors
 }
 
 /** Turns whatever went wrong on the way into something that can be read. */
-export function describeFailure(caught: unknown, lang: Lang): FieldErrors {
-  const en = lang === "en";
-
+export function describeFailure(caught: unknown, lang: Lang, t: Say): FieldErrors {
   if (caught instanceof ApiError) {
     switch (caught.status) {
       case 400:
@@ -102,17 +98,9 @@ export function describeFailure(caught: unknown, lang: Lang): FieldErrors {
 
       // The rate limit. Not a mistake to correct — only too many in a row.
       case 429:
-        return {
-          form: [
-            en
-              ? "Too many enquiries from here just now. Try again in a few minutes."
-              : "Твърде много запитвания оттук в момента. Опитайте пак след няколко минути.",
-          ],
-        };
+        return { form: [t("contact.tooMany")] };
     }
   }
 
-  return {
-    form: [en ? "The enquiry did not get through. Try again." : "Запитването не мина. Опитайте пак."],
-  };
+  return { form: [t("contact.failed")] };
 }

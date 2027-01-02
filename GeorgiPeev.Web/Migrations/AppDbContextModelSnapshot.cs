@@ -347,6 +347,39 @@ namespace GeorgiPeev.Web.Migrations
                     b.ToTable("photos", (string)null);
                 });
 
+            modelBuilder.Entity("GeorgiPeev.Web.Features.Site.SitePhoto", b =>
+                {
+                    b.Property<string>("Place")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("place");
+
+                    b.Property<Guid>("PhotoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("photo_id");
+
+                    b.HasKey("Place")
+                        .HasName("pk_site_photos");
+
+                    b.HasIndex("PhotoId")
+                        .HasDatabaseName("ix_site_photos_photo_id");
+
+                    b.ToTable("site_photos", (string)null);
+                });
+
+            modelBuilder.Entity("GeorgiPeev.Web.Features.Site.SiteWord", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("key");
+
+                    b.HasKey("Key")
+                        .HasName("pk_site_words");
+
+                    b.ToTable("site_words", (string)null);
+                });
+
             modelBuilder.Entity("GeorgiPeev.Web.Features.Songs.Song", b =>
                 {
                     b.Property<Guid>("Id")
@@ -863,6 +896,49 @@ namespace GeorgiPeev.Web.Migrations
                         });
 
                     b.Navigation("Alt")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GeorgiPeev.Web.Features.Site.SitePhoto", b =>
+                {
+                    b.HasOne("GeorgiPeev.Web.Features.Photos.Photo", null)
+                        .WithMany()
+                        .HasForeignKey("PhotoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_site_photos_photos_photo_id");
+                });
+
+            modelBuilder.Entity("GeorgiPeev.Web.Features.Site.SiteWord", b =>
+                {
+                    b.OwnsOne("GeorgiPeev.Web.Common.Localized", "Text", b1 =>
+                        {
+                            b1.Property<string>("SiteWordKey")
+                                .HasColumnType("character varying(60)")
+                                .HasColumnName("key");
+
+                            b1.Property<string>("Bg")
+                                .IsRequired()
+                                .HasMaxLength(12000)
+                                .HasColumnType("character varying(12000)")
+                                .HasColumnName("text_bg");
+
+                            b1.Property<string>("En")
+                                .IsRequired()
+                                .HasMaxLength(12000)
+                                .HasColumnType("character varying(12000)")
+                                .HasColumnName("text_en");
+
+                            b1.HasKey("SiteWordKey");
+
+                            b1.ToTable("site_words");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SiteWordKey")
+                                .HasConstraintName("fk_site_words_site_words_key");
+                        });
+
+                    b.Navigation("Text")
                         .IsRequired();
                 });
 

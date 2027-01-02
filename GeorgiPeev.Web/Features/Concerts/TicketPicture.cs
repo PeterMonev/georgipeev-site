@@ -57,9 +57,9 @@ internal sealed class TicketPicture : IDisposable
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(print)))[..12];
     }
 
-    public byte[] For(ConcertDetail concert, bool english)
+    public byte[] For(ConcertDetail concert, bool english, string singer)
     {
-        var key = (VersionOf(concert.StartsAt, concert.Venue, concert.City, concert.Note), english);
+        var key = (VersionOf(concert.StartsAt, concert.Venue, concert.City, concert.Note), english, singer);
         if (_drawn.TryGetValue(key, out byte[]? ready) && ready is not null)
         {
             return ready;
@@ -72,12 +72,12 @@ internal sealed class TicketPicture : IDisposable
             {
                 entry.Size = 1;
                 entry.SlidingExpiration = TimeSpan.FromHours(6);
-                return Draw(concert, english);
+                return Draw(concert, english, singer);
             })!;
         }
     }
 
-    private byte[] Draw(ConcertDetail concert, bool english)
+    private byte[] Draw(ConcertDetail concert, bool english, string singer)
     {
         using var surface = SKSurface.Create(new SKImageInfo(Width, Height));
         var canvas = surface.Canvas;
@@ -94,7 +94,7 @@ internal sealed class TicketPicture : IDisposable
 
         // Across the top: whose ticket it is.
         var top = Top + Edge + (0.6f * Cm);
-        Print(canvas, ink, english ? "Georgi Peev" : "Георги Пеев", _display, 0.84f, x, top);
+        Print(canvas, ink, singer, _display, 0.84f, x, top);
         Print(canvas, ink, english ? "CONCERT" : "КОНЦЕРТ", _text, 0.4f, right, top, tracking: 0.14f, from: 1);
 
         // The numeral first and everything else in its shadow. Prata's figures

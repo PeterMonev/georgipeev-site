@@ -10,18 +10,19 @@ import { ConcertRows } from "./ConcertRows";
 import { useConcert, type ConcertState } from "./useConcert";
 import { useConcerts } from "./useConcerts";
 import { Trouble } from "./Waiting";
+import { useWords, type Say } from "../../site/useWords";
 import { countdown, whenOf } from "./when";
 
 /** How many of the other dates stand under a concert. */
 const OTHERS = 3;
 
 /** What the tab is called in each state; null while there is nothing to call it. */
-function titleOf(state: ConcertState, en: boolean): string | null {
+function titleOf(state: ConcertState, t: Say): string | null {
   switch (state.status) {
     case "loading":
       return null;
     case "notFound":
-      return en ? "No such concert" : "Няма такъв концерт";
+      return t("concerts.missing");
     case "error":
       return "";
     case "ready":
@@ -30,7 +31,7 @@ function titleOf(state: ConcertState, en: boolean): string | null {
 }
 
 export function ConcertPage({ lang }: { lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
 
   // useParams reads the placeholders from the route pattern. Even though the
   // route is "/concerts/:slug" and slug cannot really be missing, the type is
@@ -39,11 +40,11 @@ export function ConcertPage({ lang }: { lang: Lang }) {
   const { slug } = useParams<{ slug: string }>();
 
   const state = useConcert(slug, lang);
-  usePageTitle(titleOf(state, en), lang);
+  usePageTitle(titleOf(state, t), lang);
 
   const back = (
     <Link to="/concerts" className={styles.back}>
-      <span aria-hidden="true">←</span> {en ? "All concerts" : "Всички концерти"}
+      <span aria-hidden="true">←</span> {t("home.allConcerts")}
     </Link>
   );
 
@@ -52,7 +53,7 @@ export function ConcertPage({ lang }: { lang: Lang }) {
       return (
         <div className={styles.waiting}>
           {back}
-          <p role="status">{en ? "Loading…" : "Зарежда се…"}</p>
+          <p role="status">{t("other.loading")}</p>
         </div>
       );
 
@@ -60,11 +61,9 @@ export function ConcertPage({ lang }: { lang: Lang }) {
       return (
         <section className={styles.waiting}>
           {back}
-          <Title className={styles.venue}>{en ? "No such concert" : "Няма такъв концерт"}</Title>
+          <Title className={styles.venue}>{t("concerts.missing")}</Title>
           <p className={styles.place}>
-            {en
-              ? "The address may have a letter wrong, or the date has been withdrawn."
-              : "Може в адреса да има сгрешена буква, а може датата да е свалена."}
+            {t("concerts.missingText")}
           </p>
         </section>
       );
@@ -73,7 +72,7 @@ export function ConcertPage({ lang }: { lang: Lang }) {
       return (
         <div className={styles.waiting}>
           {back}
-          <Trouble what={en ? "This concert did not load." : "Концертът не се зареди."} lang={lang} />
+          <Trouble what={t("other.failed")} lang={lang} />
         </div>
       );
 
@@ -94,7 +93,7 @@ export function ConcertPage({ lang }: { lang: Lang }) {
 
 /** The concert as it would hang on a wall: the day, the place, and then the rest. */
 function Poster({ concert, lang, back }: { concert: ConcertDetail; lang: Lang; back: ReactNode }) {
-  const en = lang === "en";
+  const t = useWords(lang);
 
   // Read once, when the page is opened. Rendering has to give the same answer
   // every time it runs, and a concert that ends while somebody is reading
@@ -150,7 +149,7 @@ function Poster({ concert, lang, back }: { concert: ConcertDetail; lang: Lang; b
         </>
       )}
 
-      <Others except={concert.slug} lang={lang} title={en ? "More dates" : "Още дати"} />
+      <Others except={concert.slug} lang={lang} title={t("concerts.others")} />
     </article>
   );
 }

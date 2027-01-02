@@ -1,4 +1,5 @@
 using GeorgiPeev.Web.Data;
+using GeorgiPeev.Web.Features.Site;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,6 +42,7 @@ internal static class ConcertEndpoints
         string slug,
         AppDbContext db,
         TicketPicture tickets,
+        SiteReader reader,
         HttpContext context,
         string? lang,
         CancellationToken cancellationToken)
@@ -53,13 +55,14 @@ internal static class ConcertEndpoints
 
         var english = string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase);
         context.Response.Headers.CacheControl = "public,max-age=86400";
-        return TypedResults.Bytes(tickets.For(concert, english), "image/jpeg");
+        return TypedResults.Bytes(tickets.For(concert, english, await NameAsync(reader, english, cancellationToken)), "image/jpeg");
     }
 
     private static async Task<Results<ContentHttpResult, NotFound>> CalendarAsync(
         string slug,
         AppDbContext db,
         TimeProvider clock,
+        SiteReader reader,
         string? lang,
         CancellationToken cancellationToken)
     {
@@ -72,8 +75,14 @@ internal static class ConcertEndpoints
         }
 
         return TypedResults.Text(
-            ConcertCalendar.For(concert, clock.GetUtcNow()),
+            ConcertCalendar.For(concert, clock.GetUtcNow(), await NameAsync(reader, english: false, cancellationToken)),
             "text/calendar; charset=utf-8");
+    }
+
+    private static async Task<string> NameAsync(SiteReader reader, bool english, CancellationToken cancellationToken)
+    {
+        var site = await reader.ReadAsync(cancellationToken);
+        return english ? site.SayInEnglish("site.name") : site.Say("site.name");
     }
 
     /// <summary>

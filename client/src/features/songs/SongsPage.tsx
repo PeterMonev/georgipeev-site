@@ -5,25 +5,26 @@ import { usePageTitle } from "../../lib/usePageTitle";
 import { BlankSleeve } from "./BlankSleeve";
 import { Sleeve } from "./Sleeve";
 import styles from "./Songs.module.css";
+import { useWords } from "../../site/useWords";
 import { useSongs } from "./useSongs";
 
 /** The songs, as a shelf of records: see Sleeve for what one of them is. */
 export function SongsPage({ lang }: { lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const state = useSongs(lang);
-  usePageTitle(en ? "Songs" : "Песни", lang);
+  usePageTitle(t("site.songs"), lang);
 
   return (
     <section>
       <PageHead
-        title={en ? "Songs" : "Песни"}
-        lede={en ? "Press a sleeve and the song starts right here." : "Натиснете обложка и песента тръгва тук, на място."}
+        title={t("site.songs")}
+        lede={t("songs.intro")}
       />
 
       {state.status === "loading" && (
         <div className={styles.shelf}>
           <p className="unseen" role="status">
-            {en ? "Loading the songs…" : "Песните се зареждат…"}
+            {t("other.loading")}
           </p>
           <BlankSleeve waiting />
           <BlankSleeve waiting />
@@ -34,9 +35,9 @@ export function SongsPage({ lang }: { lang: Lang }) {
       {state.status === "error" && (
         <div className={styles.shelf}>
           <BlankSleeve>
-            <p role="alert">{en ? "The songs did not load." : "Песните не се заредиха."}</p>
+            <p role="alert">{t("other.failed")}</p>
             <button type="button" onClick={() => window.location.reload()}>
-              {en ? "Try again" : "Опитайте пак"}
+              {t("other.again")}
             </button>
           </BlankSleeve>
         </div>
@@ -45,7 +46,7 @@ export function SongsPage({ lang }: { lang: Lang }) {
       {state.status === "ready" && state.songs.length === 0 && (
         <div className={styles.shelf}>
           <BlankSleeve>
-            <p>{en ? "No songs here yet." : "Тук още няма песни."}</p>
+            <p>{t("songs.empty")}</p>
           </BlankSleeve>
         </div>
       )}

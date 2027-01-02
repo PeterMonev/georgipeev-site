@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Lang } from "../api/types";
+import { useWords } from "../site/useWords";
 import styles from "./Notice.module.css";
 
 /**
@@ -30,13 +31,15 @@ export function Notice({
  * anyone would try next, so it is offered instead of explained.
  */
 export function Failure({ children, lang }: { children: string; lang: Lang }) {
+  const t = useWords(lang);
+
   return (
     // role="alert" makes a screen reader announce this without being asked.
     <div role="alert">
       <Notice
         actions={
           <button type="button" className="btn" onClick={() => window.location.reload()}>
-            {lang === "en" ? "Try again" : "Опитайте пак"}
+            {t("other.again")}
           </button>
         }
       >

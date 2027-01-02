@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { use, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { Lang, PhotoItem } from "../../api/types";
 import { Arrow } from "../../components/Arrow";
@@ -8,7 +8,6 @@ import { readBiography } from "../../lib/biography";
 import { formatDate } from "../../lib/dates";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { Facts } from "../about/Facts";
-import { choosePortrait } from "../about/choosePortrait";
 import { Portrait } from "../about/Portrait";
 import { useAboutData } from "../about/useAboutData";
 import { ConcertRows } from "../concerts/ConcertRows";
@@ -20,12 +19,14 @@ import { Sleeve } from "../songs/Sleeve";
 import { useSongs } from "../songs/useSongs";
 import { still } from "./film/projector";
 import styles from "./Home.module.css";
+import { MOSAIC, mosaicOf, NO_PHOTOS, usePlaces } from "../../site/places";
+import { SiteContext } from "../../site/siteContext";
+import { useWords } from "../../site/useWords";
 import { Show } from "./Show";
 
 /** How much of each list the home page shows before sending people onward. */
 const MORE_CONCERTS = 3;
 const STORIES = 3;
-const PHOTOS = 5;
 const SONGS = 3;
 
 /** The record coming to rest, behind the invitation at the end. */
@@ -45,7 +46,7 @@ const LAST_PICTURE = {
  * absence is also news.
  */
 export function HomePage({ lang }: { lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const about = useAboutData();
   const concerts = useConcerts(lang);
   const news = useNews(lang);
@@ -53,31 +54,33 @@ export function HomePage({ lang }: { lang: Lang }) {
   const songs = useSongs(lang);
   usePageTitle("", lang);
 
-  const photos = gallery.status === "ready" ? gallery.photos : [];
+  const photos = gallery.status === "ready" ? gallery.photos : NO_PHOTOS;
+  const stands = usePlaces(photos, lang);
+  const mosaic = mosaicOf(use(SiteContext), photos, lang);
   const [next, ...later] = concerts.status === "ready" ? concerts.concerts : [];
   const story = readBiography(about.status === "ready" ? about.about.bio : "");
-  const portrait = choosePortrait(photos);
+  const portrait = stands("about.portrait");
 
   return (
     <>
-      <Show lang={lang} photos={photos} />
+      <Show lang={lang} stands={stands} />
 
       <div className={styles.after}>
         <Embers over="page" />
 
         <section className={styles.block}>
-          <Head title={en ? "Concerts" : "Концерти"} to="/concerts">
-            {en ? "All concerts" : "Всички концерти"}
+          <Head title={t("site.concerts")} to="/concerts">
+            {t("home.allConcerts")}
           </Head>
 
           {concerts.status === "error" && (
             <p role="alert" className="alert">
-              {en ? "Could not load concerts." : "Концертите не се заредиха."}
+              {t("other.failed")}
             </p>
           )}
 
           {concerts.status === "ready" && next === undefined && (
-            <p className={styles.empty}>{en ? "No dates announced yet." : "Още няма обявени дати."}</p>
+            <p className={styles.empty}>{t("concerts.empty")}</p>
           )}
 
           {next !== undefined && (
@@ -95,8 +98,8 @@ export function HomePage({ lang }: { lang: Lang }) {
 
         {songs.status === "ready" && songs.songs.length > 0 && (
           <section className={styles.block}>
-            <Head title={en ? "Songs" : "Песни"} to="/songs">
-              {en ? "All songs" : "Всички песни"}
+            <Head title={t("site.songs")} to="/songs">
+              {t("home.allSongs")}
             </Head>
             <ul className={`${styles.three} ${styles.songs}`}>
               {songs.songs.slice(0, SONGS).map((song, i) => (
@@ -113,12 +116,12 @@ export function HomePage({ lang }: { lang: Lang }) {
             <div className={styles.about} data-alone={portrait === undefined || undefined}>
               {portrait !== undefined && <Portrait photo={portrait} />}
               <div className={styles.words}>
-                <h2>{en ? "About" : "За мен"}</h2>
+                <h2>{t("site.about")}</h2>
                 <p>{story.lead}</p>
                 <Facts facts={story.facts} />
                 <div>
                   <Link to="/about" className="btn">
-                    {en ? "The whole story" : "Цялата история"}
+                    {t("home.story")}
                   </Link>
                 </div>
               </div>
@@ -126,19 +129,19 @@ export function HomePage({ lang }: { lang: Lang }) {
           </section>
         )}
 
-        {photos.length > 2 && (
+        {mosaic.length > 2 && (
           <section className={styles.block}>
-            <Head title={en ? "Gallery" : "Галерия"} to="/gallery">
-              {en ? "All photographs" : "Всички снимки"}
+            <Head title={t("site.gallery")} to="/gallery">
+              {t("home.allPhotos")}
             </Head>
-            <Mosaic lang={lang} photos={photos} />
+            <Mosaic lang={lang} photos={mosaic} />
           </section>
         )}
 
         {news.status === "ready" && news.stories.length > 0 && (
           <section className={styles.block}>
-            <Head title={en ? "News" : "Новини"} to="/news">
-              {en ? "All news" : "Всички новини"}
+            <Head title={t("site.news")} to="/news">
+              {t("home.allNews")}
             </Head>
             <ul className={styles.three}>
               {news.stories.slice(0, STORIES).map((story, i) => (
@@ -156,14 +159,12 @@ export function HomePage({ lang }: { lang: Lang }) {
 
         <section className={styles.last} style={LAST_PICTURE}>
           <Reveal>
-            <h2>{en ? "An evening with Georgi" : "Вечер с Георги"}</h2>
+            <h2>{t("home.invite")}</h2>
             <p>
-              {en
-                ? "A concert, a celebration or a company evening: write when and where, and Georgi will answer."
-                : "Концерт, празник или фирмена вечер: напишете кога и къде, и Георги ще ви отговори."}
+              {t("home.inviteText")}
             </p>
             <Link to="/contact" className="btn btn-main">
-              {en ? "Send an enquiry" : "Изпратете запитване"}
+              {t("site.enquire")}
             </Link>
           </Reveal>
         </section>
@@ -185,20 +186,12 @@ function Head({ title, to, children }: { title: string; to: string; children: Re
   );
 }
 
-/**
- * One large photograph and a few small ones beside it. They are cut to one
- * shape here, so the ones that already have it go first; in the gallery
- * itself every one of them is whole.
- */
+/** One large photograph and a few small ones beside it: see mosaicOf. */
 function Mosaic({ lang, photos }: { lang: Lang; photos: readonly PhotoItem[] }) {
-  const lying = photos.filter((photo) => photo.width > photo.height);
-  const chosen = [...lying, ...photos.filter((photo) => !lying.includes(photo))];
-  const shown = chosen.slice(0, photos.length < PHOTOS ? 3 : PHOTOS);
-
   return (
     <Reveal>
-      <ul className={styles.mosaic} data-few={shown.length < PHOTOS || undefined}>
-        {shown.map((photo, i) => (
+      <ul className={styles.mosaic} data-few={photos.length < MOSAIC.length || undefined}>
+        {photos.map((photo, i) => (
           <li key={photo.urls.small}>
             <Link
               to="/gallery"
