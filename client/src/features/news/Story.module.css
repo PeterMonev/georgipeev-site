@@ -22,8 +22,7 @@
     z-index: 51;
     height: 2px;
     transform-origin: 0 50%;
-    background: linear-gradient(90deg, transparent, var(--pink) 50%, var(--accent));
-    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+    background: var(--accent);
     animation: read linear both;
     animation-timeline: --story;
     /* From the story's first line being on the screen to its last one. */
@@ -52,11 +51,8 @@
   gap: 12px;
   min-height: 44px;
   color: var(--dim);
-  font-family: var(--mono);
-  font-size: var(--fs-1);
-  font-weight: var(--w-med);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--body);
+  font-size: var(--fs-2);
   transition: color var(--t-col);
 
   &:hover {

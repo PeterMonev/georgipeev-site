@@ -15,6 +15,10 @@
     <!-- The paper and the letters of TicketPicture. Inside the server and not
          beside it, so it can draw wherever it is started from. -->
     <EmbeddedResource Include="Features/Concerts/Ticket/*.jpg;Features/Concerts/Ticket/*.ttf" LogicalName="ticket/%(Filename)%(Extension)" />
+    <!-- What the site says before anybody has written in it: see FirstWords.
+         WithCulture, or bio.bg.txt is taken for a Bulgarian translation of
+         bio.txt and put in an assembly of its own. -->
+    <EmbeddedResource Include="Data/FirstWords/*.txt" LogicalName="first-words/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" Version="4.0.103.3" />

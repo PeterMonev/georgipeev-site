@@ -67,7 +67,7 @@ export function Ticket({
         stub={{
           ...(concert.ticketUrl ? { href: concert.ticketUrl } : { to: page }),
           print: (
-            <div className={styles.stub}>
+            <div>
               <p className={styles.label}>
                 <span className="unseen">{left.said}. </span>
                 <span aria-hidden="true" className={styles.count} data-long={left.large.length > 3 || undefined}>

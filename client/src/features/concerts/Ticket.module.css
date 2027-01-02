@@ -15,7 +15,7 @@
   display: flex;
   justify-content: space-between;
   margin: 0;
-  font-family: var(--mono);
+  font-family: var(--body);
   font-size: calc(var(--cm) * 0.4);
   font-weight: var(--w-med);
   letter-spacing: 0.12em;

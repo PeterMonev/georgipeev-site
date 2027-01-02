@@ -4,7 +4,7 @@
  * from Show.tsx as a handful of numbers between 0 and 1.
  */
 .show {
-  height: 620vh;
+  height: 420vh;
   background: var(--stage);
 }
 
@@ -18,7 +18,7 @@
   --name: 1;
   --words-in: 0;
   --photo: 0;
-  --next: 0;
+  --last: 0;
   /* ...so whatever stands at the bottom has to stand above that bar. */
   --floor: calc(100lvh - 100svh + clamp(22px, 4.4vh, 52px));
 }
@@ -87,10 +87,10 @@
 }
 
 .name,
-.next {
+.last {
   position: absolute;
   inset: auto 0 0;
-  z-index: 2;
+  z-index: 4;
   width: 100%;
   max-width: calc(var(--maxw) + 2 * var(--pad));
   margin: 0 auto;
@@ -106,10 +106,10 @@
 }
 
 .title {
-  margin: 0.13em 0 0 -0.05em;
-  font-size: clamp(60px, 13.4vw, 246px);
-  line-height: 0.92;
-  letter-spacing: -0.035em;
+  margin: 0 0 0 -0.04em;
+  font-size: clamp(56px, 11vw, 176px);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
@@ -126,10 +126,7 @@
   margin: 0 0 0 auto;
   padding-left: 74px;
   color: var(--dim);
-  font-family: var(--mono);
-  font-size: var(--fs-1);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: var(--fs-2);
 
   /* A thread of light running along the groove, towards the words. */
   &::before {
@@ -154,16 +151,16 @@
 
 .words {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   left: max(var(--pad), calc((100vw - var(--maxw)) / 2));
   top: 50%;
   translate: 0 -50%;
   width: min(48vw, 760px);
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(30px, 4.7vw, 82px);
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  font-size: clamp(30px, 4vw, 64px);
+  line-height: 1.14;
+  letter-spacing: -0.012em;
   text-wrap: balance;
   opacity: var(--words-in);
   will-change: opacity;
@@ -207,30 +204,24 @@
   }
 }
 
-/* ---------- the next concert ---------- */
+/* ---------- what is said over it ---------- */
 
-.next {
+.last {
   z-index: 4;
   will-change: opacity, translate;
-  opacity: var(--next);
-  translate: 0 calc((1 - var(--next)) * 7vh);
+  opacity: var(--last);
+  translate: 0 calc((1 - var(--last)) * 7vh);
 
   h2 {
-    max-width: 16ch;
-    margin-top: 0.16em;
-    font-size: clamp(36px, 7.4vw, 124px);
-    line-height: 0.96;
+    max-width: 14ch;
+    margin-bottom: clamp(20px, 2.4vw, 32px);
+    font-size: clamp(38px, 5.6vw, 84px);
+    line-height: 1.04;
   }
 }
 
-.when {
-  margin: clamp(12px, 1.4vw, 20px) 0 clamp(18px, 2vw, 28px);
-  color: var(--dim);
-  font-size: var(--fs-4);
-}
-
 .stage:not([data-part="name"]) .name,
-.stage:not([data-part="next"]) .next {
+.stage:not([data-part="last"]) .last {
   pointer-events: none;
 }
 
@@ -243,12 +234,12 @@
 
 @media (max-aspect-ratio: 86 / 100) {
   .show {
-    height: 560vh;
+    height: 380vh;
   }
 
   .title {
-    font-size: clamp(54px, 23.4vw, 210px);
-    line-height: 0.88;
+    font-size: clamp(54px, 20vw, 190px);
+    line-height: 0.94;
     /* One name to a line: together they would have to be half the size. */
     white-space: normal;
   }
@@ -264,7 +255,7 @@
     translate: none;
     width: auto;
     right: var(--pad);
-    font-size: clamp(32px, 9.6vw, 72px);
+    font-size: clamp(30px, 8.4vw, 64px);
   }
 
   .film::after {
@@ -284,7 +275,7 @@
     overflow: visible;
     --words-in: 1;
     --photo: 1;
-    --next: 1;
+    --last: 1;
   }
 
   .film {
@@ -326,7 +317,7 @@
 
   .name,
   .words,
-  .next {
+  .last {
     visibility: visible;
     pointer-events: auto;
   }

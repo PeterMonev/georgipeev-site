@@ -9,9 +9,6 @@ import { morph } from "./morph";
 import { useGallery } from "./useGallery";
 import { Walls } from "./Walls";
 
-const count = (photos: number, en: boolean) =>
-  en ? `${photos} ${photos === 1 ? "photograph" : "photographs"}` : `${photos} ${photos === 1 ? "снимка" : "снимки"}`;
-
 /** Visits whose photograph has been put away: coming back to one shows the walls. */
 const putAway = new Set<string>();
 
@@ -66,9 +63,8 @@ export function GalleryPage({ lang }: { lang: Lang }) {
   return (
     <section>
       <PageHead
-        kicker={en ? "Photographs" : "Снимки"}
         title={en ? "Gallery" : "Галерия"}
-        aside={photos.length > 0 ? count(photos.length, en) : undefined}
+        lede={en ? "From the stage and around it. Press a photograph to see it large." : "От сцената и край нея. Натиснете снимка, за да я видите голяма."}
       />
 
       {state.status === "loading" && (
@@ -86,7 +82,7 @@ export function GalleryPage({ lang }: { lang: Lang }) {
         <div className={styles.empty}>
           <p role="alert">{en ? "The photographs did not load." : "Снимките не се заредиха."}</p>
           <button type="button" className="btn" onClick={() => window.location.reload()}>
-            {en ? "Try again" : "Опитай пак"}
+            {en ? "Try again" : "Опитайте пак"}
           </button>
         </div>
       )}

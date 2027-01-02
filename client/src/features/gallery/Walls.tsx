@@ -5,9 +5,6 @@ import { arrange, NARROW, WIDE } from "./arrange";
 import styles from "./Gallery.module.css";
 import { useNarrow } from "./useNarrow";
 
-/** Two digits, as on the cards beside pictures on a wall. */
-const number = (index: number) => String(index + 1).padStart(2, "0");
-
 /** Notes on the picture itself that it is here, for the stylesheet. */
 const arrived = (event: SyntheticEvent<HTMLImageElement>) => event.currentTarget.setAttribute("data-here", "");
 
@@ -34,8 +31,6 @@ export function Walls({
         <div
           key={row.photos[0].photo.urls.small}
           className={styles.row}
-          data-lean={row.lean}
-          data-alone={row.photos.length === 1 || undefined}
           style={{ "--sum": row.sum } as CSSProperties}
         >
           {row.photos.map(({ photo, index, ratio }, place) => (
@@ -45,7 +40,7 @@ export function Walls({
               className={styles.place}
               style={{ "--ratio": ratio } as CSSProperties}
             >
-              <Reveal how="open" index={place * 2} className={styles.curtain}>
+              <Reveal index={place}>
                 <button
                   type="button"
                   data-photo={index}
@@ -63,8 +58,8 @@ export function Walls({
                     alt={photo.alt}
                     width={photo.width}
                     height={photo.height}
-                    // The first wall is what the page opens with.
-                    loading={index === 0 ? "eager" : "lazy"}
+                    // The first ones are what the page opens with.
+                    loading={index < 3 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : undefined}
                     decoding="async"
                     // Also when it cannot be fetched: then what it says is
@@ -76,10 +71,6 @@ export function Walls({
                   />
                 </button>
               </Reveal>
-              <p className={styles.card}>
-                <span>{number(index)}</span>
-                {photo.alt !== "" && <span>{photo.alt}</span>}
-              </p>
             </div>
           ))}
         </div>

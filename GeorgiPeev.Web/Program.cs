@@ -276,6 +276,10 @@ app.UseResponseCompression();
 // exist, so running it on every start is safe.
 await AdminSeeder.EnsureAdminsAsync(app.Services, app.Configuration);
 
+// And a site that opens with nothing on it is not one that can be shown to
+// anybody. Done once, into a database where nothing has been written yet.
+await FirstWords.EnsureWrittenAsync(app.Services, app.Configuration);
+
 // Liveness probe. Render and netcup poll this every few seconds.
 // Takes the clock from the container like everything else — a rule that holds
 // only in most places is not a rule.

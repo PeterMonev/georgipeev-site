@@ -1,43 +1,77 @@
-/* A wide photograph stretches over both columns and the words hang from it on
-   the right, where the news has its words too. */
-.life {
+.top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
-  gap: clamp(24px, 4.4vw, 76px);
-  align-items: start;
+  gap: 40px clamp(40px, 7vw, 112px);
+  align-items: center;
 
-  > * {
-    grid-column: 2;
-  }
+  @media (min-width: 860px) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 
-  > figure {
-    grid-column: 1 / -1;
+    &[data-alone] {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }
 
-/* An upright one stands beside them. */
-.beside {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+.words {
+  display: grid;
+  gap: clamp(24px, 2.6vw, 36px);
+}
 
-  > figure {
-    grid-column: 1;
-  }
+.name {
+  font-size: var(--fs-8);
+}
+
+.lead {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--dim);
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.55;
 }
 
 .onward {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin: clamp(30px, 4.6vw, 70px) 0 0;
 }
 
-@media (max-width: 760px) {
-  .life,
-  .beside {
-    grid-template-columns: minmax(0, 1fr);
+.sheet {
+  margin-top: var(--gap);
+  /* Down to the footer: under the sheet there is no more page. */
+  margin-bottom: calc(var(--gap) * -1);
+  padding-block: var(--gap);
+}
 
-    > * {
-      grid-column: 1;
+.elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px 40px;
+  margin-top: clamp(40px, 5vw, 72px);
+  padding-top: clamp(28px, 3vw, 40px);
+  border-top: 1px solid var(--line);
+
+  h2 {
+    font-size: var(--fs-5);
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    text-decoration: underline 1px var(--line-2);
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color var(--t-col);
+
+    &:hover {
+      text-decoration-color: currentColor;
     }
   }
 }

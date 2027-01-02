@@ -1,27 +1,12 @@
-import type { Lang, ProfileLink } from "../../api/types";
-import styles from "./Links.module.css";
+import type { ProfileLink } from "../../api/types";
 import { serviceName } from "./services";
 
-/** The links as a row of small buttons: what the footer shows on every page. */
-export function Links({
-  links,
-  lang,
-  label,
-}: {
-  links: ProfileLink[];
-  lang: Lang;
-  /** An accessible name for the group: there can be two of these on a page. */
-  label?: string;
-}) {
-  const en = lang === "en";
-
+/** Where else to hear him, by name. How they are laid out is for whoever shows them. */
+export function Links({ links, labelledBy, className }: { links: ProfileLink[]; labelledBy: string; className?: string }) {
   if (links.length === 0) return null;
 
   return (
-    <nav
-      className={styles.links}
-      aria-label={label ?? (en ? "Listen and follow" : "Слушай и следвай")}
-    >
+    <nav aria-labelledby={labelledBy} className={className}>
       {links.map((link) => (
         <a
           key={link.kind}

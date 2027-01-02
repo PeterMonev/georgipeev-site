@@ -101,19 +101,19 @@ export function Sleeve({
           // of context, ten buttons called "play" are no help to anybody.
           aria-label={
             isPlaying
-              ? en ? `Stop ${song.title}` : `Спри „${song.title}“`
-              : en ? `Play ${song.title}` : `Пусни „${song.title}“`
+              ? en ? `Stop ${song.title}` : `Спрете „${song.title}“`
+              : en ? `Play ${song.title}` : `Пуснете „${song.title}“`
           }
         >
           <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
             <path d={isPlaying ? "M1.5 1.5h9v9h-9Z" : "M2 .8 11 6l-9 5.2Z"} fill="currentColor" />
           </svg>
-          {isPlaying ? (en ? "Stop" : "Спри") : en ? "Play" : "Пусни"}
+          {isPlaying ? (en ? "Stop" : "Спрете") : en ? "Play" : "Пуснете"}
         </button>
 
         {song.spotifyUrl !== null && (
           <a className={styles.elsewhere} href={song.spotifyUrl} target="_blank" rel="noopener noreferrer">
-            {en ? "Listen on Spotify" : "Чуй в Spotify"}
+            {en ? "Listen on Spotify" : "Чуйте в Spotify"}
           </a>
         )}
       </div>

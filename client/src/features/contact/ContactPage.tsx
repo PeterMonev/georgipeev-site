@@ -4,66 +4,85 @@ import { PageHead } from "../../components/PageHead";
 import { Reveal } from "../../components/Reveal";
 import { Title } from "../../components/Title";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { useGallery } from "../gallery/useGallery";
 import styles from "./Contact.module.css";
 import { empty, type Values } from "./enquiry";
 import { EnquiryForm } from "./EnquiryForm";
 import { YourTicket } from "./YourTicket";
 
 /**
- * Asking Georgi to sing somewhere.
+ * Asking Georgi to sing somewhere: what it is about on the left, the form on
+ * the right.
  *
- * The answers live here and not in the form, because two things show them:
- * the form itself and the ticket beside it -- and after sending, the ticket
- * stays while the form goes.
+ * The answers live here and not in the form, because after sending the form is
+ * gone and they come back printed on a ticket.
  */
 export function ContactPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
+  const gallery = useGallery(lang);
   const [values, setValues] = useState<Values>(empty);
   const [sent, setSent] = useState(false);
   usePageTitle(en ? "Booking" : "Запитване", lang);
 
+  if (sent) {
+    return (
+      <section className={styles.page}>
+        <Thanks
+          values={values}
+          lang={lang}
+          onAgain={() => {
+            setValues(empty);
+            setSent(false);
+          }}
+        />
+        <div className={styles.ticket}>
+          <YourTicket values={values} lang={lang} />
+        </div>
+      </section>
+    );
+  }
+
+  // The second wide one where there are two: the first has filled the whole
+  // screen on the home page.
+  const wide = gallery.status === "ready" ? gallery.photos.filter((one) => one.width > one.height) : [];
+  const photo = wide[1] ?? wide[0];
+
   return (
-    <section>
-      {!sent && (
+    <section className={styles.page}>
+      <div>
         <PageHead
-          kicker={en ? "Booking" : "Запитване"}
-          title={en ? "Your evening" : "Вашата вечер"}
+          title={en ? "Booking" : "Запитване"}
           lede={
             en
-              ? "A wedding, a town festival, a company evening — write what you have in mind and Georgi will answer from his own address."
-              : "Сватба, градски празник, фирмена вечер — напишете какво имате предвид и Георги ще отговори от своя имейл."
+              ? "A concert, a celebration, a town festival or a company evening. Write what you have in mind, and Georgi will answer by email."
+              : "Концерт, сватба, градски празник или фирмена вечер. Напишете какво имате предвид и Георги ще ви отговори по имейл."
           }
         />
-      )}
-
-      <div className={styles.page} data-sent={sent || undefined}>
-        {sent ? (
-          <Thanks
-            values={values}
-            lang={lang}
-            onAgain={() => {
-              setValues(empty);
-              setSent(false);
-            }}
-          />
-        ) : (
-          <EnquiryForm
-            lang={lang}
-            values={values}
-            onChange={setValues}
-            onSent={() => {
-              setSent(true);
-              // The form was long and its button far down; what is said now
-              // stands at the top.
-              window.scrollTo({ top: 0, behavior: "instant" });
-            }}
-          />
+        {photo !== undefined && (
+          <Reveal how="open" className={styles.photo}>
+            <img
+              src={photo.urls.medium}
+              alt=""
+              width={photo.width}
+              height={photo.height}
+              decoding="async"
+              style={{ objectPosition: `${photo.focusX * 100}% ${photo.focusY * 100}%` }}
+            />
+          </Reveal>
         )}
-
-        <div className={styles.ticket}>
-          <YourTicket values={values} lang={lang} sent={sent} />
-        </div>
       </div>
+
+      <EnquiryForm
+        lang={lang}
+        values={values}
+        onChange={setValues}
+        onSent={() => {
+          setSent(true);
+          // The form was long and its button far down; what is said now
+          // stands at the top.
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }}
+      />
     </section>
   );
 }
@@ -79,10 +98,9 @@ function Thanks({ values, lang, onAgain }: { values: Values; lang: Lang; onAgain
   return (
     <div className={styles.thanks}>
       <div ref={heading} tabIndex={-1} className={styles.news}>
-        <p className="kicker">{en ? "The enquiry has arrived" : "Запитването пристигна"}</p>
         <Title className={styles.title}>{en ? "Thank you" : "Благодаря"}</Title>
         <Reveal as="p" index={3} className={styles.lede}>
-          {en ? "The answer comes by email, to " : "Отговорът идва по имейл, на "}
+          {en ? "The enquiry has arrived. The answer comes by email, to " : "Запитването пристигна. Отговорът идва по имейл, на "}
           <strong>{values.email.trim()}</strong>.
         </Reveal>
       </div>

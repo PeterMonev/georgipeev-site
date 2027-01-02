@@ -71,6 +71,8 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
         // exercised.
         builder.UseSetting("Enquiries:PerWindow", "1000");
         builder.UseSetting("Logins:PerWindow", "1000");
+        // Tests begin with an empty site. FirstWordsTests asks for the words itself.
+        builder.UseSetting("FirstWords", "false");
         builder.UseSetting("Admins:0:Email", AdminEmail);
         builder.UseSetting("Admins:0:Password", AdminPassword);
         // The developer's User Secrets may point at R2; tests always use the disk.

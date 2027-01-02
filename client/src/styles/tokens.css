@@ -5,63 +5,60 @@
  */
 :root {
   /* palette */
-  --bg: #140a18;
-  --bg-2: #1d0f24;
-  --stage: #0b0610; /* the dark of the hall, behind the film and the pictures */
-  --text: #fff4ee;
-  --dim: #ebd0c8;
-  --muted: #c7adb2;
-  --accent: #ee8544;
-  --tint: rgba(22, 10, 28, 0.52);
-  --o1: rgba(255, 132, 48, 0.88);
-  --o2: rgba(255, 60, 148, 0.92);
-  --o3: rgba(150, 44, 245, 0.82);
-  --o4: color-mix(in srgb, var(--o3) 66%, #170824);
+  --bg: #0d0b0c;
+  --bg-2: #171314;
+  --stage: #080607; /* the dark of the hall, behind the film and the pictures */
+  --text: #f7f0e6;
+  --dim: #d9cec1;
+  --muted: #a99d90;
+  --accent: #d8bc8c; /* champagne: for a line, a label, a light. Never a surface */
+  --tint: rgba(20, 16, 17, 0.6);
+  /* the lamps of the film, where a page borrows them */
+  --o1: rgba(216, 160, 92, 0.5);
+  --o2: rgba(150, 74, 96, 0.42);
+  --o3: rgba(92, 62, 128, 0.42);
   --pink: var(--o2);
-  --violet: var(--o3);
+
+  /* paper: what .paper turns the page into, see global.css */
+  --paper: #f3ece1;
+  --ink: #1c1715;
   --danger: #ff7a7a;
   --ok: #8fe3b0;
 
   /* glass */
   --glass:
-    radial-gradient(128% 88% at 6% -10%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 54%),
+    radial-gradient(128% 88% at 6% -10%, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 54%),
     linear-gradient(
       96deg,
-      color-mix(in srgb, var(--accent) 20%, transparent) 0%,
-      color-mix(in srgb, var(--pink) 11%, transparent) 40%,
-      color-mix(in srgb, var(--violet) 19%, transparent) 100%
+      color-mix(in srgb, var(--accent) 8%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 3%, transparent) 100%
     ),
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
   --line: rgba(255, 255, 255, 0.13);
   --line-2: rgba(255, 255, 255, 0.2);
   --brd: rgba(255, 255, 255, 0.22);
   --brd-2: rgba(255, 255, 255, 0.28);
-  --hi: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -16px 38px -24px rgba(255, 255, 255, 0.16);
+  --hi: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --sh:
-    0 26px 70px -26px rgba(0, 0, 0, 0.7),
-    0 10px 44px -22px color-mix(in srgb, var(--violet) 40%, transparent),
-    -14px 8px 40px -26px color-mix(in srgb, var(--accent) 42%, transparent);
+    0 26px 70px -26px rgba(0, 0, 0, 0.7);
 
-  /* four radii: hero, panels, cards and rows, small things inside cards */
-  --r-lg: 34px;
-  --r: 24px;
-  --r-sm: 14px;
-  --r-xs: 8px;
+  /* three radii: panels, cards and fields, pictures */
+  --r: 14px;
+  --r-sm: 8px;
+  --r-xs: 4px;
 
   /* type: ten steps, each with a job */
   --display: "Prata", "Times New Roman", serif;
   --body: "Golos Text Variable", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
-  --fs-0: 9.5px; /* micro labels, mono */
-  --fs-1: 10.5px; /* labels, buttons, menu */
-  --fs-2: 13px; /* meta and small text */
-  --fs-3: 15.5px; /* body text */
-  --fs-4: clamp(17px, 1.5vw, 20px); /* lede, the brand */
-  --fs-5: clamp(19px, 2vw, 26px); /* card and row titles */
-  --fs-6: clamp(26px, 3.2vw, 42px); /* numbers and quotes */
-  --fs-7: clamp(30px, 4.4vw, 58px); /* section titles */
-  --fs-8: clamp(34px, 5.6vw, 76px); /* page titles */
-  --fs-9: clamp(46px, 11.6vw, 190px); /* one word that is the page */
+  --fs-0: 12px; /* the smallest there is */
+  --fs-1: 13px; /* labels */
+  --fs-2: 15px; /* meta, buttons, the menu */
+  --fs-3: 17px; /* body text */
+  --fs-4: clamp(18px, 1.5vw, 21px); /* lede, the brand */
+  --fs-5: clamp(20px, 1.8vw, 26px); /* card and row titles */
+  --fs-6: clamp(26px, 2.6vw, 38px); /* numbers and quotes */
+  --fs-7: clamp(32px, 3.5vw, 50px); /* section titles */
+  --fs-8: clamp(40px, 5vw, 72px); /* page titles */
   --w-reg: 400;
   --w-med: 500;
 
@@ -74,9 +71,11 @@
   --t-slow: 1.15s;
 
   /* layout */
-  --pad: clamp(14px, 3.4vw, 52px);
-  --maxw: 1480px;
-  --header: 64px;
+  --pad: clamp(20px, 4vw, 64px);
+  --maxw: 1280px;
+  --header: 76px;
+  /* the air between two sections, the same on every page */
+  --gap: clamp(72px, 9vw, 136px);
 
   /* the least height of anything meant to be pressed; a mouse needs none */
   --tap: 0px;
@@ -90,10 +89,9 @@
  */
 @media (max-width: 760px) {
   :root {
-    --fs-0: 11px;
-    --fs-1: 12px;
-    --fs-2: 14px;
+    --fs-2: 15px;
     --fs-3: 16px;
+    --header: 64px;
     --tap: 44px;
   }
 }

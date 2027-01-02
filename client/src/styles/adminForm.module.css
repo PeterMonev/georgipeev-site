@@ -228,7 +228,7 @@
     align-items: center;
     min-height: calc(1.5 * var(--fs-2));
     margin-bottom: 6px;
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: var(--fs-0);
     letter-spacing: 0.14em;
     color: var(--muted);
@@ -247,7 +247,7 @@
   display: block;
   margin-top: 5px;
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--body);
   font-size: var(--fs-0);
   text-align: right;
 }
@@ -274,7 +274,7 @@
       border-bottom: 1px solid var(--line-2);
       background: none;
       color: var(--muted);
-      font-family: var(--mono);
+      font-family: var(--body);
       font-size: var(--fs-1);
       letter-spacing: 0.1em;
       cursor: pointer;

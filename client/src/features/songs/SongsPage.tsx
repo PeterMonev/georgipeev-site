@@ -7,9 +7,6 @@ import { Sleeve } from "./Sleeve";
 import styles from "./Songs.module.css";
 import { useSongs } from "./useSongs";
 
-const count = (songs: number, en: boolean) =>
-  en ? `${songs} ${songs === 1 ? "song" : "songs"}` : `${songs} ${songs === 1 ? "песен" : "песни"}`;
-
 /** The songs, as a shelf of records: see Sleeve for what one of them is. */
 export function SongsPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
@@ -19,9 +16,8 @@ export function SongsPage({ lang }: { lang: Lang }) {
   return (
     <section>
       <PageHead
-        kicker={en ? "Listen" : "Чуй"}
         title={en ? "Songs" : "Песни"}
-        aside={state.status === "ready" && state.songs.length > 0 ? count(state.songs.length, en) : undefined}
+        lede={en ? "Press a sleeve and the song starts right here." : "Натиснете обложка и песента тръгва тук, на място."}
       />
 
       {state.status === "loading" && (
@@ -29,6 +25,7 @@ export function SongsPage({ lang }: { lang: Lang }) {
           <p className="unseen" role="status">
             {en ? "Loading the songs…" : "Песните се зареждат…"}
           </p>
+          <BlankSleeve waiting />
           <BlankSleeve waiting />
           <BlankSleeve waiting />
         </div>
@@ -39,7 +36,7 @@ export function SongsPage({ lang }: { lang: Lang }) {
           <BlankSleeve>
             <p role="alert">{en ? "The songs did not load." : "Песните не се заредиха."}</p>
             <button type="button" onClick={() => window.location.reload()}>
-              {en ? "Try again" : "Опитай пак"}
+              {en ? "Try again" : "Опитайте пак"}
             </button>
           </BlankSleeve>
         </div>
@@ -56,7 +53,7 @@ export function SongsPage({ lang }: { lang: Lang }) {
       {state.status === "ready" && state.songs.length > 0 && (
         <ul className={styles.shelf}>
           {state.songs.map((song, index) => (
-            <Reveal as="li" key={song.youTubeId} index={index % 2}>
+            <Reveal as="li" key={song.youTubeId} index={index % 3}>
               <Sleeve song={song} lang={lang} />
             </Reveal>
           ))}

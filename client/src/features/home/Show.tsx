@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import type { ConcertListItem, Lang, PhotoItem } from "../../api/types";
+import type { Lang, PhotoItem } from "../../api/types";
+import { Embers } from "../../components/embers/Embers";
+import type { Face } from "../../components/embers/fire";
 import { Title } from "../../components/Title";
-import { formatWhen } from "../../lib/dates";
 import { clamp, wantsCalm } from "../../lib/motion";
 import { createProjector, poster, shapeFor, type Shape } from "./film/projector";
 import { filmAt, SCORE, within } from "./film/score";
 import styles from "./Show.module.css";
+
+/** How many pictures the rehearsal takes, and how much of it can be seen. */
+const REHEARSAL = 4;
+const UNSEEN = "0.004";
 
 /**
  * The top of the home page: a record that is played by scrolling.
@@ -21,15 +26,7 @@ import styles from "./Show.module.css";
  * movement, or is saving data, gets its first picture and the same words one
  * under another.
  */
-export function Show({
-  lang,
-  photos,
-  concert,
-}: {
-  lang: Lang;
-  photos: readonly PhotoItem[];
-  concert: ConcertListItem | null;
-}) {
+export function Show({ lang, photos }: { lang: Lang; photos: readonly PhotoItem[] }) {
   const en = lang === "en";
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -42,6 +39,7 @@ export function Show({
   // and give it back later. Then everything is hung again from the beginning.
   const [take, setTake] = useState(0);
   const retell = useRef<() => void>(null);
+  const face = useRef<Face>({ x: 0.5, y: 0.5, shown: 0 });
 
   useEffect(() => {
     // Turning the phone on its side is a different film, not the same one cut
@@ -71,12 +69,13 @@ export function Show({
       name: find(styles.name),
       words: find(styles.words),
       photo: find(styles.photo),
-      next: find(styles.next),
+      last: find(styles.last),
     };
     let words: HTMLElement[] = [];
     let request = 0;
     let seen = false;
     let lost = false;
+    let rehearsed = 0;
     let before = 0;
     let at = -1;
     // Measured when it changes and not when it is needed: asking in the middle
@@ -133,6 +132,20 @@ export function Show({
         }
       }
 
+      // The first time a graphics card cuts a photograph to a circle, and lays
+      // words over it, it stops to work out how. So it is asked to once at the
+      // beginning, too faintly to be seen, and not in the middle of the scroll.
+      if (seen && rehearsed <= REHEARSAL && at < SCORE.name[1] && parts.photo.querySelector("img")?.complete) {
+        rehearsed++;
+        if (rehearsed === 1) {
+          parts.photo.style.cssText = `--photo: ${UNSEEN}; --s: 0.8; clip-path: circle(40%)`;
+          parts.last.style.setProperty("--last", UNSEEN);
+        } else if (rehearsed > REHEARSAL) {
+          parts.photo.style.cssText = "";
+          forget();
+        }
+      }
+
       // At rest only the record turns, and none of this has changed.
       const news = `${at} ${t} ${width} ${height}`;
       if (news === told) return;
@@ -151,14 +164,15 @@ export function Show({
       const sung = clamp((at - SCORE.words[0]) / (SCORE.words[1] - SCORE.words[0])) * (words.length + 3);
       words.forEach((word, i) => tell(word, `word ${i}`, "opacity", (0.13 + 0.87 * clamp((sung - i) / 3)).toFixed(2)));
 
-      tell(parts.next, "next", "--next", within(SCORE.next, at).toFixed(3));
+      tell(parts.last, "last", "--last", within(SCORE.last, at).toFixed(3));
 
       // What cannot be seen must not be found by the keyboard or the mouse.
-      const part = at < SCORE.name[1] ? "name" : at < SCORE.photo[0] ? "words" : at < SCORE.next[0] ? "photo" : "next";
+      const part = at < SCORE.name[1] ? "name" : at < SCORE.photo[0] ? "words" : at < SCORE.last[0] ? "photo" : "last";
       if (view!.dataset.part !== part) view!.dataset.part = part;
       // Said before leaving: a quick scroll back up would otherwise skip the
       // step on which it is gone, and leave it standing there half seen.
-      tell(parts.photo, "--photo", "--photo", within(SCORE.photo, at).toFixed(3));
+      face.current.shown = within(SCORE.photo, at);
+      tell(parts.photo, "--photo", "--photo", face.current.shown.toFixed(3));
       if (at < SCORE.photo[0]) return;
 
       const scale = Math.max(width / film.width, height / film.height) * film.height;
@@ -172,7 +186,7 @@ export function Show({
       const radius = label.radius * scale * (1 - opened) + Math.max(corners * 1.02, label.radius * scale) * opened;
 
       const say = (name: string, value: string) => tell(parts.photo, name, name, value);
-      say("--dark", (0.35 + 0.65 * within(SCORE.next, at)).toFixed(3));
+      say("--dark", (0.35 + 0.65 * within(SCORE.last, at)).toFixed(3));
       say("--x", `${x.toFixed(1)}px`);
       say("--y", `${y.toFixed(1)}px`);
       // Open past the corners it hides nothing, and a circle that hides nothing
@@ -227,6 +241,12 @@ export function Show({
   useEffect(() => retell.current?.(), [lang]);
 
   const photo = pick(photos, shape);
+  useEffect(() => {
+    // Wherever a picture is cut to fill a screen, its point of focus stays as
+    // far across the screen as it was across the picture.
+    face.current.x = photo?.focusX ?? 0.5;
+    face.current.y = photo?.focusY ?? 0.5;
+  }, [photo]);
   const words = (
     en
       ? "Songs on a stage, a band behind them, and a voice you remember afterwards."
@@ -242,18 +262,17 @@ export function Show({
         </div>
 
         <div className={styles.name}>
-          <p className="kicker">{en ? "Singer" : "Певец"}</p>
           <Title className={styles.title}>{en ? "Georgi Peev" : "Георги Пеев"}</Title>
           <div className={styles.actions}>
-            <Link to="/concerts" className="btn">
+            <Link to="/concerts" className="btn btn-main">
               {en ? "Concerts" : "Концерти"}
             </Link>
-            <Link to="/contact" className="btn btn-quiet">
-              {en ? "Book him" : "Покани го"}
+            <Link to="/songs" className="btn">
+              {en ? "Songs" : "Песни"}
             </Link>
             {!calm && (
               <p className={styles.hint} aria-hidden="true">
-                {en ? "Scroll to play it" : "Превърти, за да засвири"}
+                {en ? "Scroll and it plays" : "Превъртете и ще засвири"}
               </p>
             )}
           </div>
@@ -280,8 +299,12 @@ export function Show({
           )}
         </div>
 
+        {/* In front of the pictures, for it is in the same air, and behind the
+            words: on a letter or a button a flake is a speck of dirt. */}
+        {!calm && <Embers over="stage" face={face} />}
+
         <div
-          className={styles.next}
+          className={styles.last}
           // Reached with the keyboard from the top of the page, the link is
           // somewhere that has not been scrolled to yet. So it is taken there.
           onFocus={() => {
@@ -289,36 +312,25 @@ export function Show({
             if (!calm && window.scrollY < end - window.innerHeight) window.scrollTo({ top: end });
           }}
         >
-          {concert !== null ? (
-            <>
-              <p className="kicker">{en ? "Next on stage" : "Следващ концерт"}</p>
-              <h2>{concert.venue}</h2>
-              <p className={styles.when}>
-                {concert.city} · {formatWhen(concert.startsAt, lang)}
-              </p>
-              <Link to={`/concerts/${concert.slug}`} className="btn">
-                {en ? "About the evening" : "За вечерта"}
-              </Link>
-            </>
-          ) : (
-            <>
-              <p className="kicker">{en ? "Live" : "На живо"}</p>
-              <h2>{en ? "On your stage" : "На твоята сцена"}</h2>
-              <Link to="/contact" className="btn">
-                {en ? "Ask about a date" : "Попитай за дата"}
-              </Link>
-            </>
-          )}
+          <h2>{en ? "Between opera and rock" : "Между операта и рока"}</h2>
+          <Link to="/about" className="btn">
+            {en ? "About Georgi" : "За Георги"}
+          </Link>
         </div>
       </div>
     </section>
   );
 }
 
-/** The first photograph that was taken the way this screen is held. */
+/**
+ * The first photograph that was taken the way this screen is held. Of the
+ * upright ones the second, when there is one: the first stands beside his
+ * biography, further down the same page.
+ */
 function pick(photos: readonly PhotoItem[], shape: Shape): PhotoItem | null {
   const upright = shape === "tall";
-  return photos.find((photo) => photo.height > photo.width === upright) ?? photos[0] ?? null;
+  const held = photos.filter((photo) => photo.height > photo.width === upright);
+  return (upright ? held[1] : undefined) ?? held[0] ?? photos[0] ?? null;
 }
 
 /** Asked for by the person in their browser, or forced on them by the signal. */

@@ -25,7 +25,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 
-  /* The coloured glow behind everything: painted once, fixed, never moves. */
+  /* One lamp, high up and a long way off. Without it the dark is only black. */
   &::before {
     content: "";
     position: fixed;
@@ -33,23 +33,7 @@ body {
     z-index: -1;
     pointer-events: none;
     background:
-      /* The hall itself. Without it the lights are paint; with it they are
-         lamps somewhere in the dark, as they are in the film. */
-      radial-gradient(
-        120vmax 90vmax at 50% 46%,
-        color-mix(in srgb, var(--stage) 82%, transparent),
-        color-mix(in srgb, var(--stage) 44%, transparent)
-      ),
-      linear-gradient(
-        96deg,
-        color-mix(in srgb, var(--o1) 34%, transparent) 0%,
-        color-mix(in srgb, var(--o1) 8%, transparent) 34%,
-        rgba(0, 0, 0, 0) 58%
-      ),
-      radial-gradient(64vw 64vw at 0% -8%, var(--o1), transparent 62%),
-      radial-gradient(56vw 56vw at 97% 16%, var(--o2), transparent 62%),
-      radial-gradient(68vw 68vw at 16% 104%, var(--o3), transparent 64%),
-      radial-gradient(44vw 44vw at 88% 90%, var(--o4), transparent 60%),
+      radial-gradient(90vmax 60vmax at 72% -18%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%),
       var(--bg);
   }
 }
@@ -90,8 +74,8 @@ h2,
 h3 {
   font-family: var(--display);
   font-weight: var(--w-reg);
-  line-height: 0.96;
-  letter-spacing: -0.018em;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
   margin: 0;
   text-wrap: balance;
 }
@@ -128,15 +112,38 @@ section[tabindex="-1"]:focus-visible {
 
 /* ---------- primitives: the same in every feature, so they live here ---------- */
 
-/* A small mono label above a title or a field. */
+/* A small label above a title. */
 .kicker {
-  font-family: var(--mono);
-  font-size: var(--fs-1);
+  font-family: var(--body);
+  font-size: var(--fs-2);
   font-weight: var(--w-med);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--muted);
+  letter-spacing: 0.01em;
+  color: var(--accent);
   margin: 0;
+}
+
+/*
+ * A part of a page on paper instead of in the dark: the same words in ink. It
+ * turns over the variables and nothing else, so whatever stands on it follows
+ * by itself. The sheet reaches both edges of the window without being wider
+ * than the page, which would let the page be pushed sideways.
+ */
+.paper {
+  --bg: var(--paper);
+  --bg-2: #e9dfd1;
+  --text: var(--ink);
+  --dim: #4a403a;
+  --muted: #75685e;
+  --accent: #8a6a35;
+  --line: rgba(28, 23, 21, 0.14);
+  --line-2: rgba(28, 23, 21, 0.24);
+  --brd: rgba(28, 23, 21, 0.24);
+  --brd-2: rgba(28, 23, 21, 0.38);
+
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  clip-path: inset(0 -100vmax);
 }
 
 /* Frosted glass over the glow. */
@@ -153,76 +160,48 @@ section[tabindex="-1"]:focus-visible {
   padding: clamp(20px, 3.4vw, 54px);
 }
 
-/* Pill button: mono caps, and on hover a glow that rises from below. */
+/* A button. On hover it fills with what it is written in. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.06);
+  background: transparent;
   border: 1px solid var(--brd-2);
   border-radius: 999px;
   color: var(--text);
-  font-family: var(--mono);
-  font-size: var(--fs-1);
+  font-family: var(--body);
+  font-size: var(--fs-2);
   font-weight: var(--w-med);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  min-height: var(--tap);
-  padding: 14px 28px;
+  line-height: 1.2;
+  min-height: max(48px, var(--tap));
+  padding: 12px 26px;
   cursor: pointer;
   transition:
-    color 0.45s,
-    background 0.45s,
-    border-color 0.45s,
-    box-shadow var(--t-mov),
-    transform var(--t-mov) var(--ez);
-
-  /* The glow itself: sits below the text, hidden until hover. */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    opacity: 0;
-    transform: translateY(26%);
-    background: linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--accent) 34%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 10%, transparent) 38%,
-      rgba(255, 255, 255, 0) 68%
-    );
-    transition:
-      opacity 0.45s,
-      transform var(--t-mov) var(--ez);
-  }
+    color var(--t-col),
+    background var(--t-col),
+    border-color var(--t-col);
 
   &:hover {
-    color: #fff;
-    border-color: var(--accent);
-    background: rgba(255, 255, 255, 0.11);
-    transform: translateY(-2px);
-    box-shadow:
-      0 12px 26px -16px color-mix(in srgb, var(--accent) 62%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent);
-
-    &::before {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  &:active {
-    transform: translateY(0);
-    transition-duration: 0.09s;
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
   }
 
   &:disabled {
     opacity: 0.55;
     cursor: default;
-    transform: none;
+  }
+}
+
+/* The one thing a page would like to be pressed. At most one to a screen. */
+.btn-main {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+
+  &:hover {
+    border-color: var(--accent);
+    background: var(--accent);
   }
 }
 
@@ -236,12 +215,8 @@ section[tabindex="-1"]:focus-visible {
 
 .btn-danger:hover {
   border-color: var(--danger);
+  background: transparent;
   color: var(--danger);
-  box-shadow: none;
-
-  &::before {
-    opacity: 0;
-  }
 }
 
 /* Said to a screen reader and to nobody else. */
@@ -307,53 +282,19 @@ section[tabindex="-1"]:focus-visible {
   }
 }
 
-/* ---------- the pointer: see components/Cursor.tsx ---------- */
-
-html[data-cursor="on"] {
-  &,
-  & * {
-    cursor: none;
-  }
-}
-
 /* ---------- turning the page: see components/useTurnedPage.ts ---------- */
 
-::view-transition-group(root) {
-  animation-duration: 0.85s;
-  animation-timing-function: var(--ez-out);
+/* One page gives way to the next, quickly and in the same place. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: ease;
 }
 
 /* A page can be pressed again while it is still being turned. */
 ::view-transition {
   pointer-events: none;
-}
-
-/* The page being left sinks back into the dark... */
-::view-transition-old(root) {
-  mix-blend-mode: normal;
-  animation: page-leaves 0.85s var(--ez-out) both;
-}
-
-/* ...and the next one opens over it from where the link was pressed. */
-::view-transition-new(root) {
-  mix-blend-mode: normal;
-  animation: page-opens 0.85s var(--ez-out) both;
-}
-
-@keyframes page-leaves {
-  to {
-    opacity: 0.25;
-    scale: 0.965;
-  }
-}
-
-@keyframes page-opens {
-  from {
-    clip-path: circle(0 at var(--press-x, 50%) var(--press-y, 50%));
-  }
-  to {
-    clip-path: circle(150vmax at var(--press-x, 50%) var(--press-y, 50%));
-  }
 }
 
 /* Messages the server or the form has for the person. */

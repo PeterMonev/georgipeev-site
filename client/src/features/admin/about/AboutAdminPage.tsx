@@ -2,6 +2,7 @@ import { use, useRef, useState } from "react";
 import { getAdminAbout, saveAbout } from "../../../api/adminAbout";
 import type { FieldErrors } from "../../../api/client";
 import type { AboutAdminDetail, AboutInput, Lang, Localized } from "../../../api/types";
+import { readBiography } from "../../../lib/biography";
 import { usePageTitle } from "../../../lib/usePageTitle";
 import f from "../../../styles/adminForm.module.css";
 import { AboutRefreshContext } from "../../about/aboutContext";
@@ -124,7 +125,11 @@ function AboutForm({ lang, profile }: { lang: Lang; profile: AboutAdminDetail })
             messages={errors.bio}
             maxLength={6000}
             rows={12}
-            hint={en ? "A blank line starts a new paragraph." : "Празен ред започва нов абзац."}
+            hint={
+              en
+                ? "A blank line starts a new paragraph. # before a line makes it a heading. Lines like 2019 – The Voice become a list of years, and lines like Voice: tenor under the first paragraph stand beside the portrait."
+                : "Празен ред започва нов абзац. # пред реда го прави заглавие. Редове като 2019 – Гласът на България стават списък с години, а редове като Глас: тенор под първия абзац застават до портрета."
+            }
           />
         </Section>
 
@@ -181,12 +186,7 @@ function AboutForm({ lang, profile }: { lang: Lang; profile: AboutAdminDetail })
         {(read, shown) => (
           <>
             <div className={p.title}>{shown === "en" ? "Georgi Peev" : "Георги Пеев"}</div>
-            <p className={`${p.text} ${styles.bio}`}>
-              <Written
-                text={read(values.bio)}
-                instead={shown === "en" ? "The biography will stand here." : "Тук ще стои биографията."}
-              />
-            </p>
+            <Told text={read(values.bio)} lang={shown} />
             <p className={p.line}>
               {SERVICES.filter((service) => values[service.key].trim() !== "")
                 .map((service) => service.name)
@@ -198,5 +198,47 @@ function AboutForm({ lang, profile }: { lang: Lang; profile: AboutAdminDetail })
 
       <SaveBar lang={lang} isDirty={editor.isDirty} outcome={editor.outcome} />
     </form>
+  );
+}
+
+/**
+ * The biography taken apart the way the site does it, so that a line meant as a
+ * heading is seen to have become one.
+ */
+function Told({ text, lang }: { text: string; lang: Lang }) {
+  const { lead, facts, chapters } = readBiography(text);
+
+  return (
+    <div className={styles.told}>
+      <p className={p.text}>
+        <Written text={lead} instead={lang === "en" ? "The biography will stand here." : "Тук ще стои биографията."} />
+      </p>
+      {facts.length > 0 && (
+        <dl>
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {chapters.map((chapter, i) => (
+        <section key={i}>
+          {chapter.heading !== null && <h3>{chapter.heading}</h3>}
+          {chapter.blocks.map((block, b) =>
+            block.kind === "words" ? (
+              <p key={b}>{block.text}</p>
+            ) : (
+              block.years.map((year) => (
+                <p key={year.when}>
+                  <b>{year.when}</b> {year.what}
+                </p>
+              ))
+            ),
+          )}
+        </section>
+      ))}
+    </div>
   );
 }

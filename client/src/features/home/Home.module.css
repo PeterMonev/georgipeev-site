@@ -1,226 +1,153 @@
 /* What comes after the show: see Show.module.css for the top of the page. */
 .after {
   position: relative;
+  /* The ash goes behind the words in here, and not behind the page itself. */
+  isolation: isolate;
 }
 
 .block {
   width: 100%;
   max-width: calc(var(--maxw) + 2 * var(--pad));
   margin: 0 auto;
-  padding: clamp(72px, 11vw, 170px) var(--pad) 0;
+  padding: var(--gap) var(--pad) 0;
 }
 
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 14px 32px;
-  margin-bottom: clamp(24px, 3.4vw, 52px);
+  gap: 8px 32px;
+  margin-bottom: clamp(24px, 3vw, 44px);
 
   h2 {
-    margin-top: 0.14em;
-    font-size: clamp(38px, 7vw, 112px);
-    letter-spacing: -0.026em;
+    font-size: var(--fs-7);
   }
-}
-
-.more {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding-right: 44px;
-  color: var(--dim);
-  font-family: var(--mono);
-  font-size: var(--fs-1);
-  font-weight: var(--w-med);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  transition: color var(--t-col);
-
-  /* A line that reaches out towards where it leads. */
-  &::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    top: 50%;
-    width: 34px;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0.55);
-    transform-origin: 0 50%;
-    transition: transform var(--t-mov) var(--ez);
-  }
-
-  &:hover {
-    color: var(--text);
-
-    &::after {
-      transform: scaleX(1);
-    }
-  }
-}
-
-.empty {
-  color: var(--dim);
-  font-size: var(--fs-4);
-}
-
-/* ---------- concerts ---------- */
-
-.dates {
-  margin: clamp(26px, 3.4vw, 54px) 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
 
   a {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(150px, 15vw) 1fr auto;
-    align-items: baseline;
-    gap: 6px 24px;
-    padding: clamp(18px, 2vw, 30px) 0;
-    border-bottom: 1px solid var(--line);
-    transition: padding-left var(--t-mov) var(--ez);
-
-    /* Light from the left, and never a block of colour. */
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 58%);
-      opacity: 0;
-      transition: opacity var(--t-col);
-    }
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--tap);
+    color: var(--dim);
+    font-size: var(--fs-2);
+    transition: color var(--t-col);
 
     &:hover {
-      padding-left: 18px;
+      color: var(--text);
 
-      &::before {
-        opacity: 1;
+      svg {
+        translate: 5px 0;
       }
     }
   }
 
-  time {
-    font-family: var(--display);
-    font-size: clamp(30px, 3.6vw, 56px);
-    line-height: 1;
-    white-space: nowrap;
+  svg {
+    font-size: 20px;
+    transition: translate var(--t-mov) var(--ez);
+  }
+}
 
-    span {
-      color: var(--muted);
-      font-size: 0.5em;
+.empty {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--fs-4);
+}
+
+/* The shadow of the ticket needs air under it. */
+.later {
+  margin-top: clamp(44px, 5vw, 72px);
+}
+
+/* Above a sleeve there is room for its record to come out, which the heading can
+   share. */
+.songs {
+  margin-top: clamp(-52px, -3.6vw, -16px);
+
+  @media (max-width: 860px) {
+    margin-top: -44px;
+  }
+}
+
+/* Three of a kind: songs, and stories. */
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 3.4vw, 52px) clamp(24px, 3vw, 44px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- about ---------- */
+
+.sheet {
+  margin-top: var(--gap);
+  padding-block: var(--gap);
+}
+
+.about {
+  display: grid;
+  gap: 40px clamp(40px, 7vw, 112px);
+  align-items: center;
+  max-width: calc(var(--maxw) + 2 * var(--pad));
+  margin: 0 auto;
+  padding-inline: var(--pad);
+
+  @media (min-width: 860px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+
+    &[data-alone] {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
-
-  strong {
-    font-family: var(--display);
-    font-size: var(--fs-5);
-    font-weight: var(--w-reg);
-    line-height: 1.2;
-  }
 }
 
-.city {
-  color: var(--dim);
-  font-size: var(--fs-2);
-}
-
-/* ---------- songs ---------- */
-
-/* The shelf runs to the edges of the screen, and its first record stands
-   where the heading above it begins. */
-.wide {
-  max-width: none;
-  --edge: max(var(--pad), calc((100vw - var(--maxw)) / 2));
-  padding-inline: 0;
-
-  .head {
-    margin-inline: var(--edge);
-  }
-}
-
-.shelf {
+.words {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: clamp(250px, 27vw, 400px);
-  gap: clamp(22px, 4.6vw, 84px);
-  margin: 0;
-  padding: 10px var(--edge) 30px;
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--edge);
-  /* With an ordinary mouse the bar is the only way to the songs at the end. */
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
+  gap: clamp(22px, 2.6vw, 36px);
 
-  @media (hover: none) {
-    scrollbar-width: none;
+  h2 {
+    font-size: var(--fs-7);
   }
 
-  > li {
-    scroll-snap-align: start;
+  > p {
+    max-width: 44ch;
+    margin: 0;
+    font-size: clamp(19px, 1.7vw, 24px);
+    line-height: 1.55;
   }
 }
 
 /* ---------- photographs ---------- */
 
-.passing {
-  height: 260vh;
-  margin-top: clamp(72px, 11vw, 170px);
-}
-
-.window {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100vh;
-  overflow: clip;
-
-  .block {
-    padding-top: var(--header);
-  }
-
-  .head {
-    margin-bottom: clamp(18px, 2.4vw, 36px);
-  }
-}
-
-.strip {
-  display: flex;
-  align-items: center;
-  gap: clamp(12px, 1.6vw, 26px);
-  width: max-content;
-  height: 52vh;
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 0.9vw, 12px);
   margin: 0;
-  padding: 0 max(var(--pad), calc((100vw - var(--maxw)) / 2));
+  padding: 0;
   list-style: none;
-  transform: translate3d(var(--along, 0), 0, 0);
 
   li {
-    flex: none;
-    height: 100%;
-    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    overflow: clip;
     border-radius: var(--r-xs);
+    background: var(--bg-2);
 
-    /* Not all on one line: a wall where everything hangs level is a corridor. */
-    &:nth-child(3n + 2) {
-      height: 78%;
-      align-self: end;
+    /* As large as the four beside it, and the gaps between them. */
+    &:first-child {
+      grid-area: span 2 / span 2;
+      aspect-ratio: auto;
     }
+  }
 
-    &:nth-child(3n) {
-      height: 88%;
-      align-self: start;
-    }
+  &[data-few] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   a,
@@ -232,82 +159,61 @@
 
   img {
     object-fit: cover;
-    transition: scale 1.1s var(--ez);
+    transition: scale var(--t-slow) var(--ez-out);
   }
 
-  a:hover img {
-    scale: 1.05;
-  }
-}
-
-@media (hover: none), (max-width: 760px), (prefers-reduced-motion: reduce) {
-  .passing {
-    height: auto;
-    margin-top: 0;
-  }
-
-  .window {
-    position: static;
-    height: auto;
-
-    .block {
-      padding-top: clamp(72px, 11vw, 170px);
+  @media (hover: hover) {
+    a:hover img {
+      scale: 1.03;
     }
   }
 
-  .strip {
-    width: auto;
-    height: min(58vh, 430px);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    transform: none;
+  @media (max-width: 760px) {
+    &,
+    &[data-few] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
-    li {
-      scroll-snap-align: center;
+    li:first-child {
+      grid-area: auto / span 2;
+      aspect-ratio: 3 / 2;
     }
   }
 }
 
 /* ---------- news ---------- */
 
-.stories {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: clamp(28px, 4vw, 64px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.story {
+  display: block;
+  height: 100%;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-2);
+  transition: border-color var(--t-col);
 
-  a {
-    display: block;
-    height: 100%;
-    padding-top: 20px;
-    border-top: 1px solid var(--line-2);
-    transition: border-color var(--t-col);
+  &:hover {
+    border-color: var(--accent);
+  }
 
-    &:hover {
-      border-color: var(--text);
-
-      h3 {
-        text-decoration-color: currentColor;
-      }
-    }
+  time {
+    color: var(--muted);
+    font-size: var(--fs-2);
   }
 
   h3 {
-    margin: 0.5em 0 0.5em;
-    font-size: clamp(23px, 2.3vw, 34px);
-    line-height: 1.14;
-    text-decoration: underline 1px transparent;
-    text-underline-offset: 0.18em;
-    transition: text-decoration-color var(--t-col);
+    margin: 14px 0 12px;
+    font-size: var(--fs-5);
+    line-height: 1.3;
+    text-wrap: balance;
   }
 
   p {
+    display: -webkit-box;
+    overflow: hidden;
     margin: 0;
     color: var(--dim);
+    font-size: var(--fs-2);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
   }
 }
 
@@ -315,17 +221,15 @@
 
 /* The record once more, coming to rest, from the same film. */
 .last {
-  position: relative;
   display: grid;
-  align-items: end;
-  min-height: min(92vh, 900px);
-  margin-top: clamp(90px, 13vw, 200px);
-  padding: 120px var(--pad) clamp(56px, 8vw, 110px);
+  align-items: center;
+  min-height: min(76vh, 720px);
+  margin-top: var(--gap);
+  padding: 96px var(--pad);
   background:
-    linear-gradient(0deg, var(--stage) 4%, color-mix(in srgb, var(--stage) 30%, transparent) 62%, transparent),
+    linear-gradient(90deg, var(--stage) 18%, color-mix(in srgb, var(--stage) 30%, transparent) 70%, transparent),
+    linear-gradient(0deg, var(--stage), transparent 30%, transparent 70%, var(--bg)),
     var(--wide) 70% 40% / cover;
-  /* No hard edge between the page and the picture. */
-  mask: linear-gradient(0deg, #000 72%, transparent);
 
   > div {
     width: 100%;
@@ -334,34 +238,20 @@
   }
 
   h2 {
-    margin-top: 0.1em;
-    font-size: clamp(44px, 9.6vw, 168px);
-    letter-spacing: -0.03em;
+    font-size: var(--fs-8);
   }
 
-  p:not(:global(.kicker)) {
-    max-width: 44ch;
-    margin: 20px 0 30px;
+  p {
+    max-width: 40ch;
+    margin: 20px 0 32px;
     color: var(--dim);
     font-size: var(--fs-4);
   }
-}
 
-@media (max-width: 760px) {
-  .dates a {
-    grid-template-columns: auto 1fr;
-    column-gap: 20px;
-  }
-
-  .dates time {
-    grid-row: span 2;
-    align-self: center;
-    min-width: 2.9em;
-  }
-
-  .last {
+  @media (max-width: 760px) {
+    align-items: end;
     background:
-      linear-gradient(0deg, var(--stage) 10%, color-mix(in srgb, var(--stage) 36%, transparent) 70%, transparent),
+      linear-gradient(0deg, var(--stage) 26%, color-mix(in srgb, var(--stage) 36%, transparent) 70%, var(--bg)),
       var(--tall) 50% 20% / cover;
   }
 }

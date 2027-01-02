@@ -127,9 +127,8 @@
 }
 
 .count {
-  font-family: var(--mono);
+  font-family: var(--body);
   font-weight: var(--w-med);
-  letter-spacing: 0.1em;
   white-space: nowrap;
   color: var(--text);
 

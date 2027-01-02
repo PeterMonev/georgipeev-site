@@ -1,87 +1,18 @@
 /*
- * The exhibition.
- *
- * Every photograph keeps its own proportions. What varies is how much wall it
- * is given: see arrange.ts, which decides who hangs with whom.
+ * The photographs in even rows, each row from one edge of the page to the
+ * other: see arrange.ts, which decides where a row ends.
  */
 .walls {
   display: grid;
-  gap: clamp(40px, 7.4vw, 120px);
+  gap: var(--between);
+  --between: clamp(6px, 0.9vw, 12px);
 }
 
 .row {
-  /* The tallest a picture may be, so that one always sees all of it. A row of
-     several is lower: together they are as loud as one. */
-  --tall: 62svh;
-
   display: flex;
-  align-items: flex-start;
-  gap: clamp(10px, 1.7vw, 26px);
-  width: min(100%, calc(var(--sum) * var(--tall)));
-
-  &[data-alone] {
-    --tall: 78svh;
-  }
-
-  /* With a wall to itself, and where there is a wall: the picture keeps to one
-     side and its card hangs in the space beside it, at the foot. */
-  @media (min-width: 1000px) {
-    &[data-alone] {
-      width: min(86%, calc(var(--sum) * var(--tall)));
-
-      & .place {
-        position: relative;
-      }
-
-      & .card {
-        position: absolute;
-        bottom: 0;
-        left: calc(100% + 22px);
-        display: grid;
-        gap: 4px;
-        width: calc(min(100vw, var(--maxw)) * 0.1);
-        margin: 0;
-      }
-
-      &[data-lean="right"] .card {
-        right: calc(100% + 22px);
-        left: auto;
-        justify-items: end;
-        text-align: right;
-      }
-    }
-  }
-
-  &[data-lean="right"] {
-    margin-left: auto;
-  }
-}
-
-/* On a phone the rhythm is in how much of the screen one takes: from edge to
-   edge, then to one side, then to the other. */
-@media (max-width: 760px) {
-  .row[data-alone] {
-    width: 86%;
-    margin-inline: 0 auto;
-
-    &:nth-child(3n) {
-      margin-inline: auto 0;
-    }
-
-    &:nth-child(3n + 1) {
-      width: auto;
-      margin-inline: calc(var(--pad) * -1);
-
-      & .curtain,
-      & .frame {
-        border-radius: 0;
-      }
-
-      & .card {
-        margin-left: var(--pad);
-      }
-    }
-  }
+  gap: var(--between);
+  /* Never taller than the screen, however few there are. */
+  width: min(100%, calc(var(--sum) * 78svh));
 }
 
 .place {
@@ -90,134 +21,45 @@
   min-width: 0;
 }
 
-/* A closed curtain is larger than the picture it hides. Without this the page
-   could be pushed sideways until every one of them had been opened. */
-.curtain {
-  overflow: clip;
-  border-radius: var(--r-xs);
-}
-
 .frame {
-  position: relative;
   display: block;
   width: 100%;
   padding: 0;
   border: 0;
   border-radius: var(--r-xs);
-  /* clip and not hidden: hidden would make the frame a scroller of its own,
-     and the drift below would be measured against it and never move. */
   overflow: clip;
   background: var(--bg-2);
   cursor: pointer;
 
   & img {
     width: 100%;
-    /* On a slow line the curtain may open before its picture has come. Then
-       the picture comes up in the frame, and not in bands from the top. */
+    /* On a slow line the picture comes up in its frame, and not in bands from
+       the top. */
     opacity: 0;
+    transition:
+      scale var(--t-slow) var(--ez-out),
+      opacity var(--t-mov);
 
     &[data-here] {
       opacity: 1;
     }
   }
 
-  /* The light comes up on the one that is being looked at. */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(120% 90% at 50% 0%, rgba(255, 244, 236, 0.16), rgba(255, 244, 236, 0) 62%);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-    opacity: 0;
-    transition: opacity var(--t-mov);
-  }
-
-  &:hover::after,
-  &:focus-visible::after {
-    opacity: 1;
-  }
-}
-
-.card {
-  display: flex;
-  gap: 1.2em;
-  margin: clamp(8px, 1vw, 14px) 0 0;
-  color: var(--muted);
-  font-size: var(--fs-2);
-  line-height: 1.45;
-
-  & span:first-child {
-    font-family: var(--mono);
-    font-size: var(--fs-1);
-    font-weight: var(--w-med);
-    letter-spacing: 0.16em;
-    line-height: 1.8;
-  }
-}
-
-/*
- * The drift. While a photograph crosses the screen it moves a little inside
- * its frame, the way a picture does when one walks past it; and of two that
- * hang together, one comes along a little later than the other.
- *
- * It is tied to the scrolling by the browser itself, off the main thread, so
- * it costs no script. A browser that cannot do it shows the pictures still.
- */
-@media (prefers-reduced-motion: no-preference) {
-  .frame img {
-    transition:
-      scale var(--t-slow) var(--ez-out),
-      opacity var(--t-mov);
-  }
-
-  .frame:focus-visible img {
-    scale: 1.035;
+  &:focus-visible img {
+    scale: 1.03;
   }
 
   /* A finger leaves no pointer behind, and what it touched would stay large. */
   @media (hover: hover) {
-    .frame:hover img {
-      scale: 1.035;
+    &:hover img {
+      scale: 1.03;
     }
   }
 
-  /* Not on a phone: the pictures are small there, the drift is a few pixels,
-     and its processor has better things to do while a finger is moving. */
-  @media (hover: hover) {
-    @supports (animation-timeline: view()) {
-      .frame img {
-        animation: drift linear both;
-        animation-timeline: view();
-        /* Painted once and then only moved. */
-        will-change: transform;
-      }
-
-      .place:nth-child(even) {
-        animation: follow linear both;
-        animation-timeline: view();
-      }
+  @media (prefers-reduced-motion: reduce) {
+    & img {
+      transition: none;
     }
-  }
-}
-
-@keyframes drift {
-  from {
-    transform: scale(1.1) translateY(-4%);
-  }
-
-  to {
-    transform: scale(1.1) translateY(4%);
-  }
-}
-
-@keyframes follow {
-  from {
-    transform: translateY(clamp(14px, 3vw, 46px));
-  }
-
-  to {
-    transform: translateY(clamp(-20px, -1.2vw, -6px));
   }
 }
 

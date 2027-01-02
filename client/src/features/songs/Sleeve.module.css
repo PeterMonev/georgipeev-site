@@ -17,8 +17,8 @@
   /* A 12-inch record is 300 mm across and its sleeve is 315. */
   --disc: calc(var(--w) * 300 / 315);
   /* How far the record shows when nobody is looking, and when somebody is. */
-  --rest: 0.1;
-  --out: 0.34;
+  --rest: 0.08;
+  --out: 0.24;
 
   position: relative;
   width: var(--w);
@@ -120,12 +120,9 @@
   justify-content: space-between;
   gap: 1em;
   margin: 0;
-  font-family: var(--mono);
+  font-family: var(--body);
   font-size: max(calc(var(--w) * 0.024), var(--fs-0));
-  font-weight: var(--w-med);
-  letter-spacing: 0.16em;
   line-height: 1.3;
-  text-transform: uppercase;
 }
 
 /* The light on the cardboard: shade, shine, the ring and the rubbed edges, as
