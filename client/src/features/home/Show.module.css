@@ -90,7 +90,7 @@
 .last {
   position: absolute;
   inset: auto 0 0;
-  z-index: 2;
+  z-index: 4;
   width: 100%;
   max-width: calc(var(--maxw) + 2 * var(--pad));
   margin: 0 auto;
@@ -151,7 +151,7 @@
 
 .words {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   left: max(var(--pad), calc((100vw - var(--maxw)) / 2));
   top: 50%;
   translate: 0 -50%;

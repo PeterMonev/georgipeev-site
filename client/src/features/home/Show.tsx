@@ -299,7 +299,8 @@ export function Show({ lang, photos }: { lang: Lang; photos: readonly PhotoItem[
           )}
         </div>
 
-        {/* In front of the picture and of the name: it is in the same air. */}
+        {/* In front of the pictures, for it is in the same air, and behind the
+            words: on a letter or a button a flake is a speck of dirt. */}
         {!calm && <Embers over="stage" face={face} />}
 
         <div
