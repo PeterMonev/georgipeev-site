@@ -28,15 +28,15 @@ internal static class SecurityHeaders
 
     private static string Policy(PhotoOptions photos)
     {
-        // The pictures may live with Cloudflare; the thumbnails of the songs
-        // come from YouTube, and so does the player.
+        // The pictures may live with Cloudflare. Of YouTube's there is only the
+        // player: the stills of the songs are handed out from here.
         var pictures = photos is { UsesR2: true, R2: { } r2 }
             ? " " + new Uri(r2.PublicBaseUrl).GetLeftPart(UriPartial.Authority)
             : "";
 
         return string.Join("; ",
             "default-src 'self'",
-            $"img-src 'self' data: blob: https://i.ytimg.com{pictures}",
+            $"img-src 'self' data: blob:{pictures}",
             "frame-src https://www.youtube-nocookie.com",
             "object-src 'none'",
             "base-uri 'self'",

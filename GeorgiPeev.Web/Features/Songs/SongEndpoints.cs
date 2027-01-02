@@ -13,6 +13,11 @@ internal static class SongEndpoints
             .WithName("GetSongs")
             .WithSummary("Published songs, in Georgi's own order.");
 
+        routes.MapGet("/api/songs/{youTubeId}/still.jpg", GetStillAsync)
+            .WithTags("Songs")
+            .WithName("GetSongStill")
+            .WithSummary("The picture from a song's video.");
+
         return routes;
     }
 
@@ -36,5 +41,30 @@ internal static class SongEndpoints
             .ToListAsync(cancellationToken);
 
         return TypedResults.Ok(songs);
+    }
+
+    private static async Task<Results<FileContentHttpResult, NotFound>> GetStillAsync(
+        string youTubeId,
+        HttpResponse response,
+        SongStills stills,
+        AppDbContext db,
+        CancellationToken cancellationToken)
+    {
+        // Only for the songs of this site: otherwise anybody could have the
+        // server fetch, and keep, the picture of any video there is.
+        if (!stills.TryGetKept(youTubeId, out var picture)
+            && await db.Songs.AnyAsync(s => s.YouTubeId == youTubeId, cancellationToken))
+        {
+            picture = await stills.FetchAsync(youTubeId, cancellationToken);
+        }
+
+        if (picture is null)
+        {
+            response.Headers.CacheControl = "no-store";
+            return TypedResults.NotFound();
+        }
+
+        response.Headers.CacheControl = "public,max-age=604800";
+        return TypedResults.Bytes(picture, "image/jpeg");
     }
 }

@@ -64,8 +64,13 @@
 .picture {
   position: relative;
   aspect-ratio: 16 / 9;
-  /* What is there before the still is, and behind the player while it loads. */
-  background: #150c19;
+  /* What is there before the still is, behind the player while it loads, and
+     instead of a still that never came: stage lights, out of focus. */
+  background:
+    radial-gradient(70% 90% at 24% 18%, rgba(216, 160, 92, 0.34), transparent 70%),
+    radial-gradient(60% 90% at 82% 30%, rgba(150, 74, 96, 0.42), transparent 72%),
+    radial-gradient(90% 80% at 50% 110%, rgba(92, 62, 128, 0.5), transparent 74%),
+    #150c19;
 
   & > * {
     position: absolute;
