@@ -1,5 +1,6 @@
 import type { ConcertDetail, Lang } from "../../api/types";
 import { ShareButton } from "../../components/ShareButton";
+import { useWords } from "../../site/useWords";
 import styles from "./ConcertActions.module.css";
 
 /**
@@ -9,7 +10,7 @@ import styles from "./ConcertActions.module.css";
  * The place and the address of the page outlive the evening.
  */
 export function ConcertActions({ concert, over, lang }: { concert: ConcertDetail; over: boolean; lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
 
   // A plain link that opens a search for the place: no map on the page, and so
   // nothing that reports to anybody that this page was read.
@@ -17,11 +18,11 @@ export function ConcertActions({ concert, over, lang }: { concert: ConcertDetail
 
   return (
     <div className={styles.actions}>
-      {over && <p className={styles.over}>{en ? "This concert has been." : "Този концерт вече е бил."}</p>}
+      {over && <p className={styles.over}>{t("concerts.over")}</p>}
 
       {!over && concert.ticketUrl && (
         <a href={concert.ticketUrl} target="_blank" rel="noopener noreferrer" className={`btn btn-main ${styles.main}`}>
-          {en ? "Tickets" : "Билети"}
+          {t("concerts.tickets")}
           {/* It leaves the site; saying so is kinder than letting a new tab
               appear without warning. */}
           <span className={styles.away} aria-hidden="true">↗</span>
@@ -36,12 +37,12 @@ export function ConcertActions({ concert, over, lang }: { concert: ConcertDetail
           className="btn"
           download={`${concert.slug}.ics`}
         >
-          {en ? "Add to calendar" : "В календара"}
+          {t("concerts.calendar")}
         </a>
       )}
 
       <a href={map} target="_blank" rel="noopener noreferrer" className="btn">
-        {en ? "Find the place" : "Как се стига"}
+        {t("concerts.map")}
         <span className={styles.away} aria-hidden="true">↗</span>
       </a>
 

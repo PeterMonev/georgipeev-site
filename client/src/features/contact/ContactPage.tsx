@@ -8,6 +8,8 @@ import { useGallery } from "../gallery/useGallery";
 import styles from "./Contact.module.css";
 import { empty, type Values } from "./enquiry";
 import { EnquiryForm } from "./EnquiryForm";
+import { NO_PHOTOS, usePlaces } from "../../site/places";
+import { useWords } from "../../site/useWords";
 import { YourTicket } from "./YourTicket";
 
 /**
@@ -18,11 +20,12 @@ import { YourTicket } from "./YourTicket";
  * gone and they come back printed on a ticket.
  */
 export function ContactPage({ lang }: { lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const gallery = useGallery(lang);
+  const photo = usePlaces(gallery.status === "ready" ? gallery.photos : NO_PHOTOS, lang)("contact.photo");
   const [values, setValues] = useState<Values>(empty);
   const [sent, setSent] = useState(false);
-  usePageTitle(en ? "Booking" : "Запитване", lang);
+  usePageTitle(t("site.contact"), lang);
 
   if (sent) {
     return (
@@ -42,21 +45,13 @@ export function ContactPage({ lang }: { lang: Lang }) {
     );
   }
 
-  // The second wide one where there are two: the first has filled the whole
-  // screen on the home page.
-  const wide = gallery.status === "ready" ? gallery.photos.filter((one) => one.width > one.height) : [];
-  const photo = wide[1] ?? wide[0];
 
   return (
     <section className={styles.page}>
       <div>
         <PageHead
-          title={en ? "Booking" : "Запитване"}
-          lede={
-            en
-              ? "A concert, a celebration, a town festival or a company evening. Write what you have in mind, and Georgi will answer by email."
-              : "Концерт, сватба, градски празник или фирмена вечер. Напишете какво имате предвид и Георги ще ви отговори по имейл."
-          }
+          title={t("site.contact")}
+          lede={t("contact.intro")}
         />
         {photo !== undefined && (
           <Reveal how="open" className={styles.photo}>
@@ -88,7 +83,7 @@ export function ContactPage({ lang }: { lang: Lang }) {
 }
 
 function Thanks({ values, lang, onAgain }: { values: Values; lang: Lang; onAgain: () => void }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const heading = useRef<HTMLDivElement>(null);
 
   // The button that was pressed is gone, and the focus with it. Here it lands
@@ -98,16 +93,16 @@ function Thanks({ values, lang, onAgain }: { values: Values; lang: Lang; onAgain
   return (
     <div className={styles.thanks}>
       <div ref={heading} tabIndex={-1} className={styles.news}>
-        <Title className={styles.title}>{en ? "Thank you" : "Благодаря"}</Title>
+        <Title className={styles.title}>{t("contact.thanks")}</Title>
         <Reveal as="p" index={3} className={styles.lede}>
-          {en ? "The enquiry has arrived. The answer comes by email, to " : "Запитването пристигна. Отговорът идва по имейл, на "}
+          {t("contact.arrived")}{" "}
           <strong>{values.email.trim()}</strong>.
         </Reveal>
       </div>
 
       <Reveal index={5}>
         <button type="button" className="btn" onClick={onAgain}>
-          {en ? "Ask about another date" : "Друго запитване"}
+          {t("contact.again")}
         </button>
       </Reveal>
     </div>

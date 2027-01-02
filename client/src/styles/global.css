@@ -309,3 +309,9 @@ section[tabindex="-1"]:focus-visible {
   font-size: var(--fs-2);
   color: var(--ok);
 }
+
+/* A text that Georgi has left empty in the admin takes no room either. */
+p:empty,
+h2:empty {
+  display: none;
+}

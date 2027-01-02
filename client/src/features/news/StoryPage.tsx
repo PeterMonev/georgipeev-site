@@ -4,15 +4,16 @@ import { usePageTitle } from "../../lib/usePageTitle";
 import { Failure, Notice } from "../../components/Notice";
 import { Story } from "./Story";
 import { useStory, type StoryState } from "./useStory";
+import { useWords, type Say } from "../../site/useWords";
 import { Waiting } from "../../components/Waiting";
 
 /** What the tab is called in each state; null while there is nothing to call it. */
-function titleOf(state: StoryState, en: boolean): string | null {
+function titleOf(state: StoryState, t: Say): string | null {
   switch (state.status) {
     case "loading":
       return null;
     case "notFound":
-      return en ? "No such story" : "Няма такава новина";
+      return t("news.missing");
     case "error":
       return "";
     case "ready":
@@ -21,11 +22,11 @@ function titleOf(state: StoryState, en: boolean): string | null {
 }
 
 export function StoryPage({ lang }: { lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const { slug } = useParams<{ slug: string }>();
   const state = useStory(slug, lang);
 
-  usePageTitle(titleOf(state, en), lang);
+  usePageTitle(titleOf(state, t), lang);
 
   switch (state.status) {
     case "loading":
@@ -37,16 +38,16 @@ export function StoryPage({ lang }: { lang: Lang }) {
           heading
           actions={
             <Link to="/news" className="btn">
-              {en ? "All news" : "Всички новини"}
+              {t("home.allNews")}
             </Link>
           }
         >
-          {en ? "No such story" : "Няма такава новина"}
+          {t("news.missing")}
         </Notice>
       );
 
     case "error":
-      return <Failure lang={lang}>{en ? "Could not load this story." : "Новината не се зареди."}</Failure>;
+      return <Failure lang={lang}>{t("other.failed")}</Failure>;
 
     case "ready":
       // The key makes each story a page of its own: going from one to the next

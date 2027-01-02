@@ -7,6 +7,7 @@ import styles from "./Gallery.module.css";
 import { Lightbox } from "./Lightbox";
 import { morph } from "./morph";
 import { useGallery } from "./useGallery";
+import { useWords } from "../../site/useWords";
 import { Walls } from "./Walls";
 
 /** Visits whose photograph has been put away: coming back to one shows the walls. */
@@ -14,10 +15,10 @@ const putAway = new Set<string>();
 
 /** The photographs, as an exhibition: a wall to walk along, a picture to step up to. */
 export function GalleryPage({ lang }: { lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const state = useGallery(lang);
   const photos = state.status === "ready" ? state.photos : [];
-  usePageTitle(en ? "Gallery" : "Галерия", lang);
+  usePageTitle(t("site.gallery"), lang);
 
   // Whoever pressed a photograph on the home page is taken to that one, and not
   // to a wall on which to look for it. Until something is opened or closed here,
@@ -63,14 +64,14 @@ export function GalleryPage({ lang }: { lang: Lang }) {
   return (
     <section>
       <PageHead
-        title={en ? "Gallery" : "Галерия"}
-        lede={en ? "From the stage and around it. Press a photograph to see it large." : "От сцената и край нея. Натиснете снимка, за да я видите голяма."}
+        title={t("site.gallery")}
+        lede={t("gallery.intro")}
       />
 
       {state.status === "loading" && (
         <div className={styles.waiting}>
           <p className="unseen" role="status">
-            {en ? "Loading the photographs…" : "Снимките се зареждат…"}
+            {t("other.loading")}
           </p>
           <span />
           <span />
@@ -80,16 +81,16 @@ export function GalleryPage({ lang }: { lang: Lang }) {
 
       {state.status === "error" && (
         <div className={styles.empty}>
-          <p role="alert">{en ? "The photographs did not load." : "Снимките не се заредиха."}</p>
+          <p role="alert">{t("other.failed")}</p>
           <button type="button" className="btn" onClick={() => window.location.reload()}>
-            {en ? "Try again" : "Опитайте пак"}
+            {t("other.again")}
           </button>
         </div>
       )}
 
       {state.status === "ready" && photos.length === 0 && (
         <div className={styles.empty}>
-          <p>{en ? "The walls are still bare." : "Стените още са празни."}</p>
+          <p>{t("gallery.empty")}</p>
         </div>
       )}
 

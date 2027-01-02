@@ -21,6 +21,7 @@ import { useTurnedPage } from "./components/useTurnedPage";
 // router is.
 import "./lib/historyGuard";
 import { useLanguage } from "./lib/useLanguage";
+import { useWords } from "./site/useWords";
 
 /*
  * The admin, split off from the rest.
@@ -42,6 +43,7 @@ const NewStoryPage = lazy(() => import("./features/admin/news/NewStoryPage").the
 const EditPhotoPage = lazy(() => import("./features/admin/photos/EditPhotoPage").then((m) => ({ default: m.EditPhotoPage })));
 const PhotosPage = lazy(() => import("./features/admin/photos/PhotosPage").then((m) => ({ default: m.PhotosPage })));
 const AboutAdminPage = lazy(() => import("./features/admin/about/AboutAdminPage").then((m) => ({ default: m.AboutAdminPage })));
+const PagesAdminPage = lazy(() => import("./features/admin/pages/PagesAdminPage").then((m) => ({ default: m.PagesAdminPage })));
 const EnquiriesPage = lazy(() => import("./features/admin/enquiries/EnquiriesPage").then((m) => ({ default: m.EnquiriesPage })));
 const SongsAdminPage = lazy(() => import("./features/admin/songs/SongsAdminPage").then((m) => ({ default: m.SongsAdminPage })));
 const NewSongPage = lazy(() => import("./features/admin/songs/NewSongPage").then((m) => ({ default: m.NewSongPage })));
@@ -49,6 +51,7 @@ const EditSongPage = lazy(() => import("./features/admin/songs/EditSongPage").th
 
 export default function App() {
   const [lang, setLang] = useLanguage();
+  const t = useWords(lang);
   const location = useTurnedPage();
 
   return (
@@ -60,7 +63,7 @@ export default function App() {
         <Boundary lang={lang} path={location.pathname}>
         {/* While an admin screen is being fetched. A visitor never sees this:
             everything they can reach is in the first download. */}
-        <Suspense fallback={<p>{lang === "en" ? "Loading…" : "Зарежда се…"}</p>}>
+        <Suspense fallback={<p>{t("other.loading")}</p>}>
           <Routes location={location}>
             <Route path="/" element={<HomePage lang={lang} />} />
 
@@ -98,6 +101,7 @@ export default function App() {
                 <Route path="/admin/news/new" element={<NewStoryPage lang={lang} />} />
                 <Route path="/admin/news/:id" element={<EditStoryPage lang={lang} />} />
                 <Route path="/admin/about" element={<AboutAdminPage lang={lang} />} />
+                <Route path="/admin/pages" element={<PagesAdminPage lang={lang} />} />
                 {/* One route with and without an id: the list stays as it is
                     while the letters beside it change. */}
                 <Route path="/admin/enquiries/:id?" element={<EnquiriesPage lang={lang} />} />

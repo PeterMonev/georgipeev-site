@@ -8,6 +8,7 @@ import { Invitation } from "./Invitation";
 import { BlankTicket } from "./BlankTicket";
 import { Ticket } from "./Ticket";
 import { useConcerts } from "./useConcerts";
+import { useWords } from "../../site/useWords";
 import { TicketOutline, Trouble } from "./Waiting";
 
 /**
@@ -17,23 +18,23 @@ import { TicketOutline, Trouble } from "./Waiting";
  * Everything after it is there to be looked through.
  */
 export function ConcertList({ lang }: { lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const state = useConcerts(lang);
-  usePageTitle(en ? "Concerts" : "Концерти", lang);
+  usePageTitle(t("site.concerts"), lang);
 
   const [next, ...later] = state.status === "ready" ? state.concerts : [];
 
   return (
     <section>
       <PageHead
-        title={en ? "Concerts" : "Концерти"}
-        lede={en ? "Where to hear him live. Press a date for the place, the hour and the tickets." : "Къде да го чуете на живо. Натиснете дата за мястото, часа и билетите."}
+        title={t("site.concerts")}
+        lede={t("concerts.intro")}
       />
 
       {state.status === "loading" && <TicketOutline lang={lang} />}
 
       {state.status === "error" && (
-        <Trouble what={en ? "The concerts did not load." : "Концертите не се заредиха."} lang={lang} />
+        <Trouble what={t("other.failed")} lang={lang} />
       )}
 
       {state.status === "ready" && next === undefined && <BlankTicket lang={lang} />}
@@ -41,7 +42,7 @@ export function ConcertList({ lang }: { lang: Lang }) {
       {next !== undefined && (
         <div className={styles.next}>
           <Reveal as="p" className="kicker">
-            {en ? "Next concert" : "Следващ концерт"}
+            {t("concerts.next")}
           </Reveal>
           <Ticket concert={next} lang={lang} />
         </div>
@@ -50,7 +51,7 @@ export function ConcertList({ lang }: { lang: Lang }) {
       {later.length > 0 && (
         <>
           <Reveal as="p" className={`kicker ${styles.later}`}>
-            {en ? "After it" : "След него"}
+            {t("concerts.later")}
           </Reveal>
           <ConcertRows concerts={later} lang={lang} />
         </>

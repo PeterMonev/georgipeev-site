@@ -3,10 +3,13 @@ import type { Lang, NewsListItem } from "../../api/types";
 import { Arrow } from "../../components/Arrow";
 import { Reveal } from "../../components/Reveal";
 import { formatDate } from "../../lib/dates";
+import { useWords } from "../../site/useWords";
 import styles from "./Stories.module.css";
 
 /** The stories one under another: when, what about, and the first words of it. */
 export function Stories({ stories, lang }: { stories: readonly NewsListItem[]; lang: Lang }) {
+  const t = useWords(lang);
+
   return (
     <ul className={styles.stories}>
       {stories.map((story, i) => (
@@ -18,7 +21,7 @@ export function Stories({ stories, lang }: { stories: readonly NewsListItem[]; l
               {story.summary !== "" && <p>{story.summary}</p>}
             </div>
             <span className={styles.go}>
-              {lang === "en" ? "Read" : "Прочетете"}
+              {t("news.read")}
               <Arrow className={styles.arrow} />
             </span>
           </Link>

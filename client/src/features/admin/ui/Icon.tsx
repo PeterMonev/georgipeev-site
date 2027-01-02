@@ -24,6 +24,13 @@ const drawings = {
       <ellipse cx="16.6" cy="15.5" rx="2.4" ry="2" />
     </>
   ),
+  // A page with a picture on it and lines of text.
+  pages: (
+    <>
+      <rect x="4.5" y="3.5" width="15" height="17" rx="2" />
+      <path d="M8 7.5h8v4.5H8ZM8 15h8M8 17.6h5" />
+    </>
+  ),
   photos: (
     <>
       <rect x="3.5" y="5" width="17" height="14" rx="2" />

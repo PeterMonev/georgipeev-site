@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Section } from "./text";
+import type { Section } from "../../lib/richText";
 
 /** How far down the window the eye is taken to be. */
 const EYE = 0.3;

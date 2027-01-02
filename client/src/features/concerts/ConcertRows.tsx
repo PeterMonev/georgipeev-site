@@ -3,6 +3,7 @@ import type { ConcertListItem, Lang } from "../../api/types";
 import { Arrow } from "../../components/Arrow";
 import { Reveal } from "../../components/Reveal";
 import styles from "./ConcertRows.module.css";
+import { useWords } from "../../site/useWords";
 import { whenOf } from "./when";
 
 /** Dates one under another, each in the same three columns: when, where, and the way in. */
@@ -15,7 +16,7 @@ export function ConcertRows({
   lang: Lang;
   heading?: "h2" | "h3";
 }) {
-  const en = lang === "en";
+  const t = useWords(lang);
 
   return (
     <ul className={styles.rows}>
@@ -43,7 +44,7 @@ export function ConcertRows({
               </div>
 
               <span className={styles.go}>
-                {concert.ticketUrl ? (en ? "Tickets" : "Билети") : en ? "Details" : "Повече"}
+                {concert.ticketUrl ? t("concerts.tickets") : t("concerts.more")}
                 <Arrow className={styles.arrow} />
               </span>
             </Link>

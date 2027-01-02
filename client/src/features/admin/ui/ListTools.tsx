@@ -2,7 +2,7 @@ import type { Lang } from "../../../api/types";
 import a from "../../../styles/admin.module.css";
 import { Icon } from "./Icon";
 
-export type Segment<K extends string> = { key: K; label: string; count: number };
+export type Segment<K extends string> = { key: K; label: string; count?: number };
 
 export function Segments<K extends string>({
   label,
@@ -24,7 +24,7 @@ export function Segments<K extends string>({
           aria-pressed={segment.key === shown}
           onClick={() => onShow(segment.key)}
         >
-          {segment.label} <span>{segment.count}</span>
+          {segment.label} {segment.count !== undefined && <span>{segment.count}</span>}
         </button>
       ))}
     </div>

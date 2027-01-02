@@ -1,0 +1,453 @@
+{
+  "site.name": {
+    "bg": "Георги Пеев",
+    "en": "Georgi Peev"
+  },
+  "site.tagline": {
+    "bg": "Поп и рок певец, актьор и музикант",
+    "en": "Pop and rock singer, actor and musician",
+    "optional": true
+  },
+  "site.about": {
+    "bg": "За мен",
+    "en": "About"
+  },
+  "site.concerts": {
+    "bg": "Концерти",
+    "en": "Concerts"
+  },
+  "site.songs": {
+    "bg": "Песни",
+    "en": "Songs"
+  },
+  "site.gallery": {
+    "bg": "Галерия",
+    "en": "Gallery"
+  },
+  "site.news": {
+    "bg": "Новини",
+    "en": "News"
+  },
+  "site.contact": {
+    "bg": "Запитване",
+    "en": "Booking"
+  },
+  "site.privacy": {
+    "bg": "Лични данни",
+    "en": "Privacy"
+  },
+  "site.pages": {
+    "bg": "Страници",
+    "en": "Pages"
+  },
+  "site.follow": {
+    "bg": "Следвайте",
+    "en": "Follow"
+  },
+  "site.enquire": {
+    "bg": "Изпратете запитване",
+    "en": "Send an enquiry"
+  },
+  "site.share": {
+    "bg": "Споделете",
+    "en": "Share"
+  },
+  "site.shared": {
+    "bg": "Копирано",
+    "en": "Link copied"
+  },
+  "site.notShared": {
+    "bg": "Не се копира",
+    "en": "Could not copy"
+  },
+  "home.hint": {
+    "bg": "Превъртете и ще засвири",
+    "en": "Scroll and it plays",
+    "optional": true
+  },
+  "home.line": {
+    "bg": "Песни на сцена, живи музиканти зад тях и глас, който се помни после.",
+    "en": "Songs on a stage, a band behind them, and a voice you remember afterwards."
+  },
+  "home.photo": {
+    "bg": "Между операта и рока",
+    "en": "Between opera and rock",
+    "optional": true
+  },
+  "home.toAbout": {
+    "bg": "За Георги",
+    "en": "About Georgi"
+  },
+  "home.story": {
+    "bg": "Цялата история",
+    "en": "The whole story"
+  },
+  "home.allConcerts": {
+    "bg": "Всички концерти",
+    "en": "All concerts"
+  },
+  "home.allSongs": {
+    "bg": "Всички песни",
+    "en": "All songs"
+  },
+  "home.allPhotos": {
+    "bg": "Всички снимки",
+    "en": "All photographs"
+  },
+  "home.allNews": {
+    "bg": "Всички новини",
+    "en": "All news"
+  },
+  "home.invite": {
+    "bg": "Вечер с Георги",
+    "en": "An evening with Georgi"
+  },
+  "home.inviteText": {
+    "bg": "Концерт, празник или фирмена вечер: напишете кога и къде, и Георги ще ви отговори.",
+    "en": "A concert, a celebration or a company evening: write when and where, and Georgi will answer.",
+    "optional": true
+  },
+  "about.listen": {
+    "bg": "Чуйте песните",
+    "en": "Listen to the songs"
+  },
+  "about.links": {
+    "bg": "Слушайте и следвайте",
+    "en": "Listen and follow"
+  },
+  "about.empty": {
+    "bg": "Тук още не е писано нищо.",
+    "en": "Nothing written here yet."
+  },
+  "concerts.intro": {
+    "bg": "Къде да го чуете на живо. Натиснете дата за мястото, часа и билетите.",
+    "en": "Where to hear him live. Press a date for the place, the hour and the tickets.",
+    "optional": true
+  },
+  "concerts.next": {
+    "bg": "Следващ концерт",
+    "en": "Next concert"
+  },
+  "concerts.later": {
+    "bg": "След него",
+    "en": "After it"
+  },
+  "concerts.ticket": {
+    "bg": "Концерт",
+    "en": "Concert"
+  },
+  "concerts.tickets": {
+    "bg": "Билети",
+    "en": "Tickets"
+  },
+  "concerts.more": {
+    "bg": "Повече",
+    "en": "Details"
+  },
+  "concerts.calendar": {
+    "bg": "В календара",
+    "en": "Add to calendar"
+  },
+  "concerts.map": {
+    "bg": "Как се стига",
+    "en": "Find the place"
+  },
+  "concerts.over": {
+    "bg": "Този концерт вече е бил.",
+    "en": "This concert has been."
+  },
+  "concerts.others": {
+    "bg": "Още дати",
+    "en": "More dates"
+  },
+  "concerts.empty": {
+    "bg": "Още няма обявени дати",
+    "en": "No dates announced yet"
+  },
+  "concerts.emptyText": {
+    "bg": "Следващата ще е напечатана тук.",
+    "en": "The next one will be printed here.",
+    "optional": true
+  },
+  "concerts.invite": {
+    "bg": "Георги на вашето събитие",
+    "en": "Georgi at your event"
+  },
+  "concerts.inviteText": {
+    "bg": "Концерт, празник или фирмена вечер.",
+    "en": "A concert, a celebration, a company evening.",
+    "optional": true
+  },
+  "concerts.missing": {
+    "bg": "Няма такъв концерт",
+    "en": "No such concert"
+  },
+  "concerts.missingText": {
+    "bg": "Може в адреса да има сгрешена буква, а може датата да е свалена.",
+    "en": "The address may have a letter wrong, or the date has been withdrawn."
+  },
+  "songs.intro": {
+    "bg": "Натиснете обложка и песента тръгва тук, на място.",
+    "en": "Press a sleeve and the song starts right here.",
+    "optional": true
+  },
+  "songs.play": {
+    "bg": "Пуснете",
+    "en": "Play"
+  },
+  "songs.stop": {
+    "bg": "Спрете",
+    "en": "Stop"
+  },
+  "songs.spotify": {
+    "bg": "Чуйте в Spotify",
+    "en": "Listen on Spotify"
+  },
+  "songs.empty": {
+    "bg": "Тук още няма песни.",
+    "en": "No songs here yet."
+  },
+  "gallery.intro": {
+    "bg": "От сцената и край нея. Натиснете снимка, за да я видите голяма.",
+    "en": "From the stage and around it. Press a photograph to see it large.",
+    "optional": true
+  },
+  "gallery.empty": {
+    "bg": "Стените още са празни.",
+    "en": "The walls are still bare."
+  },
+  "news.intro": {
+    "bg": "Нови песни, концерти и какво предстои.",
+    "en": "New songs, concerts and what is coming next.",
+    "optional": true
+  },
+  "news.read": {
+    "bg": "Прочетете",
+    "en": "Read"
+  },
+  "news.open": {
+    "bg": "Отвори",
+    "en": "Open"
+  },
+  "news.onward": {
+    "bg": "Продължи да четеш",
+    "en": "Keep reading"
+  },
+  "news.next": {
+    "bg": "Следваща новина",
+    "en": "Next story"
+  },
+  "news.latest": {
+    "bg": "Най-новата",
+    "en": "The latest"
+  },
+  "news.empty": {
+    "bg": "Още няма новини.",
+    "en": "No news yet."
+  },
+  "news.missing": {
+    "bg": "Няма такава новина",
+    "en": "No such story"
+  },
+  "contact.intro": {
+    "bg": "Концерт, сватба, градски празник или фирмена вечер. Напишете какво имате предвид и Георги ще ви отговори по имейл.",
+    "en": "A concert, a celebration, a town festival or a company evening. Write what you have in mind, and Georgi will answer by email.",
+    "optional": true
+  },
+  "contact.name": {
+    "bg": "Име",
+    "en": "Name"
+  },
+  "contact.email": {
+    "bg": "Имейл",
+    "en": "Email"
+  },
+  "contact.phone": {
+    "bg": "Телефон, ако искате",
+    "en": "Telephone, if you like"
+  },
+  "contact.date": {
+    "bg": "Дата, ако вече има",
+    "en": "Date, if there is one"
+  },
+  "contact.occasion": {
+    "bg": "Повод",
+    "en": "Occasion"
+  },
+  "contact.occasion1": {
+    "bg": "Сватба",
+    "en": "A wedding"
+  },
+  "contact.occasion2": {
+    "bg": "Градски празник",
+    "en": "A town festival"
+  },
+  "contact.occasion3": {
+    "bg": "Фирмена вечер",
+    "en": "A company evening"
+  },
+  "contact.occasion4": {
+    "bg": "Друго",
+    "en": "Something else"
+  },
+  "contact.message": {
+    "bg": "За събитието",
+    "en": "About the event"
+  },
+  "contact.messageHint": {
+    "bg": "Къде, колко души, какво си представяте…",
+    "en": "Where, how many people, what you imagine…",
+    "optional": true
+  },
+  "contact.send": {
+    "bg": "Изпратете запитването",
+    "en": "Send the enquiry"
+  },
+  "contact.sending": {
+    "bg": "Изпраща се…",
+    "en": "Sending…"
+  },
+  "contact.kept": {
+    "bg": "Написаното се ползва само за да получите отговор и се изтрива след година.",
+    "en": "What you write is used only to answer you, and is deleted after a year."
+  },
+  "contact.keptMore": {
+    "bg": "Повече за личните данни",
+    "en": "More about it"
+  },
+  "contact.evening": {
+    "bg": "Вашата вечер",
+    "en": "Your evening"
+  },
+  "contact.ticket": {
+    "bg": "Запитване",
+    "en": "Enquiry"
+  },
+  "contact.noDate": {
+    "bg": "Дата по уговорка",
+    "en": "Date to be agreed"
+  },
+  "contact.sent": {
+    "bg": "Изпратено",
+    "en": "Sent"
+  },
+  "contact.thanks": {
+    "bg": "Благодаря",
+    "en": "Thank you"
+  },
+  "contact.arrived": {
+    "bg": "Запитването пристигна. Отговорът идва по имейл, на",
+    "en": "The enquiry has arrived. The answer comes by email, to"
+  },
+  "contact.again": {
+    "bg": "Друго запитване",
+    "en": "Ask about another date"
+  },
+  "contact.failed": {
+    "bg": "Запитването не мина. Опитайте пак.",
+    "en": "The enquiry did not get through. Try again."
+  },
+  "contact.tooMany": {
+    "bg": "Твърде много запитвания оттук в момента. Опитайте пак след няколко минути.",
+    "en": "Too many enquiries from here just now. Try again in a few minutes."
+  },
+  "privacy.title": {
+    "bg": "Какво пази сайтът за вас",
+    "en": "What the site keeps about you"
+  },
+  "privacy.intro": {
+    "bg": "Сайтът не показва реклами и не следи кой какво разглежда. Пази само онова, което сами напишете във формата за запитване.",
+    "en": "The site shows no advertising and does not follow who reads what. It keeps only what you write yourself in the booking form."
+  },
+  "privacy.contents": {
+    "bg": "На тази страница",
+    "en": "On this page"
+  },
+  "privacy.text": {
+    "bg": "# Какво се пази\nИмето и имейлът ви, самото съобщение, кога е изпратено, а ако сте ги попълнили — и телефонът и датата на събитието. Нищо от това не се показва на сайта.\n\n# Защо\nЗа да може Георги Пеев да ви отговори и да се уговорите за участието. Основанието е вашето искане преди сключване на договор — чл. 6, параграф 1, буква „б“ от Регламент (ЕС) 2016/679.\n\n# Кой го чете\nЗа данните отговаря Георги Пеев. Четат ги той и хората, които поддържат сайта. Не се продават и не се дават на други за реклама. Пазят се на сървъри във Франкфурт, наети от Render (сайтът) и Neon (базата данни).\n\n# Докога\nЗапитването се изтрива само, 12 месеца след като е пристигнало. Ако събитието е по-късно, срокът тече от неговата дата.\n\n# Бисквитки и други сайтове\nНа посетителите сайтът не слага бисквитки. Избраният език се помни само във вашия браузър. Бисквитка получават единствено хората, които влизат да редактират сайта.\n\nСнимките в галерията идват от Cloudflare, затова браузърът ви се свързва и с тях. Видеата към песните са от YouTube и се зареждат едва когато пуснете някое.\n\nЗа да спре автоматичните запитвания, сървърът брои колко са изпратени от един интернет адрес за десет минути. Броят не се записва никъде.\n\n# Вашите права\nМожете да поискате да видите данните си, да ги поправите или да ги изтриете. Напишете го през [формата за запитване](/contact) със същия имейл или отговорете на писмото, което сте получили от Георги. Ако смятате, че с данните ви се постъпва неправилно, можете да се оплачете в [Комисията за защита на личните данни](https://www.cpdp.bg).",
+    "en": "# What is kept\nYour name and email, the message itself, when it was sent, and, if you gave them, your telephone and the date of the event. None of it is shown on the site.\n\n# Why\nSo that Georgi Peev can answer you and agree on the performance. The ground for it is your own request before a contract is made — Article 6(1)(b) of Regulation (EU) 2016/679.\n\n# Who reads it\nGeorgi Peev is responsible for the data. It is read by him and by the people who maintain the site. It is not sold and not given to anyone for advertising. It is kept on servers in Frankfurt, rented from Render (the site) and Neon (the database).\n\n# For how long\nAn enquiry is deleted by itself 12 months after it arrives. If the event is later than that, the time is counted from its date.\n\n# Cookies and other sites\nThe site sets no cookies for visitors. The language you choose is remembered only in your own browser. The only people who get a cookie are the ones who sign in to edit the site.\n\nThe pictures in the gallery come from Cloudflare, so your browser connects to them as well. The videos of the songs are YouTube's and are loaded only when you play one.\n\nTo stop automatic enquiries, the server counts how many come from one internet address in ten minutes. The count is not written down anywhere.\n\n# Your rights\nYou can ask to see your data, to have it corrected or to have it deleted. Write through the [booking form](/contact) with the same email, or reply to the message you received from Georgi. If you think your data is handled wrongly, you can complain to the [Commission for Personal Data Protection](https://www.cpdp.bg) in Bulgaria.",
+    "paragraphs": true
+  },
+  "search.home": {
+    "bg": "Официалният сайт на певеца Георги Пеев: предстоящи концерти, новини и снимки.",
+    "en": "The official site of the singer Georgi Peev: concerts, news and photographs."
+  },
+  "search.concerts": {
+    "bg": "Предстоящите участия на Георги Пеев: дати, зали и билети.",
+    "en": "Where Georgi Peev sings next: dates, halls and tickets."
+  },
+  "search.songs": {
+    "bg": "Песните на Георги Пеев: видеа и записи.",
+    "en": "The songs of Georgi Peev: videos and recordings."
+  },
+  "search.gallery": {
+    "bg": "Снимки от концерти, студио и кулиси.",
+    "en": "Photographs from concerts, the studio and backstage."
+  },
+  "search.news": {
+    "bg": "Новини от Георги Пеев: песни, концерти и какво предстои.",
+    "en": "News from Georgi Peev: songs, concerts and what is coming next."
+  },
+  "search.contact": {
+    "bg": "Сватба, градски празник или фирмена вечер: попитайте Георги Пеев за свободна дата.",
+    "en": "A wedding, a town festival or a company evening: ask Georgi Peev for a free date."
+  },
+  "search.privacy": {
+    "bg": "Какво пази сайтът на Георги Пеев, когато изпратите запитване, защо и докога.",
+    "en": "What the site of Georgi Peev keeps when you send an enquiry, why and for how long."
+  },
+  "other.loading": {
+    "bg": "Зарежда се…",
+    "en": "Loading…"
+  },
+  "other.again": {
+    "bg": "Опитайте пак",
+    "en": "Try again"
+  },
+  "other.failed": {
+    "bg": "Това не се зареди.",
+    "en": "This did not load."
+  },
+  "other.failedText": {
+    "bg": "Случва се, когато връзката прекъсне. Нищо не е изчезнало.",
+    "en": "This happens when the connection drops. Everything is still here."
+  },
+  "other.missing": {
+    "bg": "Страницата я няма",
+    "en": "Page not found"
+  },
+  "other.missingTitle": {
+    "bg": "Тук няма запис",
+    "en": "Nothing is recorded here"
+  },
+  "other.missingLine": {
+    "bg": "Иглата е подминала последната песен и под нея има само тишина.",
+    "en": "The needle has run past the last song, and there is only silence under it.",
+    "optional": true
+  },
+  "other.missingWhy": {
+    "bg": "Адресът е сгрешен или страницата се е преместила, откакто връзката е направена.",
+    "en": "The address is wrong, or the page has moved since the link was made.",
+    "optional": true
+  },
+  "other.toStart": {
+    "bg": "Към началото",
+    "en": "To the home page"
+  },
+  "other.broken": {
+    "bg": "Нещо се счупи",
+    "en": "Something broke"
+  },
+  "other.brokenTitle": {
+    "bg": "Скъса се струна",
+    "en": "The string snapped"
+  },
+  "other.brokenText": {
+    "bg": "Тази страница не можа да се покаже. Обикновено помага да се зареди отново.",
+    "en": "This page could not be shown. Loading it again usually helps."
+  },
+  "other.reload": {
+    "bg": "Зареди отново",
+    "en": "Load it again"
+  }
+}

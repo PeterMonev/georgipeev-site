@@ -321,3 +321,12 @@ export type AdminOverview = {
   newestEnquiry: EnquiryItem | null;
   profile: { hasBio: boolean; hasEnglishBio: boolean; links: number };
 };
+
+/** Mirrors GeorgiPeev.Web.Features.Site.PlacedPhoto. */
+export type PlacedPhoto = Omit<PhotoAdminItem, "sortOrder" | "isPublished">;
+
+/** Mirrors GeorgiPeev.Web.Features.Site.SiteView — only what differs from the first texts. */
+export type SiteView = {
+  words: Partial<Record<string, Localized>>;
+  photos: Partial<Record<string, PlacedPhoto>>;
+};

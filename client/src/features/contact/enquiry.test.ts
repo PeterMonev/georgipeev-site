@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { check, empty, occasions, toInput, type Values } from "./enquiry";
+import type { Lang } from "../../api/types";
+import { FIRST_WORDS } from "../../site/siteContext";
+import type { Say } from "../../site/useWords";
+import { check, empty, toInput, type Values } from "./enquiry";
+
+const say = (lang: Lang): Say => (key) => FIRST_WORDS[key][lang];
 
 const now = new Date("2027-05-09T18:00:00Z");
 const asked: Values = {
@@ -26,7 +31,7 @@ describe("the day being asked about", () => {
 
 it("keeps the chosen occasion when the language changes", () => {
   const wedding = { ...asked, occasion: 0 };
-  expect(toInput(wedding, "bg").message).toBe(`${occasions.bg[0]}.\n${asked.message}`);
-  expect(toInput(wedding, "en").message).toBe(`${occasions.en[0]}.\n${asked.message}`);
-  expect(toInput(asked, "en").message).toBe(asked.message);
+  expect(toInput(wedding, say("bg")).message).toBe(`Сватба.\n${asked.message}`);
+  expect(toInput(wedding, say("en")).message).toBe(`A wedding.\n${asked.message}`);
+  expect(toInput(asked, say("en")).message).toBe(asked.message);
 });

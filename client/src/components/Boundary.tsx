@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import type { Lang } from "../api/types";
+import { useWords } from "../site/useWords";
 import styles from "./Boundary.module.css";
 
 type Props = {
@@ -35,20 +36,22 @@ export class Boundary extends Component<Props, { isBroken: boolean }> {
   render() {
     if (!this.state.isBroken) return this.props.children;
 
-    const en = this.props.lang === "en";
-    return (
-      <section role="alert" className={styles.broken}>
-        <p className="kicker">{en ? "Something broke" : "Нещо се счупи"}</p>
-        <h1 className={styles.title}>{en ? "The string snapped" : "Скъса се струна"}</h1>
-        <p className={styles.why}>
-          {en
-            ? "This page could not be shown. Loading it again usually helps."
-            : "Тази страница не можа да се покаже. Обикновено помага да се зареди отново."}
-        </p>
-        <button type="button" className="btn" onClick={() => window.location.reload()}>
-          {en ? "Load it again" : "Зареди отново"}
-        </button>
-      </section>
-    );
+    return <Broken lang={this.props.lang} />;
   }
+}
+
+/** Apart, because a class cannot ask for its words with a hook. */
+function Broken({ lang }: { lang: Lang }) {
+  const t = useWords(lang);
+
+  return (
+    <section role="alert" className={styles.broken}>
+      <p className="kicker">{t("other.broken")}</p>
+      <h1 className={styles.title}>{t("other.brokenTitle")}</h1>
+      <p className={styles.why}>{t("other.brokenText")}</p>
+      <button type="button" className="btn" onClick={() => window.location.reload()}>
+        {t("other.reload")}
+      </button>
+    </section>
+  );
 }

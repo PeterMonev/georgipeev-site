@@ -1,6 +1,10 @@
 using System.Globalization;
 using System.Net;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Text.Unicode;
+using GeorgiPeev.Web.Features.Site;
 
 namespace GeorgiPeev.Web.Features.Seo;
 
@@ -10,7 +14,13 @@ namespace GeorgiPeev.Web.Features.Seo;
 /// </summary>
 internal static partial class SeoHtml
 {
-    public static string Render(string template, PageMeta meta, string pageUrl)
+    /// <summary>As it is for the facts below, and with Cyrillic left readable, which is a sixth of the size.</summary>
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic, UnicodeRanges.GeneralPunctuation),
+    };
+
+    public static string Render(string template, PageMeta meta, string pageUrl, SiteView? site = null)
     {
         var tags = new List<string>
         {
@@ -25,7 +35,7 @@ internal static partial class SeoHtml
             Meta("property", "og:description", meta.Description),
             Meta("property", "og:type", meta.Type),
             Meta("property", "og:url", pageUrl),
-            Meta("property", "og:site_name", "Георги Пеев"),
+            Meta("property", "og:site_name", site?.Say("site.name") ?? SiteCatalog.Words["site.name"].Bg),
             Meta("property", "og:locale", "bg_BG"),
         };
 
@@ -48,6 +58,13 @@ internal static partial class SeoHtml
             // serializer writes < and > as \u003C and \u003E by itself, which
             // is what keeps a venue named "</script>" from ending this one.
             tags.Add($"<script type=\"application/ld+json\">{meta.Facts.ToJsonString()}</script>");
+        }
+
+        if (site is not null)
+        {
+            // The texts Georgi has changed come with the page and not after it,
+            // or the first ones would be seen for a moment before his.
+            tags.Add($"<script type=\"application/json\" id=\"site\">{JsonSerializer.Serialize(site, Json)}</script>");
         }
 
         var block = string.Concat(tags.Select(tag => "    " + tag + "\n"));

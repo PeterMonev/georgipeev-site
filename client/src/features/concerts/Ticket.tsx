@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import type { ConcertListItem, Lang } from "../../api/types";
 import styles from "./Ticket.module.css";
 import { TicketCard } from "./TicketCard";
+import { useWords } from "../../site/useWords";
 import { countdown, whenOf } from "./when";
 
 /**
@@ -23,7 +24,7 @@ export function Ticket({
   /** As in TicketCard: lying when there is room, or always standing. */
   shape?: "auto" | "tall";
 }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   // Read once: a rendering has to come out the same every time it is run.
   const [now] = useState(() => Date.now());
 
@@ -40,8 +41,8 @@ export function Ticket({
           print: (
             <div className={styles.body} style={setting(concert.venue)}>
               <p className={styles.top}>
-                <span>{en ? "Georgi Peev" : "Георги Пеев"}</span>
-                <span>{en ? "Concert" : "Концерт"}</span>
+                <span>{t("site.name")}</span>
+                <span>{t("concerts.ticket")}</span>
               </p>
 
               <time dateTime={concert.startsAt} className={styles.when}>
@@ -78,11 +79,11 @@ export function Ticket({
               <p className={styles.admit}>
                 {concert.ticketUrl ? (
                   <>
-                    {en ? "Tickets" : "Билети"} <span aria-hidden="true">↗</span>
+                    {t("concerts.tickets")} <span aria-hidden="true">↗</span>
                   </>
                 ) : (
                   <>
-                    {en ? "Details" : "Повече"} <span aria-hidden="true">→</span>
+                    {t("concerts.more")} <span aria-hidden="true">→</span>
                   </>
                 )}
                 {/* A list of the links on a page is read without what is round them. */}

@@ -7,6 +7,8 @@ import { Title } from "../../components/Title";
 import { clamp, wantsCalm } from "../../lib/motion";
 import { createProjector, poster, shapeFor, type Shape } from "./film/projector";
 import { filmAt, SCORE, within } from "./film/score";
+import type { Place } from "../../site/places";
+import { useWords } from "../../site/useWords";
 import styles from "./Show.module.css";
 
 /** How many pictures the rehearsal takes, and how much of it can be seen. */
@@ -26,8 +28,8 @@ const UNSEEN = "0.004";
  * movement, or is saving data, gets its first picture and the same words one
  * under another.
  */
-export function Show({ lang, photos }: { lang: Lang; photos: readonly PhotoItem[] }) {
-  const en = lang === "en";
+export function Show({ lang, stands }: { lang: Lang; stands: (place: Place) => PhotoItem | undefined }) {
+  const t = useWords(lang);
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -240,18 +242,15 @@ export function Show({ lang, photos }: { lang: Lang; photos: readonly PhotoItem[
   // In another language these are other words, and more or fewer of them.
   useEffect(() => retell.current?.(), [lang]);
 
-  const photo = pick(photos, shape);
+  // One for a screen that lies and one for a screen that stands.
+  const photo = stands(shape === "tall" ? "home.tall" : "home.wide");
   useEffect(() => {
     // Wherever a picture is cut to fill a screen, its point of focus stays as
     // far across the screen as it was across the picture.
     face.current.x = photo?.focusX ?? 0.5;
     face.current.y = photo?.focusY ?? 0.5;
   }, [photo]);
-  const words = (
-    en
-      ? "Songs on a stage, a band behind them, and a voice you remember afterwards."
-      : "Песни на сцена, живи музиканти зад тях и глас, който се помни после."
-  ).split(" ");
+  const words = t("home.line").split(" ");
 
   return (
     <section ref={section} className={styles.show} data-show data-calm={calm || undefined}>
@@ -262,17 +261,17 @@ export function Show({ lang, photos }: { lang: Lang; photos: readonly PhotoItem[
         </div>
 
         <div className={styles.name}>
-          <Title className={styles.title}>{en ? "Georgi Peev" : "Георги Пеев"}</Title>
+          <Title className={styles.title}>{t("site.name")}</Title>
           <div className={styles.actions}>
             <Link to="/concerts" className="btn btn-main">
-              {en ? "Concerts" : "Концерти"}
+              {t("site.concerts")}
             </Link>
             <Link to="/songs" className="btn">
-              {en ? "Songs" : "Песни"}
+              {t("site.songs")}
             </Link>
             {!calm && (
               <p className={styles.hint} aria-hidden="true">
-                {en ? "Scroll and it plays" : "Превъртете и ще засвири"}
+                {t("home.hint")}
               </p>
             )}
           </div>
@@ -285,7 +284,7 @@ export function Show({ lang, photos }: { lang: Lang; photos: readonly PhotoItem[
         </p>
 
         <div className={styles.photo}>
-          {photo !== null && (
+          {photo !== undefined && (
             <img
               src={photo.urls.large}
               srcSet={`${photo.urls.medium} 900w, ${photo.urls.large} 1600w`}
@@ -312,25 +311,14 @@ export function Show({ lang, photos }: { lang: Lang; photos: readonly PhotoItem[
             if (!calm && window.scrollY < end - window.innerHeight) window.scrollTo({ top: end });
           }}
         >
-          <h2>{en ? "Between opera and rock" : "Между операта и рока"}</h2>
+          <h2>{t("home.photo")}</h2>
           <Link to="/about" className="btn">
-            {en ? "About Georgi" : "За Георги"}
+            {t("home.toAbout")}
           </Link>
         </div>
       </div>
     </section>
   );
-}
-
-/**
- * The first photograph that was taken the way this screen is held. Of the
- * upright ones the second, when there is one: the first stands beside his
- * biography, further down the same page.
- */
-function pick(photos: readonly PhotoItem[], shape: Shape): PhotoItem | null {
-  const upright = shape === "tall";
-  const held = photos.filter((photo) => photo.height > photo.width === upright);
-  return (upright ? held[1] : undefined) ?? held[0] ?? photos[0] ?? null;
 }
 
 /** Asked for by the person in their browser, or forced on them by the signal. */

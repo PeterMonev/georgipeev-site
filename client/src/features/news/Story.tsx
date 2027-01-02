@@ -7,13 +7,14 @@ import { Arrow } from "../../components/Arrow";
 import { NextStory } from "./NextStory";
 import { toParagraphs } from "../../lib/paragraphs";
 import { ShareButton } from "../../components/ShareButton";
+import { useWords } from "../../site/useWords";
 import styles from "./Story.module.css";
 
 /** Below this an opening letter three lines tall would have nothing to stand in. */
 const LONG_ENOUGH_FOR_A_CAPITAL = 240;
 
 export function Story({ story, lang }: { story: NewsDetail; lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const paragraphs = toParagraphs(story.body);
   const isLong = (paragraphs[0]?.length ?? 0) > LONG_ENOUGH_FOR_A_CAPITAL;
 
@@ -28,7 +29,7 @@ export function Story({ story, lang }: { story: NewsDetail; lang: Lang }) {
           <Reveal>
             <Link to="/news" className={styles.back}>
               <Arrow className={styles.backward} />
-              {en ? "All news" : "Всички новини"}
+              {t("home.allNews")}
             </Link>
           </Reveal>
           <Title className={styles.title}>{story.title}</Title>
@@ -57,7 +58,7 @@ export function Story({ story, lang }: { story: NewsDetail; lang: Lang }) {
           {story.link !== null && (
             <Reveal className={styles.actions}>
               <a href={story.link} target="_blank" rel="noopener noreferrer" className="btn">
-                {en ? "Open" : "Отвори"}
+                {t("news.open")}
               </a>
             </Reveal>
           )}

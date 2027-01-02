@@ -5,6 +5,7 @@ import print from "../concerts/Ticket.module.css";
 import { TicketCard } from "../concerts/TicketCard";
 import { whenOf } from "../concerts/when";
 import { occasionOf, type Values } from "./enquiry";
+import { useWords } from "../../site/useWords";
 import styles from "./YourTicket.module.css";
 
 /**
@@ -14,11 +15,12 @@ import styles from "./YourTicket.module.css";
  */
 export function YourTicket({ values, lang }: { values: Values; lang: Lang }) {
   const en = lang === "en";
+  const t = useWords(lang);
   // No day yet while nothing is written, and while the year is half typed.
   const day = fromSofiaLocal(`${values.eventDate}T00:00`);
   const when = day === null ? null : whenOf(day, lang);
   const name = values.name.trim();
-  const occasion = occasionOf(values, lang) || (en ? "Your evening" : "Вашата вечер");
+  const occasion = occasionOf(values, t) || t("contact.evening");
 
   return (
     <div aria-hidden="true">
@@ -29,12 +31,12 @@ export function YourTicket({ values, lang }: { values: Values; lang: Lang }) {
           print: (
             <div className={print.body}>
               <p className={print.top}>
-                <span>{en ? "Georgi Peev" : "Георги Пеев"}</span>
-                <span>{en ? "Enquiry" : "Запитване"}</span>
+                <span>{t("site.name")}</span>
+                <span>{t("contact.ticket")}</span>
               </p>
 
               {when === null ? (
-                <p className={styles.soon}>{en ? "Date to be agreed" : "Дата по уговорка"}</p>
+                <p className={styles.soon}>{t("contact.noDate")}</p>
               ) : (
                 <p className={print.when}>
                   <span className={print.day}>{when.day}</span>
@@ -56,7 +58,7 @@ export function YourTicket({ values, lang }: { values: Values; lang: Lang }) {
             </div>
           ),
         }}
-        stub={{ print: <p className={print.admit}>{en ? "Sent" : "Изпратено"}</p> }}
+        stub={{ print: <p className={print.admit}>{t("contact.sent")}</p> }}
       />
     </div>
   );

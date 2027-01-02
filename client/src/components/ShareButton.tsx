@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Lang } from "../api/types";
+import { useWords } from "../site/useWords";
 import { share } from "../lib/share";
 
 /** How long the button says what it has done before it is a button again. */
@@ -10,7 +11,7 @@ const SAID_FOR = 2600;
  * there is not. Neither needs a button, a script or a cookie from any network.
  */
 export function ShareButton({ title, lang }: { title: string; lang: Lang }) {
-  const en = lang === "en";
+  const t = useWords(lang);
   const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
 
   useEffect(() => {
@@ -26,14 +27,14 @@ export function ShareButton({ title, lang }: { title: string; lang: Lang }) {
   }
 
   const words = {
-    copied: en ? "Link copied" : "Копирано",
-    failed: en ? "Could not copy" : "Не се копира",
+    copied: t("site.shared"),
+    failed: t("site.notShared"),
   };
 
   return (
     <>
       <button type="button" className="btn" onClick={onClick}>
-        {outcome === null ? (en ? "Share" : "Споделете") : words[outcome]}
+        {outcome === null ? t("site.share") : words[outcome]}
       </button>
       {/* A button that changes its name is not announced by itself. */}
       <span role="status" className="unseen">

@@ -7,6 +7,7 @@ import type { Lang } from "../../api/types";
 import { toSofiaLocal } from "../../lib/sofiaTime";
 import { check, describeFailure, LEAST, MOST, occasions, toInput, type Values } from "./enquiry";
 import styles from "./EnquiryForm.module.css";
+import { useWords } from "../../site/useWords";
 import { Field } from "./Field";
 
 /**
@@ -26,6 +27,7 @@ export function EnquiryForm({
   onSent: () => void;
 }) {
   const en = lang === "en";
+  const t = useWords(lang);
   const form = useRef<HTMLFormElement>(null);
   const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -57,10 +59,10 @@ export function EnquiryForm({
     setSending(true);
     setErrors({});
     try {
-      await sendEnquiry(toInput(values, lang));
+      await sendEnquiry(toInput(values, t));
       onSent();
     } catch (caught: unknown) {
-      complain(describeFailure(caught, lang));
+      complain(describeFailure(caught, lang, t));
       setSending(false);
     }
   }
@@ -72,7 +74,7 @@ export function EnquiryForm({
     // browser's language, and disappear. Ours stay beside their fields.
     <form ref={form} onSubmit={(event) => void handleSubmit(event)} className={styles.form} noValidate>
       <div className={styles.halves}>
-        <Field label={en ? "Name" : "Име"} problem={errors.name}>
+        <Field label={t("contact.name")} problem={errors.name}>
           {(field) => (
             <input
               {...field}
@@ -85,7 +87,7 @@ export function EnquiryForm({
           )}
         </Field>
 
-        <Field label={en ? "Email" : "Имейл"} problem={errors.email}>
+        <Field label={t("contact.email")} problem={errors.email}>
           {(field) => (
             <input
               {...field}
@@ -100,7 +102,7 @@ export function EnquiryForm({
           )}
         </Field>
 
-        <Field label={en ? "Telephone, if you like" : "Телефон, ако искате"} problem={errors.phone}>
+        <Field label={t("contact.phone")} problem={errors.phone}>
           {(field) => (
             <input
               {...field}
@@ -113,7 +115,7 @@ export function EnquiryForm({
           )}
         </Field>
 
-        <Field label={en ? "Date, if there is one" : "Дата, ако вече има"} problem={errors.eventDate}>
+        <Field label={t("contact.date")} problem={errors.eventDate}>
           {(field) => (
             <input
               {...field}
@@ -127,9 +129,9 @@ export function EnquiryForm({
       </div>
 
       <fieldset className={styles.occasion}>
-        <legend>{en ? "Occasion" : "Повод"}</legend>
+        <legend>{t("contact.occasion")}</legend>
         <div className={styles.occasions}>
-          {[...occasions[lang], en ? "Something else" : "Друго"].map((occasion, index, all) => {
+          {[...occasions, "contact.occasion4" as const].map(t).map((occasion, index, all) => {
             // The last one says only that none of the others fits; that is
             // the same as saying nothing, and is sent as nothing.
             const value = index === all.length - 1 ? null : index;
@@ -150,7 +152,7 @@ export function EnquiryForm({
       </fieldset>
 
       <Field
-        label={en ? "About the event" : "За събитието"}
+        label={t("contact.message")}
         problem={errors.message}
         hint={
           written < LEAST
@@ -166,7 +168,7 @@ export function EnquiryForm({
             rows={5}
             value={values.message}
             onChange={(event) => set("message", event.target.value)}
-            placeholder={en ? "Where, how many people, what you imagine…" : "Къде, колко души, какво си представяте…"}
+            placeholder={t("contact.messageHint")}
             maxLength={MOST}
             required
           />
@@ -201,14 +203,12 @@ export function EnquiryForm({
         {/* Not disabled while sending: a disabled button drops the focus, and
             the keyboard is left standing nowhere. A second press does nothing. */}
         <button type="submit" className={`btn btn-main ${styles.button}`} aria-disabled={sending || undefined}>
-          {sending ? (en ? "Sending…" : "Изпраща се…") : en ? "Send the enquiry" : "Изпратете запитването"}
+          {sending ? t("contact.sending") : t("contact.send")}
         </button>
 
         <p className={styles.privacy}>
-          {en
-            ? "What you write is used only to answer you, and is deleted after a year. "
-            : "Написаното се ползва само за да получите отговор и се изтрива след година. "}
-          <Link to="/privacy">{en ? "More about it" : "Повече за личните данни"}</Link>
+          {t("contact.kept")}{" "}
+          <Link to="/privacy">{t("contact.keptMore")}</Link>
         </p>
       </div>
     </form>

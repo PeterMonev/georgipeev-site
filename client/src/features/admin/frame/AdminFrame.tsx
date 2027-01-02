@@ -21,14 +21,15 @@ const enquiries: Place = { to: "/admin/enquiries", icon: "enquiries", bg: "За�
 const photos: Place = { to: "/admin/photos", icon: "photos", bg: "Снимки", en: "Pictures" };
 const songs: Place = { to: "/admin/songs", icon: "songs", bg: "Песни", en: "Songs" };
 const news: Place = { to: "/admin/news", icon: "news", bg: "Новини", en: "News" };
+const pages: Place = { to: "/admin/pages", icon: "pages", bg: "Страници", en: "Pages" };
 const about: Place = { to: "/admin/about", icon: "about", bg: "За мен и връзки", en: "About and links" };
 const password: Place = { to: "/admin/password", icon: "password", bg: "Парола", en: "Password" };
 
 /** On a computer everything is in view. */
-const side = [home, concerts, enquiries, photos, songs, news, about];
+const side = [home, concerts, enquiries, photos, songs, news, about, pages];
 /** Under the thumb: what is opened most; the rest is one press further. */
 const bar = [home, concerts, enquiries, photos];
-const rest = [songs, news, about, password];
+const rest = [songs, news, about, pages, password];
 
 /**
  * What stands around every page behind the sign-in: where you can go, how many

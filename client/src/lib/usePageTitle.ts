@@ -1,7 +1,5 @@
 import { useEffect } from "react";
-
-/** What every tab is called after the page's own name. */
-const SITE = { bg: "Георги Пеев", en: "Georgi Peev" } as const;
+import { useWords } from "../site/useWords";
 
 /**
  * Names the browser tab after the page being looked at.
@@ -17,9 +15,12 @@ const SITE = { bg: "Георги Пеев", en: "Georgi Peev" } as const;
  * an empty string for the page that is the site itself.
  */
 export function usePageTitle(page: string | null, lang: "bg" | "en") {
+  // What every tab is called after the page's own name.
+  const site = useWords(lang)("site.name");
+
   useEffect(() => {
     if (page === null) return;
 
-    document.title = page === "" ? SITE[lang] : `${page} — ${SITE[lang]}`;
-  }, [page, lang]);
+    document.title = page === "" ? site : `${page} — ${site}`;
+  }, [page, site]);
 }

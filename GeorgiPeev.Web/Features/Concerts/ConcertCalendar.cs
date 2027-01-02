@@ -20,7 +20,7 @@ internal static class ConcertCalendar
     /// </summary>
     private static readonly TimeSpan Length = TimeSpan.FromHours(2);
 
-    public static string For(ConcertDetail concert, DateTimeOffset now)
+    public static string For(ConcertDetail concert, DateTimeOffset now, string singer)
     {
         var lines = new List<string>
         {
@@ -38,7 +38,7 @@ internal static class ConcertCalendar
             $"DTSTAMP:{Stamp(now)}",
             $"DTSTART:{Stamp(concert.StartsAt)}",
             $"DTEND:{Stamp(concert.StartsAt + Length)}",
-            Fold($"SUMMARY:{Escape(Title(concert))}"),
+            Fold($"SUMMARY:{Escape($"{singer} — {(concert.Note == "" ? concert.Venue : concert.Note)}")}"),
             Fold($"LOCATION:{Escape($"{concert.Venue}, {concert.City}")}"),
         };
 
@@ -55,9 +55,6 @@ internal static class ConcertCalendar
         // readers mean it.
         return string.Join("\r\n", lines) + "\r\n";
     }
-
-    private static string Title(ConcertDetail concert) =>
-        concert.Note == "" ? $"Георги Пеев — {concert.Venue}" : $"Георги Пеев — {concert.Note}";
 
     private static string Description(ConcertDetail concert) =>
         concert.Description != "" ? concert.Description : concert.Note;
