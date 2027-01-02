@@ -309,8 +309,7 @@ section[tabindex="-1"]:focus-visible {
 
 /* ---------- the pointer: see components/Cursor.tsx ---------- */
 
-html[data-cursor="on"],
-html[data-cursor="over"] {
+html[data-cursor="on"] {
   &,
   & * {
     cursor: none;

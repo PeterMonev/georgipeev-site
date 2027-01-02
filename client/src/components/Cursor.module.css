@@ -4,14 +4,14 @@
   inset: 0 auto auto 0;
   z-index: 200;
   pointer-events: none;
+  will-change: transform;
   /* Apart from the page, or it would stay behind in the picture of the old one. */
   view-transition-name: cursor;
   opacity: 0;
   transition: opacity 0.2s;
 }
 
-:global(html[data-cursor="on"]) .place,
-:global(html[data-cursor="over"]) .place {
+:global(html[data-cursor="on"]) .place {
   opacity: 1;
 }
 
@@ -25,7 +25,7 @@
   transition: scale 0.4s var(--ez);
 }
 
-:global(html[data-cursor="over"]) .size {
+.place[data-over] .size {
   /* Larger, but not so large that it hides the word it is about to press. */
   scale: 1.28;
 }

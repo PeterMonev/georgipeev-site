@@ -50,11 +50,19 @@ describe.each([
     const strip = (name: string, length: number) =>
       Array.from({ length }, (_, i) => `/art/film/${film.edition}/${shape}/${name}-${String(i).padStart(3, "0")}.webp`);
     const ours = [...PICTURES].filter((path) => path.includes(`/${shape}/`)).sort();
-    expect(ours).toEqual([...strip("loop", film.loop.frames), ...strip("ride", film.frames)]);
+    const motion = `/art/film/${film.edition}/${shape}/motion.webp`;
+    expect(ours).toEqual([...strip("loop", film.loop.frames), motion, ...strip("ride", film.frames)]);
   });
 
   it("knows where the label is in every picture", () => {
     expect(film.label).toHaveLength(film.frames);
+  });
+
+  it("knows how far everything goes between every two pictures", () => {
+    const { reach, columns, across, down, width, height } = film.motion;
+    expect(reach).toHaveLength(film.frames - 1);
+    expect(width).toBe(columns * 2 * across);
+    expect(height).toBe(Math.ceil((film.frames - 1) / columns) * down);
   });
 
   it("ends looking straight down at the middle of the label", () => {

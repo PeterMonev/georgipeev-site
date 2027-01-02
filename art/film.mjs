@@ -10,7 +10,14 @@
  *
  * The loop is stored as the record alone, cut out of the frame: nothing else
  * in it moves, and a third of the picture is a third of the download.
+ *
+ * With them goes motion.webp, if motion.py has been run: one small picture in
+ * which colours are distances. For every two neighbours in the ride it has two
+ * tiles side by side, where each part of the first goes and where each part of
+ * the second came from, red across and green down, and the middle of the scale
+ * is no movement at all. How far the ends of the scale are is in the JSON.
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -72,10 +79,57 @@ for (const shape of ["wide", "tall"]) {
     });
   }
 
+  const motion = await packMotion(shape, ride.frames, path.join(out, "motion.webp"));
+  bytes += motion?.bytes ?? 0;
+
   const data = path.join(root, "src", "features", "home", "film", `${shape}.json`);
   fs.mkdirSync(path.dirname(data), { recursive: true });
-  fs.writeFileSync(data, `${JSON.stringify({ edition: EDITION, width, height, frames: ride.frames, loop, label: ride.label })}\n`);
+  fs.writeFileSync(data, `${JSON.stringify({ edition: EDITION, width, height, frames: ride.frames, loop, motion: motion?.scale ?? null, label: ride.label })}\n`);
   console.log(`${shape}: ${rides.length}/${ride.frames} + ${turns.length} pictures, ${(bytes / 1e6).toFixed(2)} MB`);
+}
+
+async function packMotion(shape, frames, target) {
+  const from = path.join(source, `motion-${shape}.bin`);
+  if (!fs.existsSync(from)) return null;
+
+  const [across, down] = shape === "wide" ? [128, 72] : [72, 128];
+  const file = fs.readFileSync(from);
+  const numbers = new Float32Array(file.buffer, file.byteOffset, file.length / 4);
+  const knots = across * down;
+  if (numbers.length !== frames * knots * 4) throw new Error(`${from} is of another film`);
+
+  const columns = 8;
+  const width = columns * 2 * across;
+  const height = Math.ceil((frames - 1) / columns) * down;
+  const pixels = Buffer.alloc(width * height * 3, 128);
+  const reach = [];
+
+  for (let pair = 0; pair < frames - 1; pair++) {
+    const at = (tile, knot, axis) => numbers[((pair + tile) * knots + knot) * 4 + tile * 2 + axis];
+    let most = 0.002;
+    for (let knot = 0; knot < knots; knot++)
+      for (const tile of [0, 1]) for (const axis of [0, 1]) most = Math.max(most, Math.abs(at(tile, knot, axis)));
+    most = Math.min(most, 0.16);
+    reach.push(Number(most.toFixed(5)));
+
+    const left = (pair % columns) * 2 * across;
+    const top = Math.floor(pair / columns) * down;
+    for (const tile of [0, 1]) {
+      for (let knot = 0; knot < knots; knot++) {
+        const x = left + tile * across + (knot % across);
+        const y = top + Math.floor(knot / across);
+        for (const axis of [0, 1]) {
+          const part = Math.max(-1, Math.min(1, at(tile, knot, axis) / most));
+          pixels[(y * width + x) * 3 + axis] = 128 + Math.round(part * 127);
+        }
+      }
+    }
+  }
+
+  const bytes = await write(sharp(pixels, { raw: { width, height, channels: 3 } }).webp({ lossless: true, effort: 6 }), target);
+  // Part of the address: a better map of the same film needs no new edition.
+  const version = crypto.createHash("sha256").update(pixels).digest("hex").slice(0, 8);
+  return { bytes, scale: { version, columns, across, down, width, height, reach } };
 }
 
 function pictures(folder) {

@@ -29,19 +29,19 @@
     view-transition-name: header;
   }
 
-  /* Glass over the page as it scrolls under; the tint keeps text readable.
-     On a layer of its own, because only a layer's opacity can be faded: the
-     blur itself cannot be animated. */
+  /* Smoked glass over the page as it scrolls under; the tint keeps text
+     readable. Not frosted: a blur would have to be worked out again at every
+     step of the scroll, on every page, and it is the one thing here that a
+     busy computer could be felt to stumble on. */
   &::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     border-bottom: 1px solid var(--line);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 78%, transparent), color-mix(in srgb, var(--bg) 54%, transparent));
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    backdrop-filter: blur(14px) saturate(1.4);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 97%, transparent), color-mix(in srgb, var(--bg) 88%, transparent));
     opacity: 0;
+    will-change: opacity;
     transition: opacity var(--t-mov);
   }
 

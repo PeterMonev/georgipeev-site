@@ -16,7 +16,6 @@
   height: 100lvh;
   overflow: clip;
   --name: 1;
-  --words: 0;
   --words-in: 0;
   --photo: 0;
   --next: 0;
@@ -55,6 +54,8 @@
   position: absolute;
   inset: 0;
   z-index: 1;
+  /* A layer of its own: fading it is then the graphics card's work alone. */
+  will-change: opacity;
 }
 
 .film::before {
@@ -99,6 +100,7 @@
 /* ---------- the name ---------- */
 
 .name {
+  will-change: opacity, translate;
   opacity: var(--name);
   translate: 0 calc((1 - var(--name)) * -14vh);
 }
@@ -164,10 +166,11 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
   opacity: var(--words-in);
+  will-change: opacity;
 
-  /* Each word comes up as the needle gets to it, three of them at a time. */
+  /* How far each of them has come up is said by Show.tsx. */
   span {
-    opacity: calc(0.13 + 0.87 * clamp(0, (var(--words) * (var(--n) + 3) - var(--w)) / 3, 1));
+    opacity: 0.13;
   }
 }
 
@@ -177,7 +180,8 @@
   z-index: 3;
   overflow: clip;
   opacity: var(--photo);
-  clip-path: circle(var(--r, 0) at var(--x, 50%) var(--y, 50%));
+  clip-path: circle(0);
+  will-change: opacity;
   /* What is there when no photograph has been published yet: the lights. */
   background:
     radial-gradient(60vmax 60vmax at 20% 10%, var(--o1), transparent 62%),
@@ -189,6 +193,7 @@
     object-fit: cover;
     transform: scale(var(--s, 1));
     transform-origin: var(--x, 50%) var(--y, 50%);
+    will-change: transform;
   }
 
   /* The floor of the picture goes dark as the words arrive on it. */
@@ -197,7 +202,8 @@
     position: absolute;
     inset: 0;
     background: linear-gradient(0deg, color-mix(in srgb, var(--stage) 92%, transparent), transparent 64%);
-    opacity: calc(0.35 + 0.65 * var(--next));
+    opacity: var(--dark, 0.35);
+    will-change: opacity;
   }
 }
 
@@ -205,6 +211,7 @@
 
 .next {
   z-index: 4;
+  will-change: opacity, translate;
   opacity: var(--next);
   translate: 0 calc((1 - var(--next)) * 7vh);
 
@@ -227,7 +234,8 @@
   pointer-events: none;
 }
 
-.stage:not([data-part="name"]) .name {
+.stage:not([data-part="name"]) .name,
+.stage[data-part="name"] .words {
   visibility: hidden;
 }
 
@@ -275,7 +283,6 @@
     height: auto;
     overflow: visible;
     --words-in: 1;
-    --words: 1;
     --photo: 1;
     --next: 1;
   }
@@ -304,15 +311,21 @@
     max-width: 18ch;
     margin: 0 auto;
     padding: clamp(60px, 14vh, 160px) var(--pad);
+
+    span {
+      opacity: 1;
+    }
   }
 
   .photo {
+    --dark: 1;
     position: relative;
     height: 88svh;
     clip-path: none;
   }
 
   .name,
+  .words,
   .next {
     visibility: visible;
     pointer-events: auto;

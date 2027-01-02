@@ -77,17 +77,24 @@ export function Layout({
   // slid under it, it becomes glass, so that the words can still be read.
   const [covers, setCovers] = useState(false);
   useEffect(() => {
-    const look = () => {
+    let begins = 0;
+    const look = () => setCovers(window.scrollY > begins + 12);
+    const measure = () => {
       // The film on the home page is not something sliding under the header: it
       // stands still, and carries its own shade. The page begins where it ends.
       // Without movement there is no film, only a page with a picture on top.
       const film = document.querySelector<HTMLElement>("[data-show]:not([data-calm])");
-      const begins = film === null ? 0 : film.offsetHeight - window.innerHeight * 0.12;
-      setCovers(window.scrollY > begins + 12);
+      begins = film === null ? 0 : film.offsetHeight - window.innerHeight * 0.12;
+      look();
     };
-    look();
+    measure();
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(document.body);
     window.addEventListener("scroll", look, { passive: true });
-    return () => window.removeEventListener("scroll", look);
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener("scroll", look);
+    };
   }, [path]);
 
   return (

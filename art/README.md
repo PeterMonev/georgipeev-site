@@ -18,7 +18,7 @@ time for sixty times a second. So Blender does the hard part once, ahead of
 time, tracing the light the way it really travels, and the page only chooses
 which finished picture to show.
 
-## turntable.py and film.mjs: the home page
+## turntable.py, motion.py and film.mjs: the home page
 
 The film at the top of the home page is played by scrolling. turntable.py
 builds the deck at a real deck's sizes, lights it with the lamps of a dark
@@ -34,6 +34,8 @@ blender -b -P art/turntable.py -- <absolute folder> ride wide 1600x900 40
 blender -b -P art/turntable.py -- <absolute folder> ride tall 720x1280 40
 blender -b -P art/turntable.py -- <absolute folder> loop wide 1600x900 40
 blender -b -P art/turntable.py -- <absolute folder> loop tall 720x1280 40
+blender -b --factory-startup -P art/motion.py -- <absolute folder> ride wide 1600x900
+blender -b --factory-startup -P art/motion.py -- <absolute folder> ride tall 720x1280
 npm install --no-save sharp
 node art/film.mjs <the same folder>
 ```
@@ -43,6 +45,11 @@ everything. A run that is stopped goes on from where it was. `FONTS` has to poin
 folder with the site's typefaces as .ttf files, because Blender does not read
 woff2; `FRAMES=0-95:8` renders every eighth picture, which is how to look at a
 change before paying for all of it.
+
+motion.py renders nothing and is done in a minute or so. It works out where
+everything goes from each picture to the next, so that the page can move things
+between two pictures instead of laying one over the other, which shows them
+twice. It has to be run again whenever the ride changes.
 
 film.mjs compresses the pictures into `client/public/art/film/<edition>` and writes
 `client/src/features/home/film/*.json`, where the page reads how many there are

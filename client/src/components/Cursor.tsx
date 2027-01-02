@@ -76,7 +76,11 @@ export function Cursor() {
       const target = event.target instanceof Element ? event.target : null;
       const plain = target?.closest(PLAIN) != null;
       over = !plain && target?.closest(PRESSABLE) != null;
-      root.dataset.cursor = plain ? "plain" : over ? "over" : "on";
+      // On the page only that there is a record at all: every element in it is
+      // told to hide its own pointer, and would be asked again at each change.
+      const kind = plain ? "plain" : "on";
+      if (root.dataset.cursor !== kind) root.dataset.cursor = kind;
+      if (at!.hasAttribute("data-over") !== over) at!.toggleAttribute("data-over", over);
       wake();
     }
 
