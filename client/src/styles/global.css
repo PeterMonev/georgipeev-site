@@ -33,6 +33,13 @@ body {
     z-index: -1;
     pointer-events: none;
     background:
+      /* The hall itself. Without it the lights are paint; with it they are
+         lamps somewhere in the dark, as they are in the film. */
+      radial-gradient(
+        120vmax 90vmax at 50% 46%,
+        color-mix(in srgb, var(--stage) 82%, transparent),
+        color-mix(in srgb, var(--stage) 44%, transparent)
+      ),
       linear-gradient(
         96deg,
         color-mix(in srgb, var(--o1) 34%, transparent) 0%,
@@ -104,6 +111,14 @@ h3 {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* A new page is given the focus so that it is read out from its beginning. A
+   ring round the whole of it would say that it can be pressed. The same for a
+   part of a page that a link in its contents leads to. */
+#main:focus-visible,
+section[tabindex="-1"]:focus-visible {
+  outline: none;
 }
 
 ::selection {
@@ -226,6 +241,119 @@ h3 {
 
   &::before {
     opacity: 0;
+  }
+}
+
+/* Said to a screen reader and to nobody else. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- appearing: what Reveal does, see components/Reveal.tsx ---------- */
+
+/* Only where movement is welcome. Everyone else simply finds things there, and
+   so does a browser in which the script never ran. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition-timing-function: var(--ez-out);
+    transition-duration: var(--t-slow);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  [data-reveal="rise"] {
+    opacity: 0;
+    translate: 0 clamp(18px, 2.6vw, 34px);
+    transition-property: opacity, translate;
+  }
+
+  /* Larger than their frame until they have opened, and a page must not become
+     wider for it. */
+  [data-reveal="open"] {
+    overflow: clip;
+  }
+
+  /* On the contents and not on the frame: a frame clipped to nothing takes no
+     space on the screen, and would never be seen to be scrolled to. */
+  [data-reveal="open"] > * {
+    clip-path: inset(100% 0 0 0);
+    scale: 1.14;
+    transition-property: clip-path, scale;
+    transition-timing-function: inherit;
+    transition-duration: inherit;
+    transition-delay: inherit;
+  }
+
+  [data-reveal="line"] {
+    scale: 0 1;
+    transform-origin: 0 50%;
+    transition-property: scale;
+  }
+
+  [data-reveal][data-seen] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+
+  [data-reveal="open"][data-seen] > * {
+    clip-path: inset(0);
+    scale: none;
+  }
+}
+
+/* ---------- the pointer: see components/Cursor.tsx ---------- */
+
+html[data-cursor="on"],
+html[data-cursor="over"] {
+  &,
+  & * {
+    cursor: none;
+  }
+}
+
+/* ---------- turning the page: see components/useTurnedPage.ts ---------- */
+
+::view-transition-group(root) {
+  animation-duration: 0.85s;
+  animation-timing-function: var(--ez-out);
+}
+
+/* A page can be pressed again while it is still being turned. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The page being left sinks back into the dark... */
+::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: page-leaves 0.85s var(--ez-out) both;
+}
+
+/* ...and the next one opens over it from where the link was pressed. */
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: page-opens 0.85s var(--ez-out) both;
+}
+
+@keyframes page-leaves {
+  to {
+    opacity: 0.25;
+    scale: 0.965;
+  }
+}
+
+@keyframes page-opens {
+  from {
+    clip-path: circle(0 at var(--press-x, 50%) var(--press-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--press-x, 50%) var(--press-y, 50%));
   }
 }
 

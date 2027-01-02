@@ -1,45 +1,96 @@
-import { Link, useParams } from "react-router";
+import { useCallback } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { deleteConcert, getAdminConcert } from "../../../api/adminConcerts";
 import type { Lang } from "../../../api/types";
 import { usePageTitle } from "../../../lib/usePageTitle";
-import a from "../../../styles/admin.module.css";
+import { Icon } from "../ui/Icon";
+import { PageHead } from "../ui/PageHead";
+import { Empty, LoadError, Skeleton } from "../ui/States";
+import { useLoad } from "../ui/useLoad";
+import { useRemove } from "../ui/useRemove";
 import { ConcertForm } from "./ConcertForm";
-import { useAdminConcert } from "./useAdminConcert";
+import { deleteQuestion } from "./deleteQuestion";
 
 export function EditConcertPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
-  const { id } = useParams<{ id: string }>();
-  const state = useAdminConcert(id);
-  usePageTitle(en ? "Edit concert" : "Редакция на концерт", lang);
+  const { id = "" } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const remove = useRemove(lang);
+  const { state, reload, change } = useLoad(useCallback((signal: AbortSignal) => getAdminConcert(id, signal), [id]));
+  usePageTitle(state.status === "ready" ? state.data.venue.bg : en ? "Concert" : "Концерт", lang);
+
+  const back = { to: "/admin/concerts", label: en ? "Concerts" : "Концерти" };
 
   switch (state.status) {
     case "loading":
-      return <p>{en ? "Loading…" : "Зарежда се…"}</p>;
+      return (
+        <section>
+          <PageHead back={back} title={en ? "Concert" : "Концерт"} />
+          <Skeleton lang={lang} rows={3} shape="block" />
+        </section>
+      );
 
     case "notFound":
       return (
-        <p>
-          {en ? "There is no such concert." : "Няма такъв концерт."}{" "}
-          <Link to="/admin/concerts">{en ? "Back to the list" : "Към списъка"}</Link>
-        </p>
+        <section>
+          <PageHead back={back} title={en ? "Concert" : "Концерт"} />
+          <Empty icon="concerts" title={en ? "There is no such concert" : "Няма такъв концерт"}>
+            {en ? "It has probably been deleted." : "Сигурно вече е изтрит."}
+          </Empty>
+        </section>
       );
 
     case "error":
-      return <p role="alert">{en ? "Could not load the concert." : "Концертът не се зареди."}</p>;
+      return <LoadError lang={lang} onRetry={reload} />;
 
-    case "ready":
+    case "ready": {
+      const concert = state.data;
+
       return (
         <section>
-          <div className={a.head}>
-            <div>
-              <p className="kicker">{en ? "Concerts" : "Концерти"}</p>
-              <h2>{en ? "Edit concert" : "Редакция на концерт"}</h2>
-            </div>
-          </div>
-          {/* The form reads its initial values once. Keying it by id makes
-              React build a fresh form if the route changes to another concert
-              instead of showing the old values under the new address. */}
-          <ConcertForm key={state.concert.id} lang={lang} concert={state.concert} />
+          <PageHead back={back} title={concert.venue.bg}>
+            {concert.isPublished && (
+              <a href={`/concerts/${concert.slug}`} target="_blank" rel="noopener" className="btn btn-quiet">
+                <Icon name="out" size={16} />
+                {en ? "On the site" : "На сайта"}
+              </a>
+            )}
+            {concert.isPublished && (
+              /* What Facebook and Viber show beside the link, for a post of his
+                 own. The version is there so that an edited concert does not
+                 come back from the browser's cache as it was. */
+              <a
+                href={`/concerts/${concert.slug}/ticket.jpg?v=${concert.version}`}
+                download={`${concert.slug}.jpg`}
+                className="btn btn-quiet"
+              >
+                <Icon name="photos" size={16} />
+                {en ? "Ticket picture" : "Снимка на билета"}
+              </a>
+            )}
+            <Link to={`/admin/concerts/new?from=${concert.id}`} className="btn btn-quiet">
+              <Icon name="copy" size={16} />
+              {en ? "Use again" : "Същото на нова дата"}
+            </Link>
+            <button
+              type="button"
+              className="btn btn-quiet btn-danger"
+              onClick={async () => {
+                const isGone = await remove(deleteQuestion(concert.venue.bg, concert.city.bg, lang), () =>
+                  deleteConcert(concert.id),
+                );
+                if (isGone) await navigate("/admin/concerts");
+              }}
+            >
+              <Icon name="trash" size={16} />
+              {en ? "Delete" : "Изтрий"}
+            </button>
+          </PageHead>
+          {/* Keyed by id: changing the address builds a fresh form rather than
+              showing the old values under the new one. */}
+          <ConcertForm key={concert.id} lang={lang} concert={concert} onSaved={(saved) => change(() => saved)} />
         </section>
       );
+    }
   }
 }

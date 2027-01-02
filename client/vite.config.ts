@@ -24,6 +24,8 @@ export default defineConfig({
       '/healthz': 'http://localhost:5038',
       // Uploaded pictures, served by the C# server from disk during development.
       '/media': 'http://localhost:5038',
+      // The ticket as a picture is drawn by the server; the pages are not.
+      '^/concerts/[^/]+/ticket\\.jpg': 'http://localhost:5038',
     },
   },
 })

@@ -10,16 +10,78 @@ can rebuild the picture byte for byte.
 
 ## Why pictures and not 3D in the browser
 
-A real 3D scene in the page would mean a WebGL library, a few hundred kilobytes
-of JavaScript, and a phone's graphics chip kept busy for as long as the page is
-open. What the site needs is one object, lit well, that turns. So Blender does
-the hard part once, at build time, and the page moves the result with CSS
-transforms — which the browser hands to its compositor, off the main thread.
+A real 3D scene in the page would mean a WebGL library, a phone's graphics chip
+kept busy for as long as the page is open, and a result everybody recognises as
+a computer's. What makes an object look photographed -- light that bounces, soft
+shadows, a lens that blurs what is near and far -- is exactly what there is no
+time for sixty times a second. So Blender does the hard part once, ahead of
+time, tracing the light the way it really travels, and the page only chooses
+which finished picture to show.
 
-The cost on the page is one picture: **52 KB** at 1400 px, **17 KB** at 700 px
-for phones, chosen by `srcset`. No code at all.
+## turntable.py and film.mjs: the home page
 
-## Re-rendering
+The film at the top of the home page is played by scrolling. turntable.py
+builds the deck at a real deck's sizes, lights it with the lamps of a dark
+stage, and renders two strips, each framed twice, for wide screens and for
+phones:
+
+- `loop`, 45 pictures: one turn of the record, at its true 33 1/3
+- `ride`, 96 or 76 pictures: down to the needle, along the groove, up over the
+  record and into its label
+
+```
+blender -b -P art/turntable.py -- <absolute folder> ride wide 1600x900 40
+blender -b -P art/turntable.py -- <absolute folder> ride tall 720x1280 40
+blender -b -P art/turntable.py -- <absolute folder> loop wide 1600x900 40
+blender -b -P art/turntable.py -- <absolute folder> loop tall 720x1280 40
+npm install --no-save sharp
+node art/film.mjs <the same folder>
+```
+
+Expect ten to twenty seconds a picture on a fast processor, about an hour for
+everything. A run that is stopped goes on from where it was. `FONTS` has to point at a
+folder with the site's typefaces as .ttf files, because Blender does not read
+woff2; `FRAMES=0-95:8` renders every eighth picture, which is how to look at a
+change before paying for all of it.
+
+film.mjs compresses the pictures into `client/public/art/film/<edition>` and writes
+`client/src/features/home/film/*.json`, where the page reads how many there are
+and where the label is in each, because a photograph opens out of it. Browsers
+keep the pictures for a year, so a changed film gets a new edition: see the top
+of film.mjs.
+
+Three things learnt on the way:
+
+- Vinyl scatters light across its grooves and not along them. Without the
+  quarter turn of the anisotropy the bright fan lies where no record has one,
+  and the eye notices at once without being able to say why.
+- A large soft lamp mirrored by the whole face of a record turns it grey. The
+  main light is therefore two: one that lights and does not shine, and a weaker
+  one that shines and does not light.
+- The label's small print needs a font with the sign as well as the letters: a
+  missing one is drawn as an empty box, a screen wide in the last picture.
+
+`node art/marks.mjs <the same folder>` cuts the phone's home screen icon and the
+picture shown with a shared link out of the same film.
+
+## ticket.py, sleeve.py and silence.py
+
+Each says at its top what it makes, for which page, and how to run it:
+
+- `ticket.py`: the paper of the ticket on the concerts pages, without its words
+- `sleeve.py`: the record, its label and the light on the cardboard, for the
+  shelf of songs
+- `silence.py`: the needle past the end of the groove, for the page that does
+  not exist
+
+The last two build with what is in turntable.py, so the record is the same
+object everywhere on the site.
+
+## vinyl.py: the record seen from above
+
+The pointer that follows the mouse, and the button back to the top.
+
+### Re-rendering
 
 ```
 blender -b -P art/vinyl.py -- <absolute output folder> 1400 96
@@ -38,7 +100,7 @@ for the paper label), `EDGE_W`, `GROOVE` (groove depth), `WORLD_W`.
 `INSPECT=1` prints the built meshes and materials instead of rendering — the
 quickest way to tell a geometry problem from a lighting one.
 
-## vinyl.py
+### What it is
 
 A 12" record, rendered straight down its own axis so the page can tilt and
 turn it honestly. The sizes are a real LP's, in millimetres; the label is 30%

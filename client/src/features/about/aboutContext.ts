@@ -12,3 +12,6 @@ export type AboutState =
  * loudly instead of silently rendering an empty biography.
  */
 export const AboutContext = createContext<AboutState | null>(null);
+
+/** Asks the server again. For the admin, which has just changed the answer. */
+export const AboutRefreshContext = createContext<() => void>(() => {});

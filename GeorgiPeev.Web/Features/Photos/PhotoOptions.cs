@@ -5,6 +5,12 @@ public sealed class PhotoOptions
 {
     public const string Section = "Photos";
 
+    /// <summary>
+    /// The most one upload request may carry at all. Above MaxUploadBytes, to
+    /// leave room for saying that a file is too large.
+    /// </summary>
+    public const long MaxRequestBytes = 32 * 1024 * 1024;
+
     /// <summary>"Disk" (the default) or "R2". Decides which IPhotoStorage is registered.</summary>
     public string Storage { get; set; } = "Disk";
 

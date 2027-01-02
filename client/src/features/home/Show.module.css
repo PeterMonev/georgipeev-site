@@ -1,0 +1,320 @@
+/*
+ * The length of the scroll is the length of the performance. Everything in it
+ * is laid over one screen that stays put; where each thing has got to comes
+ * from Show.tsx as a handful of numbers between 0 and 1.
+ */
+.show {
+  height: 620vh;
+  background: var(--stage);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  /* The larger of the two heights a phone has: its address bar comes and goes,
+     and a picture that grew each time would jump. */
+  height: 100lvh;
+  overflow: clip;
+  --name: 1;
+  --words: 0;
+  --words-in: 0;
+  --photo: 0;
+  --next: 0;
+  /* ...so whatever stands at the bottom has to stand above that bar. */
+  --floor: calc(100lvh - 100svh + clamp(22px, 4.4vh, 52px));
+}
+
+.film,
+.film > *,
+.photo,
+.photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.film > * {
+  object-fit: cover;
+}
+
+.film canvas {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.film canvas.playing {
+  opacity: 1;
+}
+
+/* The dark the words stand on: under the name from below, beside the sentence
+   from the left. It leaves with them, and the picture is then only itself. */
+.film::before,
+.film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.film::before {
+  background: linear-gradient(0deg, color-mix(in srgb, var(--stage) 92%, transparent), transparent 52%);
+  opacity: calc(0.25 + 0.75 * var(--name));
+}
+
+/* The menu lies over the picture from beginning to end, and the brightest part
+   of the record passes right under it. This dark never leaves. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  /* Above the photograph too, which comes before this in the page. */
+  z-index: 3;
+  height: calc(var(--header) * 2.6);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--stage) 86%, transparent),
+    color-mix(in srgb, var(--stage) 58%, transparent) 42%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.film::after {
+  background: linear-gradient(80deg, color-mix(in srgb, var(--stage) 90%, transparent) 12%, transparent 64%);
+  opacity: var(--words-in);
+}
+
+.name,
+.next {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  width: 100%;
+  max-width: calc(var(--maxw) + 2 * var(--pad));
+  margin: 0 auto;
+  padding: 0 var(--pad) var(--floor);
+}
+
+/* ---------- the name ---------- */
+
+.name {
+  opacity: var(--name);
+  translate: 0 calc((1 - var(--name)) * -14vh);
+}
+
+.title {
+  margin: 0.13em 0 0 -0.05em;
+  font-size: clamp(60px, 13.4vw, 246px);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(18px, 2.4vw, 34px);
+}
+
+.hint {
+  position: relative;
+  margin: 0 0 0 auto;
+  padding-left: 74px;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: var(--fs-1);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+
+  /* A thread of light running along the groove, towards the words. */
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 58px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--text), transparent) -58px 0 / 58px 1px no-repeat var(--line);
+    animation: run 2.6s var(--ez) infinite;
+  }
+}
+
+@keyframes run {
+  to {
+    background-position: 58px 0;
+  }
+}
+
+/* ---------- the sentence ---------- */
+
+.words {
+  position: absolute;
+  z-index: 2;
+  left: max(var(--pad), calc((100vw - var(--maxw)) / 2));
+  top: 50%;
+  translate: 0 -50%;
+  width: min(48vw, 760px);
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(30px, 4.7vw, 82px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  opacity: var(--words-in);
+
+  /* Each word comes up as the needle gets to it, three of them at a time. */
+  span {
+    opacity: calc(0.13 + 0.87 * clamp(0, (var(--words) * (var(--n) + 3) - var(--w)) / 3, 1));
+  }
+}
+
+/* ---------- the photograph in the label ---------- */
+
+.photo {
+  z-index: 3;
+  overflow: clip;
+  opacity: var(--photo);
+  clip-path: circle(var(--r, 0) at var(--x, 50%) var(--y, 50%));
+  /* What is there when no photograph has been published yet: the lights. */
+  background:
+    radial-gradient(60vmax 60vmax at 20% 10%, var(--o1), transparent 62%),
+    radial-gradient(60vmax 60vmax at 90% 20%, var(--o2), transparent 62%),
+    radial-gradient(70vmax 70vmax at 50% 110%, var(--o3), transparent 64%),
+    var(--stage);
+
+  > img {
+    object-fit: cover;
+    transform: scale(var(--s, 1));
+    transform-origin: var(--x, 50%) var(--y, 50%);
+  }
+
+  /* The floor of the picture goes dark as the words arrive on it. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, color-mix(in srgb, var(--stage) 92%, transparent), transparent 64%);
+    opacity: calc(0.35 + 0.65 * var(--next));
+  }
+}
+
+/* ---------- the next concert ---------- */
+
+.next {
+  z-index: 4;
+  opacity: var(--next);
+  translate: 0 calc((1 - var(--next)) * 7vh);
+
+  h2 {
+    max-width: 16ch;
+    margin-top: 0.16em;
+    font-size: clamp(36px, 7.4vw, 124px);
+    line-height: 0.96;
+  }
+}
+
+.when {
+  margin: clamp(12px, 1.4vw, 20px) 0 clamp(18px, 2vw, 28px);
+  color: var(--dim);
+  font-size: var(--fs-4);
+}
+
+.stage:not([data-part="name"]) .name,
+.stage:not([data-part="next"]) .next {
+  pointer-events: none;
+}
+
+.stage:not([data-part="name"]) .name {
+  visibility: hidden;
+}
+
+/* ---------- a phone ---------- */
+
+@media (max-aspect-ratio: 86 / 100) {
+  .show {
+    height: 560vh;
+  }
+
+  .title {
+    font-size: clamp(54px, 23.4vw, 210px);
+    line-height: 0.88;
+    /* One name to a line: together they would have to be half the size. */
+    white-space: normal;
+  }
+
+  .hint {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .words {
+    top: auto;
+    bottom: var(--floor);
+    translate: none;
+    width: auto;
+    right: var(--pad);
+    font-size: clamp(32px, 9.6vw, 72px);
+  }
+
+  .film::after {
+    background: linear-gradient(0deg, color-mix(in srgb, var(--stage) 94%, transparent) 20%, transparent 74%);
+  }
+}
+
+/* ---------- standing still ---------- */
+
+/* The same words, one after another, over the first picture. */
+.show[data-calm] {
+  height: auto;
+
+  .stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    --words-in: 1;
+    --words: 1;
+    --photo: 1;
+    --next: 1;
+  }
+
+  .film {
+    height: 100lvh;
+  }
+
+  .film::after {
+    content: none;
+  }
+
+  .name {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100lvh;
+  }
+
+  .words {
+    position: relative;
+    inset: auto;
+    translate: none;
+    width: auto;
+    max-width: 18ch;
+    margin: 0 auto;
+    padding: clamp(60px, 14vh, 160px) var(--pad);
+  }
+
+  .photo {
+    position: relative;
+    height: 88svh;
+    clip-path: none;
+  }
+
+  .name,
+  .next {
+    visibility: visible;
+    pointer-events: auto;
+  }
+}

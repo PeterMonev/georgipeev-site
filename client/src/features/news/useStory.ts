@@ -1,46 +1,23 @@
-import { useEffect, useState } from "react";
-import { ApiError } from "../../api/client";
 import { getStory } from "../../api/news";
-import type { Lang, NewsDetail } from "../../api/types";
+import type { NewsDetail, Lang } from "../../api/types";
+import { useAnswer } from "../../lib/useAnswer";
 
+/**
+ * Four states this time. "Not found" is not an error: nothing went wrong, the
+ * address simply names a story that does not exist. Folding it into "error"
+ * would make the page apologise for a working system.
+ */
 export type StoryState =
   | { status: "loading" }
   | { status: "notFound" }
   | { status: "error"; message: string }
   | { status: "ready"; story: NewsDetail };
 
-type Answer = { slug: string; lang: Lang; state: StoryState };
-
 export function useStory(slug: string | undefined, lang: Lang): StoryState {
-  const [answer, setAnswer] = useState<Answer | null>(null);
+  const answer = useAnswer(slug === undefined ? null : `story ${slug}`, lang, (signal) =>
+    getStory(slug ?? "", lang, signal),
+  );
 
-  useEffect(() => {
-    if (slug === undefined) return;
-
-    const controller = new AbortController();
-
-    getStory(slug, lang, controller.signal)
-      .then((story) => setAnswer({ slug, lang, state: { status: "ready", story } }))
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-
-        if (error instanceof ApiError && error.status === 404) {
-          setAnswer({ slug, lang, state: { status: "notFound" } });
-          return;
-        }
-
-        const message = error instanceof Error ? error.message : "Unknown error";
-        setAnswer({ slug, lang, state: { status: "error", message } });
-      });
-
-    return () => controller.abort();
-  }, [slug, lang]);
-
-  if (slug === undefined) return { status: "notFound" };
-
-  if (answer === null || answer.slug !== slug || answer.lang !== lang) {
-    return { status: "loading" };
-  }
-
-  return answer.state;
+  if (slug === undefined || (answer.status === "error" && answer.missing)) return { status: "notFound" };
+  return answer.status === "ready" ? { status: "ready", story: answer.data } : answer;
 }

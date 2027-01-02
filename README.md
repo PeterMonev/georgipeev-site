@@ -11,12 +11,13 @@ on it is edited from an admin area on the site itself.
 | `GeorgiPeev.Web` | The server: ASP.NET Core minimal APIs on .NET 10, EF Core, PostgreSQL. One folder per feature under `Features`. |
 | `client` | The pages: React 19 and TypeScript, built by Vite into the server's `wwwroot`. |
 | `GeorgiPeev.Web.Tests` | Integration tests that start the real server against a real PostgreSQL. |
-| `art` | The record on the home page, as a Blender script. |
+| `art` | The turntable, the records and the tickets, as Blender scripts, and what turns their pictures into files for the pages. |
 
 It is one application and one container. The server hands out the built client,
 answers under `/api`, and writes the title and the description of every public
 page into the HTML, so search engines and link previews see them without
-running any JavaScript.
+running any JavaScript. The picture beside a shared link to a concert is its
+ticket, which the server prints for each one: see `TicketPicture.cs`.
 
 Photographs go to Cloudflare R2 on the server and to a local folder during
 development.
@@ -61,6 +62,7 @@ Open <http://localhost:5173>. Vite serves the pages and passes `/api` and
 ```
 cd client
 npm run lint
+npm test
 npm run build
 ```
 
@@ -68,7 +70,11 @@ npm run build
 dotnet test
 ```
 
-The tests start a throwaway PostgreSQL in a container, so Docker has to be
+`npm test` covers what is only arithmetic: the hour on the nights the clocks
+change, addresses made from titles, the timing of the home page's film. `dotnet
+test` covers the rest.
+
+Its tests start a throwaway PostgreSQL in a container, so Docker has to be
 running. The two that talk to the real R2 bucket skip themselves when its keys
 are not in User Secrets.
 
@@ -80,4 +86,6 @@ See [DEPLOY.md](DEPLOY.md).
 
 ## Licence
 
-All rights reserved. See [LICENSE](LICENSE).
+All rights reserved. See [LICENSE](LICENSE). The typefaces are not ours: Prata
+and Golos Text come under the SIL Open Font License, which lies beside their
+files in `GeorgiPeev.Web/Features/Concerts/Ticket`.

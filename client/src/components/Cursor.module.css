@@ -1,0 +1,60 @@
+/* Above everything and in the way of nothing. */
+.place {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 200;
+  pointer-events: none;
+  /* Apart from the page, or it would stay behind in the picture of the old one. */
+  view-transition-name: cursor;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+:global(html[data-cursor="on"]) .place,
+:global(html[data-cursor="over"]) .place {
+  opacity: 1;
+}
+
+.size {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px;
+  perspective: 220px;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.55));
+  transition: scale 0.4s var(--ez);
+}
+
+:global(html[data-cursor="over"]) .size {
+  /* Larger, but not so large that it hides the word it is about to press. */
+  scale: 1.28;
+}
+
+.place[data-down] .size {
+  scale: 0.82;
+}
+
+.disc,
+.sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* The photograph-like record from art/vinyl.py. */
+.disc {
+  background: url("/art/vinyl-cursor.webp") center / cover;
+}
+
+/* The light stays where the lamp is while the record turns under it. */
+.sheen {
+  background: conic-gradient(
+    from 18deg,
+    transparent 0 3%,
+    rgba(255, 255, 255, 0.3) 8%,
+    transparent 14% 52%,
+    rgba(255, 255, 255, 0.22) 58%,
+    transparent 64%
+  );
+  mask: radial-gradient(circle, transparent 31%, #000 33% 96%, transparent 100%);
+}

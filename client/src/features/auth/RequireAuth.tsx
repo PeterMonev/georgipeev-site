@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 import { useAuth } from "./useAuth";
 
 /**
@@ -7,6 +7,7 @@ import { useAuth } from "./useAuth";
  */
 export function RequireAuth() {
   const { state } = useAuth();
+  const { pathname, search } = useLocation();
 
   switch (state.status) {
     case "loading":
@@ -15,7 +16,9 @@ export function RequireAuth() {
       return null;
 
     case "anonymous":
-      return <Navigate to="/admin/login" replace />;
+      // Remembers the way: a link to an enquiry, opened after two weeks away,
+      // should lead to that enquiry and not to the first page.
+      return <Navigate to="/admin/login" replace state={{ from: pathname + search }} />;
 
     case "signedIn":
       // Outlet is the slot where the matched child route appears.

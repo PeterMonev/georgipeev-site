@@ -1,195 +1,463 @@
-/* Shared by the admin pages: page heads, the concert table, the home panel. */
+/* Shared by the admin's pages: their heads, lists, and what stands in for a
+   list that is empty, late or did not come. */
+
+/* ---------- the head of a page ---------- */
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: clamp(22px, 3vw, 40px);
-  padding-bottom: clamp(12px, 1.5vw, 20px);
-  border-bottom: 1px solid var(--line);
+  gap: 14px 20px;
+  margin-bottom: clamp(18px, 2.2vw, 30px);
 
-  h2 {
-    margin-top: 10px;
+  & h1 {
+    font-size: var(--fs-6);
+    line-height: 1.08;
   }
 }
 
-.links {
+.titles {
   display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 8px;
+  min-width: 0;
+}
 
-  a {
-    display: block;
-    padding: 16px 18px;
-    border: 1px solid var(--brd);
-    border-radius: var(--r-sm);
-    background: rgba(255, 255, 255, 0.05);
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: max(28px, var(--tap));
+  color: var(--muted);
+  font-size: var(--fs-2);
+  transition: color var(--t-col) var(--ez);
+
+  & svg {
+    transition: translate var(--t-col) var(--ez);
+  }
+
+  &:hover {
+    color: var(--text);
+
+    & svg {
+      translate: -3px 0;
+    }
+  }
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+
+  & svg {
+    margin-right: 9px;
+  }
+
+  /* Quiet buttons have no edge, so their words and not their boxes line up
+     with the title; and two of them fit on one line of a phone. */
+  @media (max-width: 760px) {
+    & :global(.btn-quiet) {
+      padding-inline: 10px;
+    }
+
+    &:has(> :global(.btn-quiet):first-child) {
+      margin-left: -10px;
+    }
+  }
+}
+
+/* ---------- search, and the parts of a list ---------- */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--tint);
+  scrollbar-width: none;
+
+  & button {
+    min-height: max(32px, var(--tap));
+    padding: 0 15px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font-size: var(--fs-2);
+    white-space: nowrap;
+    cursor: pointer;
     transition:
-      border-color var(--t-col),
-      background var(--t-col),
-      transform var(--t-mov) var(--ez);
+      color var(--t-col) var(--ez),
+      background var(--t-col) var(--ez),
+      border-color var(--t-col) var(--ez);
+
+    & span {
+      margin-left: 3px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.66;
+    }
 
     &:hover {
-      border-color: var(--accent);
-      background: rgba(255, 255, 255, 0.09);
-      transform: translateX(6px);
-    }
-  }
-}
-
-/* How many are waiting to be read. The accent as light around bright text,
-   the way it is everywhere else, and not as a patch of paint. */
-.count {
-  display: inline-block;
-  margin-left: 10px;
-  padding: 2px 10px;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--text);
-  font-family: var(--mono);
-  font-size: var(--fs-1);
-  letter-spacing: 0.04em;
-  vertical-align: middle;
-}
-
-.wrap {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--fs-2);
-
-  th {
-    text-align: left;
-    font-family: var(--mono);
-    font-size: var(--fs-0);
-    font-weight: var(--w-med);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 0 12px 10px;
-    border-bottom: 1px solid var(--line-2);
-  }
-
-  td {
-    padding: 14px 12px;
-    border-bottom: 1px solid var(--line);
-    vertical-align: middle;
-
-    &:first-child {
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    &:last-child {
-      text-align: right;
-      white-space: nowrap;
-    }
-  }
-
-  tr:hover td {
-    background: rgba(255, 255, 255, 0.04);
-  }
-}
-
-/*
- * Five columns do not fit a phone, and the ones that fell off the edge were
- * the buttons. Here every row is a card: when, what, where, its state, and the
- * two things that can be done to it along the bottom.
- */
-@media (max-width: 760px) {
-  .table,
-  .table tbody,
-  .table tr,
-  .table td {
-    display: block;
-  }
-
-  .table thead {
-    display: none;
-  }
-
-  .table tr {
-    padding: 14px 16px 6px;
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-sm);
-
-    & + tr {
-      margin-top: 10px;
-    }
-
-    &:hover td {
-      background: none;
-    }
-  }
-
-  .table td {
-    padding: 0 0 6px;
-    border: 0;
-    color: var(--dim);
-
-    &:first-child {
-      color: var(--muted);
-    }
-
-    &:nth-child(2) {
-      font-size: var(--fs-4);
-      line-height: 1.3;
       color: var(--text);
     }
 
-    &:last-child {
-      margin-top: 6px;
-      padding: 4px 0 0;
-      border-top: 1px solid var(--line);
-      text-align: left;
+    &[aria-pressed="true"] {
+      border-color: var(--line-2);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    @media (max-width: 400px) {
+      padding-inline: 11px;
+    }
+  }
+}
+
+.search {
+  position: relative;
+  flex: 0 1 260px;
+
+  & svg {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    translate: 0 -50%;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  & input {
+    width: 100%;
+    min-height: max(42px, var(--tap));
+    padding: 0 14px 0 41px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--text);
+    font-size: var(--fs-3);
+    transition: border-color var(--t-col);
+
+    &::placeholder {
+      color: var(--muted);
+    }
+
+    &:focus {
+      border-color: color-mix(in srgb, var(--accent) 66%, transparent);
+      outline: none;
     }
   }
 
-  /* The text of the first button starts where the text above it does. */
-  .rowActions {
-    margin-left: -14px;
+  @media (max-width: 760px) {
+    flex: 1 1 100%;
   }
 }
 
-.badge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-family: var(--mono);
-  font-size: var(--fs-0);
-  font-weight: var(--w-med);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  border: 1px solid var(--brd);
-  color: var(--muted);
+/* ---------- a list of rows ---------- */
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.published {
-  color: var(--ok);
-  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+/*
+ * One thing in a list. The whole row opens it: the title's link is stretched
+ * over the row, and the few controls stand above that link.
+ */
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px clamp(14px, 1.8vw, 24px);
+  padding: 13px 14px 13px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  transition:
+    border-color var(--t-col) var(--ez),
+    background var(--t-col) var(--ez),
+    box-shadow var(--t-col) var(--ez);
+
+  /* A faint mist from the left, and nothing else changes colour. */
+  &:hover {
+    border-color: var(--line-2);
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--accent) 13%, transparent),
+        color-mix(in srgb, var(--pink) 5%, transparent) 42%,
+        transparent 70%
+      ),
+      var(--tint);
+  }
+
+  @media (max-width: 760px) {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 14px 12px 4px 14px;
+  }
 }
 
-/* Small inline actions in a table row: less presence than a real button. */
-.rowActions {
-  display: inline-flex;
+/* What visitors do not see is there, and quieter. */
+.draft .what,
+.draft .lead {
+  opacity: 0.66;
+}
+
+.lead {
+  transition: opacity var(--t-col);
+}
+
+.what {
+  min-width: 0;
+  transition: opacity var(--t-col);
+
+  & a {
+    font-family: var(--display);
+    font-size: var(--fs-4);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  & p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: var(--fs-2);
+    line-height: 1.45;
+  }
+}
+
+/* A day as it stands on a poster: the number large, the month under it. */
+.date {
+  display: grid;
+  justify-items: center;
+  width: 58px;
+  font-variant-numeric: tabular-nums;
+
+  & strong {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: var(--w-reg);
+    line-height: 1;
+    transition:
+      color var(--t-col) var(--ez),
+      text-shadow var(--t-col) var(--ez);
+  }
+
+  & span {
+    margin-top: 5px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: var(--fs-0);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .item:hover & strong {
+    color: color-mix(in srgb, var(--accent) 86%, var(--text));
+    text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 52%, transparent);
+  }
+
+  @media (max-width: 760px) {
+    width: 50px;
+  }
+}
+
+/* Still to be written. Lit a little, because it waits; nothing is wrong. */
+.waits {
+  color: color-mix(in srgb, var(--accent) 74%, var(--text));
+}
+
+.controls {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
   gap: 4px;
 
-  a,
-  button {
-    padding: 8px 14px;
-    font-size: var(--fs-0);
+  & > :first-child {
+    margin-right: 10px;
+  }
+
+  /* Under the text, on a line of their own. */
+  @media (max-width: 760px) {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    border-top: 1px solid var(--line);
+
+    & > :first-child {
+      margin-right: auto;
+    }
   }
 }
 
-.email {
-  color: var(--dim);
-  margin-bottom: 18px;
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: max(38px, var(--tap));
+  height: max(38px, var(--tap));
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color var(--t-col) var(--ez),
+    border-color var(--t-col) var(--ez),
+    background var(--t-col) var(--ez);
+
+  &:hover:not(:disabled) {
+    border-color: var(--line-2);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+.iconDanger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 44%, transparent);
+  color: var(--danger);
+}
+
+/* ---------- nothing, not yet, or not at all ---------- */
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(34px, 6vw, 76px) clamp(18px, 4vw, 40px);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r);
+  color: var(--muted);
+  text-align: center;
+
+  & > svg {
+    color: color-mix(in srgb, var(--accent) 70%, var(--text));
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 46%, transparent));
+  }
+
+  & h2 {
+    color: var(--text);
+    font-size: var(--fs-5);
+    line-height: 1.2;
+  }
+
+  & p {
+    max-width: 46ch;
+    margin: 0 0 6px;
+  }
+}
+
+.skeleton {
+  display: grid;
+  gap: 8px;
+  /* Nothing for the first moment: most answers come sooner than this. */
+  animation: arrive 0.3s 0.18s both;
+
+  & > span[aria-hidden] {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.07) 50%,
+        transparent 70%
+      )
+      0 0 / 300% 100% var(--tint);
+    animation: pass 1.6s infinite linear;
+  }
+}
+
+.row > span[aria-hidden] {
+  height: 82px;
+}
+
+.block > span[aria-hidden] {
+  height: 190px;
+  border-radius: var(--r);
+}
+
+.tile {
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 46%), 1fr));
+  gap: 14px;
+
+  & > span[aria-hidden] {
+    aspect-ratio: 1;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pass {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Heard, not seen. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton > span[aria-hidden] {
+    animation: none;
+  }
 }

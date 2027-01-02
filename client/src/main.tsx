@@ -10,6 +10,18 @@ import "@fontsource-variable/golos-text";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles/global.css";
 
+// The admin arrives in pieces, and after a deployment the pieces an open page
+// knows by name are gone. Loading the page again brings the new names. Not
+// twice in a row: then it is the connection, and the page says what it can.
+window.addEventListener("vite:preloadError", (event) => {
+  const last = Number(sessionStorage.getItem("gp.reloaded") ?? 0);
+  if (Date.now() - last < 20_000) return;
+
+  sessionStorage.setItem("gp.reloaded", String(Date.now()));
+  event.preventDefault();
+  window.location.reload();
+});
+
 // BrowserRouter must sit outside everything that needs to know about the URL.
 // It listens to the browser's history and hands the current address down.
 createRoot(document.getElementById("root")!).render(

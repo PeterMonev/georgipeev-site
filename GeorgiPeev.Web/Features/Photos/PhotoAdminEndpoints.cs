@@ -1,6 +1,7 @@
 using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -22,6 +23,10 @@ internal static class PhotoAdminEndpoints
 
         group.MapPost("/", UploadAsync)
             .WithName("UploadPhoto")
+            // The one address that takes more than a page of text. A little above
+            // the limit in PhotoOptions, so that it is our code that refuses a
+            // picture that is too large, and says so.
+            .WithMetadata(new RequestSizeLimitAttribute(PhotoOptions.MaxRequestBytes))
             // A form post needs an antiforgery token unless we say otherwise.
             // The cookie is SameSite=Strict: a form on another site cannot
             // send it, which is exactly the attack the token exists to stop.
@@ -29,6 +34,9 @@ internal static class PhotoAdminEndpoints
 
         group.MapPut("/order", ReorderAsync)
             .WithName("ReorderPhotos");
+
+        group.MapPut("/published", PublishAsync)
+            .WithName("PublishPhotos");
 
         group.MapPut("/{id:guid}", UpdateAsync)
             .WithName("UpdatePhoto");
@@ -158,6 +166,23 @@ internal static class PhotoAdminEndpoints
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    /// <summary>
+    /// Shows or hides any number of pictures at once: a whole evening goes on
+    /// the site together, and not one press at a time.
+    /// </summary>
+    private static async Task<NoContent> PublishAsync(
+        Guid[] ids,
+        bool published,
+        AppDbContext db,
+        CancellationToken cancellationToken)
+    {
+        await db.Photos
+            .Where(p => ids.Contains(p.Id))
+            .ExecuteUpdateAsync(p => p.SetProperty(x => x.IsPublished, published), cancellationToken);
+
         return TypedResults.NoContent();
     }
 

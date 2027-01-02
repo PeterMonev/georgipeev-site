@@ -1,10 +1,13 @@
+using System.IO.Compression;
 using System.Threading.RateLimiting;
+using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Data;
 using GeorgiPeev.Web.Features.About;
 using GeorgiPeev.Web.Features.Auth;
 using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.Enquiries;
 using GeorgiPeev.Web.Features.News;
+using GeorgiPeev.Web.Features.Overview;
 using GeorgiPeev.Web.Features.Photos;
 using GeorgiPeev.Web.Features.Seo;
 using GeorgiPeev.Web.Features.Songs;
@@ -13,11 +16,18 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 var builder = WebApplication.CreateBuilder(args);
 
 // ---- services: everything registered here must come before Build() ----
+
+// How much anybody may send in one request. The longest thing the site is ever
+// told is a news story, some forty kilobytes; the default is thirty megabytes,
+// which a few strangers could fill the memory with. Uploading a picture has a
+// limit of its own, see PhotoAdminEndpoints.
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = 256 * 1024);
 
 // Fail loudly and early. A missing connection string surfaces here, as one
 // readable sentence, instead of thirty frames deep inside Npgsql with an empty
@@ -99,7 +109,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization();
 
-// A ceiling on the one endpoint strangers may write to.
+// A ceiling on the two endpoints strangers may write to: the enquiry form and
+// the sign-in.
 //
 // Counted per address, not for the site as a whole: a single shared window
 // would let one script lock everybody else out of the form for ten minutes,
@@ -112,24 +123,69 @@ builder.Services.AddAuthorization();
 // depends on the site, and because the tests need it out of the way.
 var enquiriesPerWindow = builder.Configuration.GetValue("Enquiries:PerWindow", 5);
 
+// An account locks after five wrong passwords by itself. This is about the
+// work: one check of a password is meant to be slow, and a tenth of a processor
+// has no time for a script that asks for a thousand of them.
+var loginsPerWindow = builder.Configuration.GetValue("Logins:PerWindow", 10);
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy(EnquiryEndpoints.RateLimit, context =>
+    options.AddPolicy(EnquiryEndpoints.RateLimit, context => PerAddress(context, enquiriesPerWindow));
+    options.AddPolicy(AuthEndpoints.RateLimit, context => PerAddress(context, loginsPerWindow));
+
+    static RateLimitPartition<string> PerAddress(HttpContext context, int permits) =>
         RateLimitPartition.GetFixedWindowLimiter(
             // No address at all (a direct call in a test) is one partition of
             // its own rather than an exemption.
             partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = enquiriesPerWindow,
+                PermitLimit = permits,
                 Window = TimeSpan.FromMinutes(10),
                 QueueLimit = 0,
-            }));
+            });
 });
 
 // What the form collects is not kept for ever: see EnquiryRetention.
 builder.Services.AddHostedService<EnquiryRetention>();
+
+// Scripts, styles and pages travel packed: the site's own script goes from 270
+// kilobytes to 85, and on a phone in a concert hall that is the difference
+// between seeing the site and waiting for it. Pictures and fonts are packed
+// already.
+//
+// The list is written out rather than taken from the defaults, for what is NOT
+// on it: JSON. How well an answer packs says something about what is in it, so
+// one that holds a secret next to text an attacker chose can be guessed a
+// letter at a time by watching its size (the attack is called BREACH, and it is
+// why https has to be asked for by name below). Our secrets live behind the
+// admin's cookie, and every one of them leaves as JSON. Nothing listed here
+// holds any: these are the same bytes for everybody who asks.
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes =
+    [
+        "text/html",
+        "text/css",
+        "text/javascript",
+        "text/plain",
+        "application/xml",
+        "image/svg+xml",
+        "application/manifest+json",
+    ];
+});
+
+// The default is the fastest level, meant for answers that are made anew each
+// time. Ours are mostly files a browser then keeps for a year, so the few extra
+// milliseconds are paid once. The smallest size of all is another matter: on a
+// fast computer it took the same script 370 milliseconds instead of 8, and the
+// free server has a tenth of a processor.
+builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Optimal);
+builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Optimal);
 
 // Pictures: one interface, two homes. The disk while developing, Cloudflare
 // R2 in production — chosen by Photos:Storage. Choosing R2 without its keys
@@ -151,13 +207,17 @@ else
 
 builder.Services.AddSingleton<PhotoProcessor>();
 
+// Holds the paper and the letters in memory, so there is one of it.
+builder.Services.AddSingleton<TicketPicture>();
+
 // Scoped like the DbContext it reads from: one per request.
 builder.Services.AddScoped<PageMetaResolver>();
 
-// The form parser has its own ceiling, separate from ours; raise it to match
-// so a large upload is refused by our code with a code, not by the parser.
+// The form parser has its own ceiling, separate from ours and above it, so that
+// a picture that is too large is refused by our code, which says why, and not
+// by the parser, which does not.
 builder.Services.Configure<FormOptions>(options =>
-    options.MultipartBodyLengthLimit = builder.Configuration.GetValue("Photos:MaxUploadBytes", new PhotoOptions().MaxUploadBytes));
+    options.MultipartBodyLengthLimit = PhotoOptions.MaxRequestBytes);
 
 // Minimal APIs validate request bodies against their DataAnnotations and
 // answer 400 in the Problem Details format before a handler ever runs.
@@ -202,6 +262,13 @@ forwarded.KnownIPNetworks.Clear();
 forwarded.KnownProxies.Clear();
 app.UseForwardedHeaders(forwarded);
 
+// What a browser may do with our pages, files included.
+app.UseSecurityHeaders();
+
+// Ahead of everything that answers, files included: it works by standing between
+// them and the browser, and cannot pack what has already gone past it.
+app.UseResponseCompression();
+
 // Wherever the accounts are configured, not only in development: on the
 // server they arrive as environment variables and have to become real accounts
 // on the first deployment, or nobody can sign in to the admin at all. The
@@ -222,13 +289,26 @@ app.MapGet("/healthz", (TimeProvider clock) =>
 // Vite puts a hash of the contents in the name of everything under /assets, so
 // a file there never changes and may be kept for a year: a new deployment asks
 // for new names. The fonts are the reason to care, being the heaviest of them.
+//
+// What lies under /art is named by hand, so a new picture can arrive under an
+// old name. A day is long enough to turn pages without asking again, and short
+// enough for everyone to see the new one tomorrow.
+//
+// The film of the home page is the exception. Its pictures only make sense
+// together, and half of yesterday's film with half of today's would jump, so
+// every new one gets a folder of its own: see EDITION in art/film.mjs.
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = context =>
     {
-        if (context.Context.Request.Path.StartsWithSegments("/assets"))
+        var path = context.Context.Request.Path;
+        if (path.StartsWithSegments("/assets") || path.StartsWithSegments("/art/film"))
         {
             context.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+        }
+        else if (path.StartsWithSegments("/art"))
+        {
+            context.Context.Response.Headers.CacheControl = "public,max-age=86400";
         }
     },
 });
@@ -272,6 +352,7 @@ app.MapEnquiryEndpoints();
 app.MapEnquiryAdminEndpoints();
 app.MapSongEndpoints();
 app.MapSongAdminEndpoints();
+app.MapOverviewEndpoints();
 
 // Before the fallback: these are real files to a crawler, not pages of the
 // app, and the fallback would otherwise hand them the HTML.

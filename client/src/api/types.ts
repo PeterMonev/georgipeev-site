@@ -49,6 +49,9 @@ export type ConcertAdminListItem = {
   startsAt: string;
   venue: string;
   city: string;
+  ticketUrl: string | null;
+  /** Something in it is written in Bulgarian and not yet in English. */
+  awaitsEnglish: boolean;
   isPublished: boolean;
 };
 
@@ -106,6 +109,7 @@ export type NewsAdminListItem = {
   slug: string;
   publishedAt: string;
   title: string;
+  awaitsEnglish: boolean;
   isPublished: boolean;
 };
 
@@ -260,6 +264,7 @@ export type SongAdminListItem = {
   youTubeId: string;
   year: number | null;
   sortOrder: number;
+  awaitsEnglish: boolean;
   isPublished: boolean;
 };
 
@@ -284,4 +289,35 @@ export type SongInput = {
   year: number | null;
   isPublished: boolean;
   version: number;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.Overview.NextConcert. */
+export type NextConcert = {
+  id: string;
+  slug: string;
+  startsAt: string;
+  venue: string;
+  city: string;
+  ticketUrl: string | null;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.Overview.Tally. */
+export type Tally = {
+  published: number;
+  drafts: number;
+  /** On the site, and still without its English text (a picture: without a description). */
+  unfinished: number;
+};
+
+/** Mirrors GeorgiPeev.Web.Features.Overview.AdminOverview — the admin's first page. */
+export type AdminOverview = {
+  nextConcert: NextConcert | null;
+  upcomingConcerts: number;
+  concerts: Tally;
+  news: Tally;
+  songs: Tally;
+  photos: Tally;
+  unreadEnquiries: number;
+  newestEnquiry: EnquiryItem | null;
+  profile: { hasBio: boolean; hasEnglishBio: boolean; links: number };
 };

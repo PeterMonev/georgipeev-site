@@ -12,6 +12,11 @@
     <InternalsVisibleTo Include="GeorgiPeev.Web.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The paper and the letters of TicketPicture. Inside the server and not
+         beside it, so it can draw wherever it is started from. -->
+    <EmbeddedResource Include="Features/Concerts/Ticket/*.jpg;Features/Concerts/Ticket/*.ttf" LogicalName="ticket/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="AWSSDK.S3" Version="4.0.103.3" />
     <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="10.0.16" />

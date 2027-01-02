@@ -27,7 +27,33 @@ internal static class ConcertEndpoints
             .WithName("GetConcertCalendar")
             .WithSummary("The concert as a file every calendar can open.");
 
+        // Not under /api with the rest: robots.txt asks crawlers to stay out of
+        // there, and this is made for the crawlers of Facebook and Viber.
+        routes.MapGet("/concerts/{slug}/ticket.jpg", TicketAsync)
+            .WithName("GetConcertTicketPicture")
+            .WithTags("Concerts")
+            .WithSummary("The ticket as a picture, shown next to a shared link.");
+
         return routes;
+    }
+
+    private static async Task<Results<FileContentHttpResult, NotFound>> TicketAsync(
+        string slug,
+        AppDbContext db,
+        TicketPicture tickets,
+        HttpContext context,
+        string? lang,
+        CancellationToken cancellationToken)
+    {
+        var found = await GetBySlugAsync(slug, db, lang, cancellationToken);
+        if (found.Result is not Ok<ConcertDetail> { Value: { } concert })
+        {
+            return TypedResults.NotFound();
+        }
+
+        var english = string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase);
+        context.Response.Headers.CacheControl = "public,max-age=86400";
+        return TypedResults.Bytes(tickets.For(concert, english), "image/jpeg");
     }
 
     private static async Task<Results<ContentHttpResult, NotFound>> CalendarAsync(

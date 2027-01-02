@@ -1,3 +1,4 @@
+using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -15,8 +16,9 @@ internal static class SongAdminEndpoints
         group.MapGet("/", ListAsync).WithName("ListAdminSongs");
         group.MapGet("/{id:guid}", GetAsync).WithName("GetAdminSong");
         group.MapPost("/", CreateAsync).WithName("CreateSong");
+        group.MapPut("/order", ReorderAsync).WithName("ReorderSongs");
         group.MapPut("/{id:guid}", UpdateAsync).WithName("UpdateSong");
-        group.MapPut("/{id:guid}/move", MoveAsync).WithName("MoveSong");
+        group.MapPut("/{id:guid}/published", PublishAsync).WithName("PublishSong");
         group.MapDelete("/{id:guid}", DeleteAsync).WithName("DeleteSong");
 
         return routes;
@@ -31,7 +33,8 @@ internal static class SongAdminEndpoints
             .OrderBy(s => s.SortOrder)
             .ThenBy(s => s.CreatedUtc)
             .Select(s => new SongAdminListItem(
-                s.Id, s.Title.Bg, s.YouTubeId, s.Year, s.SortOrder, s.IsPublished))
+                s.Id, s.Title.Bg, s.YouTubeId, s.Year, s.SortOrder,
+                Localized.AwaitsEnglish(s.Title), s.IsPublished))
             .ToListAsync(cancellationToken);
 
         return TypedResults.Ok(songs);
@@ -109,44 +112,45 @@ internal static class SongAdminEndpoints
         return TypedResults.Ok(ToDetail(db, song));
     }
 
-    /// <summary>
-    /// Swaps a song with its neighbour.
-    ///
-    /// Two rows change and nothing else moves, so the order cannot drift the
-    /// way renumbering a whole list can when two people save at once.
-    /// </summary>
-    private static async Task<Results<NoContent, NotFound>> MoveAsync(
+    /// <summary>The switch in the list. One column, and the last press of it decides.</summary>
+    private static async Task<Results<NoContent, NotFound>> PublishAsync(
         Guid id,
-        bool up,
+        bool published,
+        AppDbContext db,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var changed = await db.Songs
+            .Where(s => s.Id == id)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(x => x.IsPublished, published).SetProperty(x => x.UpdatedUtc, now),
+                cancellationToken);
+
+        return changed == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
+    }
+
+    /// <summary>
+    /// The order after a song was dragged, which can pass several others at
+    /// once. The songs sent share out the places they already hold between
+    /// them, so one the browser did not know about keeps its own.
+    /// </summary>
+    private static async Task<NoContent> ReorderAsync(
+        Guid[] ids,
         AppDbContext db,
         CancellationToken cancellationToken)
     {
-        var song = await db.Songs.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
-        if (song is null)
+        var songs = await db.Songs
+            .Where(s => ids.Contains(s.Id))
+            .ToListAsync(cancellationToken);
+
+        var places = songs.Select(s => s.SortOrder).Order().ToList();
+        foreach (var (song, place) in songs.OrderBy(s => Array.IndexOf(ids, s.Id)).Zip(places))
         {
-            return TypedResults.NotFound();
+            song.SortOrder = place;
         }
 
-        var neighbour = up
-            ? await db.Songs
-                .Where(s => s.SortOrder < song.SortOrder)
-                .OrderByDescending(s => s.SortOrder)
-                .FirstOrDefaultAsync(cancellationToken)
-            : await db.Songs
-                .Where(s => s.SortOrder > song.SortOrder)
-                .OrderBy(s => s.SortOrder)
-                .FirstOrDefaultAsync(cancellationToken);
-
-        // Already at the end it is being moved towards: nothing to do, and
-        // nothing wrong either.
-        if (neighbour is null)
-        {
-            return TypedResults.NoContent();
-        }
-
-        (song.SortOrder, neighbour.SortOrder) = (neighbour.SortOrder, song.SortOrder);
         await db.SaveChangesAsync(cancellationToken);
-
         return TypedResults.NoContent();
     }
 

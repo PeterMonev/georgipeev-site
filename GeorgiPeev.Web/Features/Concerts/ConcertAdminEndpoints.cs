@@ -1,3 +1,4 @@
+using GeorgiPeev.Web.Common;
 using GeorgiPeev.Web.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,9 @@ internal static class ConcertAdminEndpoints
         group.MapPut("/{id:guid}", UpdateAsync)
             .WithName("UpdateConcert");
 
+        group.MapPut("/{id:guid}/published", PublishAsync)
+            .WithName("PublishConcert");
+
         group.MapDelete("/{id:guid}", DeleteAsync)
             .WithName("DeleteConcert");
 
@@ -44,7 +48,9 @@ internal static class ConcertAdminEndpoints
             .AsNoTracking()
             .OrderByDescending(c => c.StartsAt)
             .Select(c => new ConcertAdminListItem(
-                c.Id, c.Slug, c.StartsAt, c.Venue.Bg, c.City.Bg, c.IsPublished))
+                c.Id, c.Slug, c.StartsAt, c.Venue.Bg, c.City.Bg, c.TicketUrl,
+                Localized.AwaitsEnglish(c.Venue, c.City, c.Note, c.Description),
+                c.IsPublished))
             .ToListAsync(cancellationToken);
 
         return TypedResults.Ok(concerts);
@@ -146,6 +152,30 @@ internal static class ConcertAdminEndpoints
         }
 
         return TypedResults.Ok(ToDetail(db, concert));
+    }
+
+    /// <summary>
+    /// The switch in the list: puts a concert on the site or takes it off.
+    ///
+    /// One column, so it needs neither the rest of the form nor the version it
+    /// was read at. There is nothing to lose a race over: the last person to
+    /// press the switch decides.
+    /// </summary>
+    private static async Task<Results<NoContent, NotFound>> PublishAsync(
+        Guid id,
+        bool published,
+        AppDbContext db,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var changed = await db.Concerts
+            .Where(c => c.Id == id)
+            .ExecuteUpdateAsync(
+                c => c.SetProperty(x => x.IsPublished, published).SetProperty(x => x.UpdatedUtc, now),
+                cancellationToken);
+
+        return changed == 0 ? TypedResults.NotFound() : TypedResults.NoContent();
     }
 
     private static async Task<Results<NoContent, NotFound>> DeleteAsync(

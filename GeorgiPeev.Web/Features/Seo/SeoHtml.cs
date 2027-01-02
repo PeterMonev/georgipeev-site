@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 
@@ -28,16 +29,33 @@ internal static partial class SeoHtml
             Meta("property", "og:locale", "bg_BG"),
         };
 
-        if (meta.ImageUrl is not null)
+        if (meta.Image is { } image)
         {
-            tags.Add(Meta("property", "og:image", meta.ImageUrl));
+            tags.Add(Meta("property", "og:image", image.Url));
+            tags.Add(Meta("property", "og:image:width", image.Width.ToString(CultureInfo.InvariantCulture)));
+            tags.Add(Meta("property", "og:image:height", image.Height.ToString(CultureInfo.InvariantCulture)));
             tags.Add(Meta("name", "twitter:card", "summary_large_image"));
+        }
+
+        foreach (var picture in meta.Pictures ?? [])
+        {
+            tags.Add($"<link rel=\"preload\" as=\"image\" fetchpriority=\"high\" href=\"{Encode(picture.Url)}\" media=\"{Encode(picture.Media)}\" />");
+        }
+
+        if (meta.Facts is not null)
+        {
+            // Not HTML-encoded: inside a script element nothing is decoded. The
+            // serializer writes < and > as \u003C and \u003E by itself, which
+            // is what keeps a venue named "</script>" from ending this one.
+            tags.Add($"<script type=\"application/ld+json\">{meta.Facts.ToJsonString()}</script>");
         }
 
         var block = string.Concat(tags.Select(tag => "    " + tag + "\n"));
 
         return TitleTag()
-            .Replace(template, $"<title>{Encode(meta.Title)}</title>", 1)
+            // Through a function: in a plain replacement a "$" in the title would
+            // be read as an instruction.
+            .Replace(template, _ => $"<title>{Encode(meta.Title)}</title>", 1)
             .Replace("</head>", block + "  </head>", StringComparison.Ordinal);
     }
 

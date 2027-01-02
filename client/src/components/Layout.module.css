@@ -20,17 +20,46 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid var(--brd);
-  /* Glass over the page as it scrolls under; the tint keeps text readable. */
-  background: var(--glass), var(--tint);
-  -webkit-backdrop-filter: blur(12px) saturate(1.5);
-  backdrop-filter: blur(12px) saturate(1.5);
+  height: var(--header);
+
+  /* It stays where it is while the page under it is turned. Named only then:
+     an element with a name is drawn apart from the page, and the glass below
+     would have nothing behind it to blur. */
+  :global(html[data-turning]) & {
+    view-transition-name: header;
+  }
+
+  /* Glass over the page as it scrolls under; the tint keeps text readable.
+     On a layer of its own, because only a layer's opacity can be faded: the
+     blur itself cannot be animated. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 78%, transparent), color-mix(in srgb, var(--bg) 54%, transparent));
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    opacity: 0;
+    transition: opacity var(--t-mov);
+  }
+
+  &[data-covers]::before {
+    opacity: 1;
+  }
+
+  /* Over a moving picture there is no telling what is behind a word. */
+  &[data-over] .nav a {
+    color: var(--text);
+  }
 }
 
 .bar {
-  max-width: var(--maxw);
+  max-width: calc(var(--maxw) + 2 * var(--pad));
+  height: 100%;
   margin: 0 auto;
-  padding: 14px var(--pad);
+  padding: 0 var(--pad);
   display: flex;
   align-items: center;
   gap: clamp(14px, 2vw, 28px);
@@ -92,6 +121,10 @@
   }
 }
 
+.bar[data-desk] .lang {
+  margin-left: auto;
+}
+
 .lang {
   display: flex;
   border: 1px solid var(--brd-2);
@@ -122,12 +155,27 @@
   }
 }
 
+/* The page's own width, with the margins added to it and not taken from it:
+   the text ends where the name in the header begins. */
 .main {
   flex: 1;
   width: 100%;
-  max-width: var(--maxw);
+  max-width: calc(var(--maxw) + 2 * var(--pad));
   margin: 0 auto;
+  outline: none;
   padding: clamp(28px, 5vw, 72px) var(--pad) clamp(40px, 8vw, 120px);
+}
+
+/* A desk is for working at: what is on it begins at once. */
+.main.desk {
+  padding-top: clamp(18px, 2.4vw, 32px);
+  padding-bottom: clamp(28px, 4vw, 56px);
+}
+
+.main.bleed {
+  max-width: none;
+  margin-top: calc(var(--header) * -1);
+  padding: 0;
 }
 
 /*
@@ -137,9 +185,6 @@
  */
 @media (max-width: 900px) {
   .bar {
-    --bar: 64px;
-    height: var(--bar);
-    padding-block: 0;
     gap: 8px;
   }
 
@@ -147,8 +192,9 @@
     margin-left: auto;
 
     button {
-      min-width: 44px;
-      padding: 9px 12px;
+      min-width: var(--tap);
+      min-height: var(--tap);
+      padding: 0 12px;
     }
   }
 
@@ -206,7 +252,7 @@
     position: absolute;
     top: 100%;
     inset-inline: 0;
-    height: calc(100dvh - var(--bar));
+    height: calc(100dvh - var(--header));
     overflow-y: auto;
     overscroll-behavior: contain;
     flex-direction: column;
@@ -218,16 +264,17 @@
       radial-gradient(110vw 110vw at 0% 100%, color-mix(in srgb, var(--o3) 34%, transparent), transparent 66%),
       var(--bg);
     font-family: var(--display);
-    font-size: var(--fs-6);
+    /* As large as the screen allows with every link on it at once. */
+    font-size: clamp(28px, min(11.5vw, 6.6dvh), 64px);
     font-weight: var(--w-reg);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     text-transform: none;
 
     a {
-      padding: 15px 0;
+      padding: 0.34em 0;
       border-bottom: 1px solid var(--line);
       color: var(--text);
-      line-height: 1.15;
+      line-height: 1.1;
 
       /* The underline that marks the current page on a wide screen would sit
          on top of the dividing line here; the page is marked by its colour. */
@@ -243,6 +290,18 @@
 
   .nav.open {
     display: flex;
+    animation: unroll 0.6s var(--ez-out);
+
+    a {
+      animation: rise 0.8s var(--ez-out) both;
+      animation-delay: calc(80ms + var(--i) * 45ms);
+    }
+  }
+
+  /* With the menu open the header above it is the same dark, not a film. */
+  .header:has(.open)::before {
+    opacity: 1;
+    background: var(--bg);
   }
 
   /* The page behind stays where it was. */
@@ -251,34 +310,77 @@
   }
 }
 
+/* The end of every page is the same dark the home page begins in. */
 .footer {
-  width: 100%;
-  max-width: var(--maxw);
-  margin: 0 auto;
-  padding: 24px var(--pad) 40px;
-  border-top: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: var(--fs-1);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
+  position: relative;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--stage) 0%, transparent), var(--stage) 30%);
 
-  /* The links sit above the line of small print, apart from it: they are
-     somewhere to go, the copyright is only a note. */
+  &[hidden] {
+    display: none;
+  }
+}
+
+.end {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: clamp(26px, 4vw, 56px) 40px;
+  max-width: calc(var(--maxw) + 2 * var(--pad));
+  margin: 0 auto;
+  padding: clamp(48px, 7vw, 110px) var(--pad) 34px;
+
+  /* The links carry their own type; the footer must not shout over them. */
+  nav {
+    margin: 0;
+  }
+}
+
+.signature {
+  font-family: var(--display);
+  font-size: clamp(34px, 5.4vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.index {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 4px clamp(20px, 2.6vw, 40px);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: max(30px, var(--tap));
+    color: var(--dim);
+    transition: color var(--t-col);
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
+.print {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
+  gap: 6px 28px;
+  /* The record that leads back to the top lies over the other end. */
+  padding: 20px 84px 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--fs-1);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 
-  .print {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 24px;
+  small {
+    font-size: inherit;
   }
 
-  .print a {
+  a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
@@ -288,12 +390,41 @@
       color: var(--text);
     }
   }
+}
 
-  /* The links carry their own type; the footer must not shout over them. */
-  nav {
-    margin-top: 0;
-    font-family: var(--body);
-    letter-spacing: 0.04em;
-    text-transform: none;
+@media (max-width: 760px) {
+  .end {
+    grid-template-columns: 1fr;
+  }
+
+  .signature {
+    font-size: clamp(44px, 14vw, 84px);
+  }
+
+  .index {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.7em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav.open,
+  .nav.open a {
+    animation: none;
   }
 }

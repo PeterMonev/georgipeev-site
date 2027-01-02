@@ -1,0 +1,59 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  @media (min-width: 1000px) {
+    flex-direction: column;
+    align-items: stretch;
+    width: 270px;
+  }
+
+  @media (max-width: 480px) {
+    /* Two and two, each wide enough for a thumb. */
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    > :global(.btn) {
+      padding-inline: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    > .main,
+    > .over {
+      grid-column: 1 / -1;
+    }
+
+    /* Three in two columns leave a hole; the last one closes it. */
+    &:not(:has(> .over)) > button {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+/* The one that matters is lit from below before anybody touches it. Two
+   classes: .btn, which comes later in the page's styles, puts the light out. */
+.actions > .main {
+  padding-inline: clamp(28px, 4vw, 52px);
+  border-color: var(--line-2);
+  box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--accent) 80%, transparent);
+
+  &::before {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The mark on a link that leaves the site. */
+.away {
+  margin-left: 8px;
+  font-size: 0.9em;
+  letter-spacing: 0;
+}
+
+.over {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--fs-4);
+}

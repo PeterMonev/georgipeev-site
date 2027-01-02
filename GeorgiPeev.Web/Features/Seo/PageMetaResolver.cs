@@ -1,5 +1,8 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using GeorgiPeev.Web.Data;
+using GeorgiPeev.Web.Features.About;
+using GeorgiPeev.Web.Features.Concerts;
 using GeorgiPeev.Web.Features.Photos;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +14,7 @@ namespace GeorgiPeev.Web.Features.Seo;
 /// Bulgarian only: the language lives in React state, not in the URL, so a
 /// crawler has no way to ask for English.
 /// </summary>
-internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
+internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage, TimeProvider clock)
 {
     private const string SiteName = "Георги Пеев";
     private const string SiteDescription =
@@ -19,6 +22,19 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
 
     /// <summary>Search results show about 160 characters; the rest is cut anyway.</summary>
     private const int DescriptionLength = 160;
+
+    /// <summary>
+    /// The first picture of the film on the home page, in its two shapes. The
+    /// widths agree with shapeFor() in the client's projector.ts.
+    /// </summary>
+    private static readonly PagePicture[] Film =
+    [
+        new("/art/film/1/wide/ride-000.webp", "(min-aspect-ratio: 86/100)"),
+        new("/art/film/1/tall/ride-000.webp", "(max-aspect-ratio: 859/1000)"),
+    ];
+
+    /// <summary>What a shared link shows until Georgi has published a photograph.</summary>
+    internal static readonly SharedPicture FilmStill = new("/art/share.jpg", 1200, 630);
 
     private static readonly CultureInfo Bulgarian = CultureInfo.GetCultureInfo("bg-BG");
     private static readonly TimeZoneInfo Sofia = TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia");
@@ -29,7 +45,12 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
 
         return segments switch
         {
-            [] => new PageMeta(SiteName, SiteDescription, await SiteImageAsync(cancellationToken)),
+            [] => new PageMeta(
+                SiteName,
+                SiteDescription,
+                await SiteImageAsync(cancellationToken),
+                Facts: await SingerAsync(cancellationToken),
+                Pictures: Film),
 
             ["concerts"] => new PageMeta($"Концерти — {SiteName}", "Предстоящите участия на Георги Пеев: дати, зали и билети.", await SiteImageAsync(cancellationToken)),
             ["concerts", var slug] => await ConcertAsync(slug, cancellationToken),
@@ -79,15 +100,43 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
             $"За мен — {SiteName}",
             string.IsNullOrWhiteSpace(bio) ? SiteDescription : Shorten(bio),
             await SiteImageAsync(cancellationToken),
-            Type: "profile");
+            Type: "profile",
+            Facts: await SingerAsync(cancellationToken));
     }
+
+    /// <summary>
+    /// Who he is, for search engines. Only what the site itself says: his name,
+    /// what he does, and the addresses he has chosen to publish.
+    /// </summary>
+    private async Task<JsonObject> SingerAsync(CancellationToken cancellationToken)
+    {
+        var profile = await db.Profile.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+        var links = profile is null ? [] : AboutEndpoints.LinksOf(profile);
+
+        var singer = Singer();
+        singer["@context"] = "https://schema.org";
+        if (links.Count > 0)
+        {
+            singer["sameAs"] = new JsonArray([.. links.Select(link => JsonValue.Create(link.Url))]);
+        }
+
+        return singer;
+    }
+
+    private static JsonObject Singer() => new()
+    {
+        ["@type"] = "Person",
+        ["name"] = SiteName,
+        ["alternateName"] = "Georgi Peev",
+        ["jobTitle"] = "Певец",
+    };
 
     private async Task<PageMeta> ConcertAsync(string slug, CancellationToken cancellationToken)
     {
         var concert = await db.Concerts
             .AsNoTracking()
             .Where(c => c.IsPublished && c.Slug == slug)
-            .Select(c => new { c.Venue.Bg, City = c.City.Bg, c.StartsAt, Note = c.Note.Bg, Description = c.Description.Bg })
+            .Select(c => new { c.Venue.Bg, City = c.City.Bg, c.StartsAt, Note = c.Note.Bg, Description = c.Description.Bg, c.TicketUrl })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (concert is null)
@@ -95,20 +144,53 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
             return NotFound();
         }
 
-        var when = TimeZoneInfo.ConvertTime(concert.StartsAt, Sofia).ToString("d MMMM yyyy, HH:mm", Bulgarian);
+        var starts = TimeZoneInfo.ConvertTime(concert.StartsAt, Sofia);
+        var when = starts.ToString("d MMMM yyyy, HH:mm", Bulgarian);
         var description = Shorten($"{when} — {concert.City}. {FirstNonEmpty(concert.Description, concert.Note)}");
+
+        var facts = new JsonObject
+        {
+            ["@context"] = "https://schema.org",
+            ["@type"] = "MusicEvent",
+            ["name"] = $"{SiteName} — {concert.Bg}",
+            ["description"] = description,
+            // With the offset of Sofia on that day, and not in UTC: the search
+            // result shows the hour that is printed on the ticket.
+            ["startDate"] = starts.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture),
+            ["eventStatus"] = "https://schema.org/EventScheduled",
+            ["eventAttendanceMode"] = "https://schema.org/OfflineEventAttendanceMode",
+            ["location"] = new JsonObject
+            {
+                ["@type"] = "Place",
+                ["name"] = concert.Bg,
+                ["address"] = concert.City,
+            },
+            ["performer"] = Singer(),
+        };
+        if (concert.TicketUrl is { } tickets)
+        {
+            facts["offers"] = new JsonObject { ["@type"] = "Offer", ["url"] = tickets };
+        }
 
         return new PageMeta(
             $"{concert.Bg}, {concert.City} — {SiteName}",
             description,
-            await SiteImageAsync(cancellationToken));
+            // The ticket itself. The version changes with what is printed on it.
+            new SharedPicture(
+                $"/concerts/{slug}/ticket.jpg?v={TicketPicture.VersionOf(concert.StartsAt, concert.Bg, concert.City, concert.Note)}",
+                TicketPicture.Width,
+                TicketPicture.Height),
+            Facts: facts);
     }
 
     private async Task<PageMeta> StoryAsync(string slug, CancellationToken cancellationToken)
     {
+        // The same condition as in NewsEndpoints: a story with tomorrow's date
+        // is not news yet, and a crawler must not be the first to read it.
+        var now = clock.GetUtcNow();
         var story = await db.News
             .AsNoTracking()
-            .Where(n => n.IsPublished && n.Slug == slug)
+            .Where(n => n.IsPublished && n.PublishedAt <= now && n.Slug == slug)
             .Select(n => new { Title = n.Title.Bg, Summary = n.Summary.Bg })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -128,17 +210,19 @@ internal sealed class PageMetaResolver(AppDbContext db, IPhotoStorage storage)
     /// The first picture in the gallery stands for the site wherever a page
     /// has no picture of its own. Georgi chooses it by putting it first.
     /// </summary>
-    private async Task<string?> SiteImageAsync(CancellationToken cancellationToken)
+    private async Task<SharedPicture> SiteImageAsync(CancellationToken cancellationToken)
     {
-        var id = await db.Photos
+        var photo = await db.Photos
             .AsNoTracking()
             .Where(p => p.IsPublished)
             .OrderBy(p => p.SortOrder)
             .ThenBy(p => p.CreatedUtc)
-            .Select(p => (Guid?)p.Id)
+            .Select(p => new { p.Id, p.Width, p.Height })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return id is null ? null : storage.UrlFor(PhotoProcessor.KeyFor(id.Value, PhotoProcessor.Sizes[^1]));
+        return photo is null
+            ? FilmStill
+            : new SharedPicture(storage.UrlFor(PhotoProcessor.KeyFor(photo.Id, PhotoProcessor.Sizes[^1])), photo.Width, photo.Height);
     }
 
     /// <summary>A real 404: the status tells crawlers to drop the URL, the React app still renders its own message.</summary>

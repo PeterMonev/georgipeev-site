@@ -147,6 +147,56 @@ public sealed class ConcertAdminEndpointsTests(TestApp app)
         Assert.Equal(HttpStatusCode.NotFound, second.StatusCode);
     }
 
+    [Fact]
+    public async Task The_switch_takes_a_concert_off_the_site_and_puts_it_back()
+    {
+        var client = await app.SignedInClientAsync();
+        var created = await CreateAsync(client, NewConcert());
+
+        var off = await client.PutAsJsonAsync($"{Base}/{created.Id}/published?published=false", new { }, Cancel);
+        Assert.Equal(HttpStatusCode.NoContent, off.StatusCode);
+        var upcoming = await client.GetFromJsonAsync<List<ConcertListItem>>("/api/concerts", Cancel);
+        Assert.NotNull(upcoming);
+        Assert.DoesNotContain(upcoming, c => c.Slug == created.Slug);
+
+        var on = await client.PutAsJsonAsync($"{Base}/{created.Id}/published?published=true", new { }, Cancel);
+        Assert.Equal(HttpStatusCode.NoContent, on.StatusCode);
+        upcoming = await client.GetFromJsonAsync<List<ConcertListItem>>("/api/concerts", Cancel);
+        Assert.NotNull(upcoming);
+        Assert.Contains(upcoming, c => c.Slug == created.Slug);
+
+        // Everything the switch is not about stays as it was.
+        var after = await client.GetFromJsonAsync<ConcertAdminDetail>($"{Base}/{created.Id}", Cancel);
+        Assert.NotNull(after);
+        Assert.Equal(created with { Version = after.Version }, after);
+    }
+
+    [Fact]
+    public async Task The_switch_of_a_concert_that_is_gone_reports_not_found()
+    {
+        var client = await app.SignedInClientAsync();
+
+        var response = await client.PutAsJsonAsync(
+            $"{Base}/{Guid.NewGuid()}/published?published=true", new { }, Cancel);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_list_says_which_concerts_still_wait_for_their_English()
+    {
+        var client = await app.SignedInClientAsync();
+        // The note is empty in both languages: there is nothing to translate.
+        var done = await CreateAsync(client, NewConcert());
+        var half = await CreateAsync(client, NewConcert() with { Note = new Localized("с оркестър", "") });
+
+        var list = await client.GetFromJsonAsync<List<ConcertAdminListItem>>(Base, Cancel);
+
+        Assert.NotNull(list);
+        Assert.False(list.Single(c => c.Id == done.Id).AwaitsEnglish);
+        Assert.True(list.Single(c => c.Id == half.Id).AwaitsEnglish);
+    }
+
     /// <summary>A valid concert with a slug no other test will ever produce.</summary>
     private static ConcertInput NewConcert() => new(
         Slug: $"2030-01-01-test-{Guid.NewGuid():N}",

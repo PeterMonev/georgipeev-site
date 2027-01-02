@@ -1,104 +1,150 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { deleteStory } from "../../../api/adminNews";
+import { deleteStory, listAdminNews, publishStory } from "../../../api/adminNews";
 import type { Lang, NewsAdminListItem } from "../../../api/types";
+import { formatWhenParts } from "../../../lib/dates";
 import { usePageTitle } from "../../../lib/usePageTitle";
-import { formatDate } from "../../../lib/dates";
 import a from "../../../styles/admin.module.css";
-import { useAdminNews } from "./useAdminNews";
+import { Icon } from "../ui/Icon";
+import { Search, Segments } from "../ui/ListTools";
+import { matches } from "../ui/matches";
+import { PageHead } from "../ui/PageHead";
+import { Empty, LoadError, Skeleton } from "../ui/States";
+import { Switch } from "../ui/Switch";
+import { useLoad } from "../ui/useLoad";
+import { useRowActions } from "../ui/useRowActions";
+import { useSegment } from "../ui/useSegment";
+import { distance, sofiaDay } from "../ui/when";
+import { deleteQuestion } from "./deleteQuestion";
+
+const parts = ["all", "site", "drafts"] as const;
+type Part = (typeof parts)[number];
 
 export function NewsAdminPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
-  const { state, forget } = useAdminNews();
-  const [problem, setProblem] = useState<string | null>(null);
+  const { state, reload, change } = useLoad(listAdminNews);
+  const [now] = useState(() => Date.now());
+  const [part, setPart] = useSegment(parts);
+  const [query, setQuery] = useState("");
   usePageTitle(en ? "News" : "Новини", lang);
 
-  async function remove(story: NewsAdminListItem) {
-    const question = en ? `Delete "${story.title}"?` : `Да изтрия ли „${story.title}“?`;
-    if (!window.confirm(question)) return;
+  const actions = useRowActions<NewsAdminListItem>({
+    lang,
+    change,
+    publish: publishStory,
+    remove: deleteStory,
+    question: (story) => deleteQuestion(story.title, lang),
+    waits: (story) => Date.parse(story.publishedAt) > Date.now(),
+  });
 
-    try {
-      await deleteStory(story.id);
-      forget(story.id);
-    } catch {
-      setProblem(en ? "Could not delete. Try again." : "Изтриването не се получи. Опитай пак.");
-    }
-  }
+  const all = state.status === "ready" ? state.data : [];
+  const within: Record<Part, NewsAdminListItem[]> = {
+    all,
+    site: all.filter((story) => story.isPublished),
+    drafts: all.filter((story) => !story.isPublished),
+  };
+  const shown = within[part].filter((story) => matches(query, story.title));
 
   return (
     <section>
-      <div className={a.head}>
-        <div>
-          <p className="kicker">{en ? "Admin" : "Админ"}</p>
-          <h2>{en ? "News" : "Новини"}</h2>
-        </div>
+      <PageHead title={en ? "News" : "Новини"}>
         <Link to="/admin/news/new" className="btn">
+          <Icon name="plus" size={16} />
           {en ? "New story" : "Нова новина"}
         </Link>
-      </div>
+      </PageHead>
 
-      {problem && (
-        <p role="alert" className="alert">
-          {problem}
-        </p>
+      {state.status === "loading" && <Skeleton lang={lang} />}
+      {(state.status === "error" || state.status === "notFound") && <LoadError lang={lang} onRetry={reload} />}
+
+      {state.status === "ready" && all.length === 0 && (
+        <Empty
+          icon="news"
+          title={en ? "No news yet" : "Още няма новини"}
+          action={
+            <Link to="/admin/news/new" className="btn">
+              {en ? "Write the first one" : "Напиши първата"}
+            </Link>
+          }
+        >
+          {en
+            ? "A new song, an evening worth remembering, an interview: a title and two sentences are enough."
+            : "Нова песен, хубава вечер, интервю — стигат заглавие и две изречения."}
+        </Empty>
       )}
 
-      {state.status === "loading" && <p>{en ? "Loading…" : "Зарежда се…"}</p>}
+      {state.status === "ready" && all.length > 0 && (
+        <>
+          <div className={a.tools}>
+            <Segments
+              label={en ? "Which stories" : "Кои новини"}
+              shown={part}
+              onShow={setPart}
+              segments={[
+                { key: "all", label: en ? "All" : "Всички", count: within.all.length },
+                { key: "site", label: en ? "On the site" : "На сайта", count: within.site.length },
+                { key: "drafts", label: en ? "Drafts" : "Чернови", count: within.drafts.length },
+              ]}
+            />
+            {all.length > 5 && <Search lang={lang} value={query} onChange={setQuery} />}
+          </div>
 
-      {state.status === "error" && (
-        <p role="alert" className="alert">
-          {en ? "Could not load the news." : "Новините не се заредиха."}
-        </p>
-      )}
+          {shown.length === 0 ? (
+            <Empty
+              icon={query.trim() === "" ? "check" : "search"}
+              title={
+                query.trim() !== ""
+                  ? en ? "No story like that" : "Няма такава новина"
+                  : part === "drafts"
+                    ? en ? "No drafts" : "Няма чернови"
+                    : en ? "Nothing on the site yet" : "На сайта още няма нищо"
+              }
+            />
+          ) : (
+            <ul className={a.rows}>
+              {shown.map((story) => {
+                const when = formatWhenParts(story.publishedAt, lang);
 
-      {state.status === "ready" && state.stories.length === 0 && (
-        <p>{en ? "No news yet." : "Още няма новини."}</p>
-      )}
-
-      {state.status === "ready" && state.stories.length > 0 && (
-        <div className={a.wrap}>
-          <table className={a.table}>
-            <thead>
-              <tr>
-                <th>{en ? "Date" : "Дата"}</th>
-                <th>{en ? "Title" : "Заглавие"}</th>
-                <th>{en ? "Status" : "Статус"}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {state.stories.map((story) => (
-                <tr key={story.id}>
-                  <td>
-                    <time dateTime={story.publishedAt}>{formatDate(story.publishedAt, lang)}</time>
-                  </td>
-                  <td>{story.title}</td>
-                  <td>
-                    <span className={`${a.badge} ${story.isPublished ? a.published : ""}`}>
-                      {story.isPublished
-                        ? en ? "Published" : "Публикувана"
-                        : en ? "Draft" : "Чернова"}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={a.rowActions}>
-                      <Link to={`/admin/news/${story.id}`} className="btn btn-quiet">
-                        {en ? "Edit" : "Редактирай"}
-                      </Link>
+                return (
+                  <li key={story.id} className={`${a.item} ${story.isPublished ? "" : a.draft}`}>
+                    <time dateTime={story.publishedAt} className={`${a.lead} ${a.date}`}>
+                      <strong>{when.day}</strong>
+                      <span>
+                        {when.month} ’{sofiaDay(story.publishedAt).slice(2, 4)}
+                      </span>
+                    </time>
+                    <div className={a.what}>
+                      <Link to={`/admin/news/${story.id}`}>{story.title}</Link>
+                      <p>
+                        <span>{distance(story.publishedAt, now, lang)}</span>
+                        {story.awaitsEnglish && (
+                          <span className={a.waits}>{en ? "no English yet" : "без английски"}</span>
+                        )}
+                      </p>
+                    </div>
+                    <div className={a.controls}>
+                      <Switch
+                        lang={lang}
+                        isOn={story.isPublished}
+                        onChange={(isPublished) => void actions.setPublished(story, isPublished)}
+                        what={story.title}
+                      />
                       <button
                         type="button"
-                        className="btn btn-quiet btn-danger"
-                        onClick={() => void remove(story)}
+                        className={`${a.icon} ${a.iconDanger}`}
+                        title={en ? "Delete" : "Изтрий"}
+                        aria-label={en ? "Delete" : "Изтрий"}
+                        onClick={() => void actions.askAndRemove(story)}
                       >
-                        {en ? "Delete" : "Изтрий"}
+                        <Icon name="trash" />
                       </button>
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
       )}
     </section>
   );

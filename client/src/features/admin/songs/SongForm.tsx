@@ -1,28 +1,29 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { createSong, updateSong } from "../../../api/adminSongs";
-import { ApiError, type FieldErrors } from "../../../api/client";
-import { translateErrors } from "../../../api/errorMessages";
+import type { FieldErrors } from "../../../api/client";
 import type { Lang, Localized, SongAdminDetail, SongInput } from "../../../api/types";
-import { FieldError } from "../../../components/FieldError";
-import { LocalizedField } from "../../../components/LocalizedField";
-import f from "../../../styles/form.module.css";
+import f from "../../../styles/adminForm.module.css";
+import { Section, TextField } from "../ui/Field";
+import { LocalizedField } from "../ui/LocalizedField";
+import { Preview, Written } from "../ui/Preview";
+import { BlankSleeve } from "../../songs/BlankSleeve";
+import { Sleeve } from "../../songs/Sleeve";
+import { SaveBar } from "../ui/SaveBar";
+import { Switch } from "../ui/Switch";
+import { cleanUrl, isUrl } from "../ui/url";
+import { useEditor } from "../ui/useEditor";
+import { youTubeId } from "./youTubeId";
 
 type FormValues = {
   title: Localized;
   /** Whatever was pasted: an address or a bare id. The server keeps the id. */
   youTube: string;
   spotifyUrl: string;
-  /** A string, because an empty number input is "" and not zero. */
+  /** A string, because an empty box is "" and not zero. */
   year: string;
   isPublished: boolean;
 };
-
-type Outcome =
-  | { status: "idle" }
-  | { status: "submitting" }
-  | { status: "saved" }
-  | { status: "failed"; errors: FieldErrors };
 
 const empty: Localized = { bg: "", en: "" };
 
@@ -33,159 +34,160 @@ function initialValues(song: SongAdminDetail | undefined): FormValues {
 
   return {
     title: song.title,
-    youTube: song.youTubeId,
+    // An address again, and not the bare id the server keeps: an address is
+    // what a person recognises and can open.
+    youTube: `https://youtu.be/${song.youTubeId}`,
     spotifyUrl: song.spotifyUrl ?? "",
     year: song.year === null ? "" : String(song.year),
     isPublished: song.isPublished,
   };
 }
 
-export function SongForm({ lang, song }: { lang: Lang; song?: SongAdminDetail }) {
+export function SongForm({
+  lang,
+  song,
+  onSaved,
+}: {
+  lang: Lang;
+  song?: SongAdminDetail;
+  /** Told what is now stored, for what stands around the form. */
+  onSaved?: (song: SongAdminDetail) => void;
+}) {
   const en = lang === "en";
   const navigate = useNavigate();
-
-  const [values, setValues] = useState<FormValues>(() => initialValues(song));
+  const form = useRef<HTMLFormElement>(null);
   const [version, setVersion] = useState(song?.version ?? 0);
-  const [outcome, setOutcome] = useState<Outcome>({ status: "idle" });
 
-  const errors: FieldErrors = outcome.status === "failed" ? outcome.errors : {};
+  const editor = useEditor(() => initialValues(song), lang, form);
+  const { values, set, errors } = editor;
+  const video = youTubeId(values.youTube);
 
-  function set<K extends keyof FormValues>(key: K, value: FormValues[K]) {
-    setValues((previous) => ({ ...previous, [key]: value }));
+  function check(): FieldErrors {
+    const problems: FieldErrors = {};
+    if (values.youTube.trim() === "") problems.youTube = ["Required"];
+    else if (video === null) problems.youTube = ["InvalidYouTube"];
+    if (values.title.bg.trim() === "") problems.title = ["BgRequired"];
+    if (!isUrl(cleanUrl(values.spotifyUrl))) problems.spotifyUrl = ["InvalidUrl"];
+    const year = Number(values.year);
+    if (values.year !== "" && !(Number.isInteger(year) && year >= 1950 && year <= 2100)) problems.year = ["OutOfRange"];
+    return problems;
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setOutcome({ status: "submitting" });
-
+  async function save(): Promise<FormValues | undefined> {
     const input: SongInput = {
       title: { bg: values.title.bg.trim(), en: values.title.en.trim() },
       youTube: values.youTube.trim(),
-      spotifyUrl: values.spotifyUrl.trim() === "" ? null : values.spotifyUrl.trim(),
+      spotifyUrl: cleanUrl(values.spotifyUrl),
       year: values.year === "" ? null : Number(values.year),
       isPublished: values.isPublished,
       version,
     };
 
-    try {
-      if (song === undefined) {
-        await createSong(input);
-        await navigate("/admin/songs");
-        return;
-      }
-
-      const saved = await updateSong(song.id, input);
-      setVersion(saved.version);
-      // The server keeps the id, not the address that was pasted: show what
-      // was actually stored rather than what was typed.
-      set("youTube", saved.youTubeId);
-      setOutcome({ status: "saved" });
-    } catch (caught: unknown) {
-      setOutcome({ status: "failed", errors: describeFailure(caught, lang) });
+    if (song === undefined) {
+      await createSong(input);
+      await navigate("/admin/songs");
+      return undefined;
     }
+
+    const saved = await updateSong(song.id, input);
+    setVersion(saved.version);
+    onSaved?.(saved);
+    return initialValues(saved);
   }
 
   return (
-    <form onSubmit={handleSubmit} className={f.form}>
-      <LocalizedField
-        label={en ? "Title" : "Заглавие"}
-        value={values.title}
-        onChange={(title) => set("title", title)}
-        messages={errors.title}
-        maxLength={200}
-        required
-      />
-
-      <label className={f.field}>
-        <span>{en ? "YouTube" : "YouTube"}</span>
-        <input
-          value={values.youTube}
-          onChange={(event) => set("youTube", event.target.value)}
-          maxLength={400}
-          placeholder="https://www.youtube.com/watch?v=…"
-          required
-        />
-      </label>
-      <small className={f.hint}>
-        {en
-          ? "Paste the address from the browser or the share button; only the video id is kept."
-          : "Постави адреса от браузъра или от бутона за споделяне; пази се само номерът на видеото."}
-      </small>
-      <FieldError messages={errors.youTube} />
-
-      <div className={f.halves}>
-        <label className={f.field}>
-          <span>{en ? "Spotify" : "Spotify"}</span>
-          <input
-            type="url"
-            value={values.spotifyUrl}
-            onChange={(event) => set("spotifyUrl", event.target.value)}
+    <form ref={form} onSubmit={(event) => void editor.submit(event, check, save)} className={f.editor} noValidate>
+      <div className={f.main}>
+        <Section
+          title={en ? "The video" : "Видеото"}
+          about={
+            en
+              ? "Open the song on YouTube, press Share, copy the address and paste it here."
+              : "Отвори песента в YouTube, натисни „Споделяне“, копирай адреса и го постави тук."
+          }
+        >
+          <TextField
+            label="YouTube"
+            inputMode="url"
+            value={values.youTube}
+            onChange={(youTube) => set("youTube", youTube)}
+            messages={
+              // Said as soon as it is pasted, while the other tab is still open.
+              errors.youTube ??
+              (values.youTube.trim() !== "" && video === null
+                ? [en ? "No video can be found in this address." : "В този адрес няма видео от YouTube."]
+                : undefined)
+            }
             maxLength={400}
+            placeholder="https://youtu.be/…"
           />
-        </label>
+        </Section>
 
-        <label className={f.field}>
-          <span>{en ? "Year" : "Година"}</span>
-          <input
-            type="number"
-            value={values.year}
-            onChange={(event) => set("year", event.target.value)}
-            min={1950}
-            max={2100}
+        <Section title={en ? "The song" : "Песента"}>
+          <LocalizedField
+            lang={lang}
+            label={en ? "Title" : "Заглавие"}
+            value={values.title}
+            onChange={(title) => set("title", title)}
+            messages={errors.title}
+            maxLength={200}
           />
-        </label>
+          <div className={f.row}>
+            <TextField
+              label={en ? "Year" : "Година"}
+              inputMode="numeric"
+              value={values.year}
+              onChange={(year) => set("year", year.replace(/\D/g, "").slice(0, 4))}
+              messages={errors.year}
+              isOptional
+              optionalWord={en ? "optional" : "по желание"}
+            />
+            <TextField
+              label="Spotify"
+              type="url"
+              inputMode="url"
+              value={values.spotifyUrl}
+              onChange={(spotifyUrl) => set("spotifyUrl", spotifyUrl)}
+              messages={errors.spotifyUrl}
+              maxLength={400}
+              placeholder="https://open.spotify.com/…"
+              isOptional
+              optionalWord={en ? "optional" : "по желание"}
+            />
+          </div>
+        </Section>
       </div>
-      <FieldError messages={errors.spotifyUrl} />
-      <FieldError messages={errors.year} />
 
-      <label className={f.check}>
-        <input
-          type="checkbox"
-          checked={values.isPublished}
-          onChange={(event) => set("isPublished", event.target.checked)}
-        />
-        {en ? "Published" : "Публикувана"}
-      </label>
+      <Preview lang={lang}>
+        {(read, shown) => (
+          // The sleeve from the site itself, to be looked at only: played
+          // here, it would take the sound and the focus away from the form.
+          <div inert>
+            {video === null ? (
+              <BlankSleeve>
+                <Written text={read(values.title)} instead={shown === "en" ? "Title" : "Заглавие"} />
+              </BlankSleeve>
+            ) : (
+              <Sleeve
+                // Another address is another picture, not the old one until the
+                // new one has loaded.
+                key={video}
+                lang={shown}
+                song={{
+                  youTubeId: video,
+                  title: read(values.title) || (shown === "en" ? "Title" : "Заглавие"),
+                  spotifyUrl: values.spotifyUrl.trim() || null,
+                  year: values.year === "" ? null : Number(values.year),
+                }}
+              />
+            )}
+          </div>
+        )}
+      </Preview>
 
-      <FieldError messages={errors.form} />
-      {outcome.status === "saved" && (
-        <p role="status" className="status">
-          {en ? "Saved." : "Записано."}
-        </p>
-      )}
-
-      <div className={f.actions}>
-        <button type="submit" className="btn" disabled={outcome.status === "submitting"}>
-          {outcome.status === "submitting"
-            ? en ? "Saving…" : "Запис…"
-            : en ? "Save" : "Запази"}
-        </button>
-      </div>
+      <SaveBar lang={lang} isNew={song === undefined} isDirty={editor.isDirty} outcome={editor.outcome}>
+        <Switch lang={lang} isOn={values.isPublished} onChange={(isOn) => set("isPublished", isOn)} />
+      </SaveBar>
     </form>
   );
-}
-
-function describeFailure(caught: unknown, lang: Lang): FieldErrors {
-  const en = lang === "en";
-
-  if (caught instanceof ApiError) {
-    switch (caught.status) {
-      case 400:
-        return translateErrors(caught.errors, lang);
-
-      case 404:
-        return { form: [en ? "This song has been deleted." : "Тази песен е изтрита."] };
-
-      case 409:
-        return {
-          form: [
-            en
-              ? "Someone else saved this meanwhile. Reload the page and write the change again."
-              : "Някой друг е записал междувременно. Презареди страницата и напиши промяната пак.",
-          ],
-        };
-    }
-  }
-
-  return { form: [en ? "Could not save." : "Не се записа."] };
 }

@@ -33,8 +33,9 @@ public sealed record ConcertDetail(
     string? TicketUrl);
 
 /// <summary>
-/// One row in the admin table. Bulgarian only and no description: the table
-/// is for finding a concert, the edit form is for reading it.
+/// One row in the admin list. Bulgarian only and no description: the list is
+/// for finding a concert, the edit form is for reading it. What the row does
+/// say is whether anything in it still waits for its English text.
 /// </summary>
 public sealed record ConcertAdminListItem(
     Guid Id,
@@ -42,6 +43,8 @@ public sealed record ConcertAdminListItem(
     DateTimeOffset StartsAt,
     string Venue,
     string City,
+    string? TicketUrl,
+    bool AwaitsEnglish,
     bool IsPublished);
 
 /// <summary>

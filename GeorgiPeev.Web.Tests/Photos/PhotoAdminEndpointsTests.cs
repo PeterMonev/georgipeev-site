@@ -36,6 +36,24 @@ public sealed class PhotoAdminEndpointsTests(TestApp app)
         Assert.InRange(small.Content.Headers.ContentLength ?? long.MaxValue, 1, 60_000);
     }
 
+    [Theory]
+    [InlineData(6000, 4000, 1600, 1067)]
+    [InlineData(3024, 4032, 1200, 1600)]
+    public async Task A_photograph_from_a_phone_keeps_every_pixel_the_site_shows(int width, int height, int shownWidth, int shownHeight)
+    {
+        var client = await app.SignedInClientAsync();
+
+        // A JPEG this large is opened at a part of its size. Opened at too small
+        // a part, the large variant would come out smaller than it should.
+        var response = await client.PostAsync(Base, Picture(width, height), Cancel);
+
+        var photo = await response.Content.ReadFromJsonAsync<PhotoAdminItem>(Cancel);
+        Assert.NotNull(photo);
+        Assert.Equal((shownWidth, shownHeight), (photo.Width, photo.Height));
+        using var large = SKBitmap.Decode(await client.GetByteArrayAsync(photo.Urls.Large, Cancel));
+        Assert.Equal((shownWidth, shownHeight), (large.Width, large.Height));
+    }
+
     [Fact]
     public async Task A_small_picture_is_never_upscaled()
     {
@@ -63,6 +81,23 @@ public sealed class PhotoAdminEndpointsTests(TestApp app)
         var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancel);
         Assert.NotNull(problem);
         Assert.Equal("NotAnImage", Assert.Single(problem.Errors["File"]));
+    }
+
+    [Fact]
+    public async Task A_file_over_the_limit_is_refused_with_the_reason()
+    {
+        var client = await app.SignedInClientAsync();
+        var form = new MultipartFormDataContent
+        {
+            { new ByteArrayContent(new byte[21 * 1024 * 1024]), "file", "huge.jpg" },
+        };
+
+        var response = await client.PostAsync(Base, form, Cancel);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Cancel);
+        Assert.NotNull(problem);
+        Assert.Equal("TooLarge", Assert.Single(problem.Errors["File"]));
     }
 
     [Fact]
@@ -164,6 +199,31 @@ public sealed class PhotoAdminEndpointsTests(TestApp app)
         // English left empty: the Bulgarian text stands in for it.
         Assert.Equal("Сцена", item.Alt);
         Assert.DoesNotContain(gallery, p => p.Urls == hidden.Urls);
+    }
+
+    [Fact]
+    public async Task Several_pictures_are_shown_or_hidden_together()
+    {
+        var client = await app.SignedInClientAsync();
+        var ids = new List<Guid>();
+        for (var i = 0; i < 3; i++)
+        {
+            var created = await client.PostAsync(Base, Picture(300, 300), Cancel);
+            var photo = await created.Content.ReadFromJsonAsync<PhotoAdminItem>(Cancel);
+            Assert.NotNull(photo);
+            ids.Add(photo.Id);
+        }
+
+        await client.PutAsJsonAsync($"{Base}/published?published=false", ids, Cancel);
+        // Two of the three go back on the site; the third was not asked about.
+        var response = await client.PutAsJsonAsync($"{Base}/published?published=true", ids.Take(2), Cancel);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var listed = await client.GetFromJsonAsync<List<PhotoAdminItem>>(Base, Cancel);
+        Assert.NotNull(listed);
+        Assert.Equal(
+            [true, true, false],
+            ids.Select(id => listed.Single(p => p.Id == id).IsPublished));
     }
 
     /// <summary>A real JPEG of the given size, drawn on the spot — no test files to keep in the repo.</summary>

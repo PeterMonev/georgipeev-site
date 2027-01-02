@@ -1,0 +1,14 @@
+{
+  "name": "Георги Пеев",
+  "short_name": "Георги Пеев",
+  "description": "Концерти, песни, снимки и новини от певеца Георги Пеев.",
+  "lang": "bg",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0610",
+  "theme_color": "#140a18",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

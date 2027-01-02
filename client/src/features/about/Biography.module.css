@@ -1,0 +1,92 @@
+.bio {
+  p {
+    max-width: 34ch;
+    margin: 0 0 1.1em;
+    font-size: var(--fs-5);
+    line-height: 1.5;
+    white-space: pre-line;
+    view-timeline: --paragraph block;
+  }
+
+  /* The opening carries the page. */
+  p:first-of-type {
+    max-width: 26ch;
+    font-family: var(--display);
+    font-size: var(--fs-6);
+    line-height: 1.26;
+  }
+
+  p:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.statement,
+.nothing {
+  margin: 0;
+  font-family: var(--display);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.statement {
+  max-width: 17ch;
+  font-size: var(--fs-8);
+
+  & + & {
+    margin-top: 0.5em;
+  }
+}
+
+.nothing {
+  font-size: var(--fs-7);
+}
+
+/*
+ * The light.
+ *
+ * An inline box broken over many lines paints its background as if the lines
+ * had been laid end to end in one long strip. So a gradient sliding along that
+ * strip crosses the text in the order it is read: to the end of one line, then
+ * on from the beginning of the next.
+ *
+ * The strip is twice the length of the text and a little more: bright, a soft
+ * edge fourteen letters wide, then dim. At the start the dim half lies over
+ * the words and at the end the bright one does.
+ *
+ * It moves with the page. 16vh after a paragraph begins to come in, its first
+ * line stands at 84% of the way down the window, and that is where words light.
+ * The last line gets there 84vh before the paragraph has gone past the top.
+ *
+ * Without support, or for somebody who has asked for calm, the words are
+ * simply there, all of them bright.
+ */
+@supports (animation-timeline: view()) and (background-clip: text) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .lit {
+      color: transparent;
+      background-image: linear-gradient(
+        90deg,
+        var(--text) calc(50% - 7em),
+        color-mix(in srgb, var(--text) 42%, transparent) calc(50% + 7em)
+      );
+      background-size: calc(200% + 14em) 100%;
+      background-clip: text;
+      -webkit-box-decoration-break: slice;
+      box-decoration-break: slice;
+      animation: light linear both;
+      animation-timeline: --paragraph;
+      animation-range: cover 16vh cover calc(100% - 84vh);
+    }
+  }
+}
+
+@keyframes light {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}

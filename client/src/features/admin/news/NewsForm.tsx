@@ -1,14 +1,21 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { createStory, updateStory } from "../../../api/adminNews";
-import { ApiError, type FieldErrors } from "../../../api/client";
-import { translateErrors } from "../../../api/errorMessages";
+import type { FieldErrors } from "../../../api/client";
 import type { Lang, Localized, NewsAdminDetail, NewsInput } from "../../../api/types";
-import { FieldError } from "../../../components/FieldError";
-import { LocalizedField } from "../../../components/LocalizedField";
+import { formatDate } from "../../../lib/dates";
 import { slugify } from "../../../lib/slugify";
-import { fromSofiaLocal, toSofiaLocal } from "../../../lib/sofiaTime";
-import f from "../../../styles/form.module.css";
+import { fromSofiaLocal } from "../../../lib/sofiaTime";
+import f from "../../../styles/adminForm.module.css";
+import { Section, TextField } from "../ui/Field";
+import { LocalizedField } from "../ui/LocalizedField";
+import { Preview, Written } from "../ui/Preview";
+import p from "../ui/Preview.module.css";
+import { SaveBar } from "../ui/SaveBar";
+import { Switch } from "../ui/Switch";
+import { cleanUrl, isSlug, isUrl } from "../ui/url";
+import { useEditor } from "../ui/useEditor";
+import { sofiaDay } from "../ui/when";
 
 type FormValues = {
   /** null until edited: the address is then derived from the Bulgarian title. */
@@ -22,22 +29,14 @@ type FormValues = {
   isPublished: boolean;
 };
 
-type Outcome =
-  | { status: "idle" }
-  | { status: "submitting" }
-  | { status: "saved" }
-  | { status: "failed"; errors: FieldErrors };
-
 const empty: Localized = { bg: "", en: "" };
-
-/** Today in Sofia, as "YYYY-MM-DD" — the natural default for a new story. */
-const today = () => toSofiaLocal(new Date().toISOString()).slice(0, "2026-09-11".length);
+const longestSlug = 120;
 
 function initialValues(story: NewsAdminDetail | undefined): FormValues {
   if (story === undefined) {
     return {
       slug: null,
-      publishedAt: today(),
+      publishedAt: sofiaDay(new Date().toISOString()),
       title: empty,
       summary: empty,
       body: empty,
@@ -48,7 +47,7 @@ function initialValues(story: NewsAdminDetail | undefined): FormValues {
 
   return {
     slug: story.slug,
-    publishedAt: toSofiaLocal(story.publishedAt).slice(0, "2026-09-11".length),
+    publishedAt: sofiaDay(story.publishedAt),
     title: story.title,
     summary: story.summary,
     body: story.body,
@@ -59,167 +58,174 @@ function initialValues(story: NewsAdminDetail | undefined): FormValues {
 
 const trim = (text: Localized): Localized => ({ bg: text.bg.trim(), en: text.en.trim() });
 
-export function NewsForm({ lang, story }: { lang: Lang; story?: NewsAdminDetail }) {
+export function NewsForm({
+  lang,
+  story,
+  onSaved,
+}: {
+  lang: Lang;
+  story?: NewsAdminDetail;
+  /** Told what is now stored, for what stands around the form. */
+  onSaved?: (story: NewsAdminDetail) => void;
+}) {
   const en = lang === "en";
   const navigate = useNavigate();
-
-  const [values, setValues] = useState<FormValues>(() => initialValues(story));
+  const form = useRef<HTMLFormElement>(null);
   const [version, setVersion] = useState(story?.version ?? 0);
-  const [outcome, setOutcome] = useState<Outcome>({ status: "idle" });
 
-  const errors: FieldErrors = outcome.status === "failed" ? outcome.errors : {};
+  const editor = useEditor(() => initialValues(story), lang, form);
+  const { values, set, errors } = editor;
 
   // The address follows the Bulgarian title until someone edits it by hand.
-  const slug = values.slug ?? slugify(values.title.bg);
+  const slug = values.slug ?? slugify(values.title.bg).slice(0, longestSlug).replace(/-+$/, "");
+  // A date becomes the start of that day in Sofia.
+  const publishedAt = values.publishedAt === "" ? null : fromSofiaLocal(`${values.publishedAt}T00:00`);
 
-  function set<K extends keyof FormValues>(key: K, value: FormValues[K]) {
-    setValues((previous) => ({ ...previous, [key]: value }));
+  function check(): FieldErrors {
+    const problems: FieldErrors = {};
+    if (values.title.bg.trim() === "") problems.title = ["BgRequired"];
+    if (values.summary.bg.trim() === "") problems.summary = ["BgRequired"];
+    if (publishedAt === null) problems.publishedAt = [values.publishedAt === "" ? "Required" : "InvalidDate"];
+    if (!isUrl(cleanUrl(values.link))) problems.link = ["InvalidUrl"];
+    if (problems.title === undefined && !isSlug(slug)) problems.slug = ["InvalidSlug"];
+    return problems;
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setOutcome({ status: "submitting" });
-
+  async function save(): Promise<FormValues | undefined> {
     const input: NewsInput = {
       slug,
-      // A date becomes the start of that day in Sofia.
-      publishedAt: fromSofiaLocal(`${values.publishedAt}T00:00`),
+      publishedAt: publishedAt ?? "",
       title: trim(values.title),
       summary: trim(values.summary),
       body: trim(values.body),
-      link: values.link.trim() === "" ? null : values.link.trim(),
+      link: cleanUrl(values.link),
       isPublished: values.isPublished,
       version,
     };
 
-    try {
-      if (story === undefined) {
-        await createStory(input);
-        navigate("/admin/news");
-        return;
-      }
-
-      const saved = await updateStory(story.id, input);
-      setVersion(saved.version);
-      setOutcome({ status: "saved" });
-    } catch (caught: unknown) {
-      setOutcome({ status: "failed", errors: describeFailure(caught, lang) });
+    if (story === undefined) {
+      await createStory(input);
+      await navigate("/admin/news");
+      return undefined;
     }
+
+    const saved = await updateStory(story.id, input);
+    setVersion(saved.version);
+    onSaved?.(saved);
+    return initialValues(saved);
   }
 
   return (
-    <form onSubmit={handleSubmit} className={f.form}>
-      <label className={f.field}>
-        <span>{en ? "Date" : "Дата"}</span>
-        <input
-          type="date"
-          value={values.publishedAt}
-          onChange={(event) => set("publishedAt", event.target.value)}
-          required
-        />
-      </label>
-      <FieldError messages={errors.publishedAt} />
+    <form ref={form} onSubmit={(event) => void editor.submit(event, check, save)} className={f.editor} noValidate>
+      <div className={f.main}>
+        <Section title={en ? "What happened" : "Какво се случи"}>
+          <LocalizedField
+            lang={lang}
+            label={en ? "Title" : "Заглавие"}
+            value={values.title}
+            onChange={(title) => set("title", title)}
+            messages={errors.title}
+            maxLength={200}
+          />
+          <LocalizedField
+            lang={lang}
+            label={en ? "In short" : "Накратко"}
+            value={values.summary}
+            onChange={(summary) => set("summary", summary)}
+            messages={errors.summary}
+            maxLength={400}
+            rows={3}
+            hint={
+              en
+                ? "One or two sentences. They stand in the list, and under the link when somebody shares it."
+                : "Едно-две изречения. Те се виждат в списъка и когато някой сподели новината."
+            }
+          />
+          <LocalizedField
+            lang={lang}
+            label={en ? "The whole story" : "Цялата новина"}
+            value={values.body}
+            onChange={(body) => set("body", body)}
+            messages={errors.body}
+            maxLength={8000}
+            rows={9}
+            isOptional
+            hint={en ? "A blank line starts a new paragraph." : "Празен ред започва нов абзац."}
+          />
+        </Section>
 
-      <LocalizedField
-        label={en ? "Title" : "Заглавие"}
-        value={values.title}
-        onChange={(value) => set("title", value)}
-        messages={errors.title}
-        maxLength={200}
-        required
-      />
-
-      <label className={f.field}>
-        <span>{en ? "Address" : "Адрес"}</span>
-        <input
-          value={slug}
-          onChange={(event) => set("slug", event.target.value)}
-          maxLength={120}
-          pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          required
-        />
-      </label>
-      <small className={f.hint}>/news/{slug}</small>
-      <FieldError messages={errors.slug} />
-
-      <LocalizedField
-        label={en ? "Summary" : "Кратко"}
-        value={values.summary}
-        onChange={(value) => set("summary", value)}
-        messages={errors.summary}
-        maxLength={400}
-        rows={3}
-        required
-      />
-
-      <LocalizedField
-        label={en ? "Text" : "Текст"}
-        value={values.body}
-        onChange={(value) => set("body", value)}
-        messages={errors.body}
-        maxLength={8000}
-        rows={12}
-      />
-
-      <label className={f.field}>
-        <span>{en ? "Link" : "Линк"}</span>
-        <input
-          type="url"
-          value={values.link}
-          onChange={(event) => set("link", event.target.value)}
-          maxLength={400}
-        />
-      </label>
-      <FieldError messages={errors.link} />
-
-      <label className={f.check}>
-        <input
-          type="checkbox"
-          checked={values.isPublished}
-          onChange={(event) => set("isPublished", event.target.checked)}
-        />
-        {en ? "Published" : "Публикувана"}
-      </label>
-
-      <FieldError messages={errors.form} />
-      {outcome.status === "saved" && (
-        <p role="status" className="status">
-          {en ? "Saved." : "Записано."}
-        </p>
-      )}
-
-      <div className={f.actions}>
-        <button type="submit" className="btn" disabled={outcome.status === "submitting"}>
-          {outcome.status === "submitting"
-            ? en ? "Saving…" : "Запис…"
-            : en ? "Save" : "Запази"}
-        </button>
+        <Section title={en ? "Date, link and address" : "Дата, линк и адрес"}>
+          <div className={f.row}>
+            <TextField
+              label={en ? "Date" : "Дата"}
+              type="date"
+              value={values.publishedAt}
+              onChange={(date) => set("publishedAt", date)}
+              messages={errors.publishedAt}
+            />
+            <TextField
+              label={en ? "Link to more" : "Линк към още"}
+              type="url"
+              inputMode="url"
+              value={values.link}
+              onChange={(link) => set("link", link)}
+              messages={errors.link}
+              maxLength={400}
+              placeholder="https://"
+              isOptional
+              optionalWord={en ? "optional" : "по желание"}
+              hint={en ? "An interview, a video, an article." : "Интервю, видео, статия."}
+            />
+          </div>
+          <TextField
+            label={en ? "Address of the page" : "Адрес на страницата"}
+            prefix="/news/"
+            value={slug}
+            onChange={(text) => set("slug", text)}
+            messages={errors.slug}
+            maxLength={longestSlug}
+            hint={
+              en
+                ? "Made by itself from the title. No need to touch it."
+                : "Прави се сам от заглавието. Няма нужда да го пипаш."
+            }
+          />
+        </Section>
       </div>
+
+      <Preview lang={lang}>
+        {(read, shown) => {
+          const body = read(values.body);
+
+          return (
+            <>
+              <div className={p.story}>
+                <time>
+                  {publishedAt === null ? (
+                    <Written text="" instead={shown === "en" ? "date" : "дата"} />
+                  ) : (
+                    formatDate(publishedAt, shown)
+                  )}
+                </time>
+                <div className={p.title}>
+                  <Written text={read(values.title)} instead={shown === "en" ? "Title" : "Заглавие"} />
+                </div>
+                <p className={p.line}>
+                  <Written
+                    text={read(values.summary)}
+                    instead={shown === "en" ? "One or two sentences about it." : "Едно-две изречения за нея."}
+                  />
+                </p>
+              </div>
+              {body !== "" && <p className={p.text}>{body}</p>}
+            </>
+          );
+        }}
+      </Preview>
+
+      <SaveBar lang={lang} isNew={story === undefined} isDirty={editor.isDirty} outcome={editor.outcome}>
+        <Switch lang={lang} isOn={values.isPublished} onChange={(isOn) => set("isPublished", isOn)} />
+      </SaveBar>
     </form>
   );
-}
-
-function describeFailure(caught: unknown, lang: Lang): FieldErrors {
-  const en = lang === "en";
-
-  if (caught instanceof ApiError) {
-    switch (caught.status) {
-      case 400:
-        return translateErrors(caught.errors, lang);
-
-      case 404:
-        return { form: [en ? "This story has been deleted." : "Тази новина е изтрита."] };
-
-      case 409:
-        return {
-          form: [
-            en
-              ? "Someone else saved this story while you were editing it. Reload the page to see their changes."
-              : "Някой друг е записал тази новина, докато я редактираше. Презареди страницата, за да видиш промените.",
-          ],
-        };
-    }
-  }
-
-  return { form: [en ? "Could not save. Try again." : "Записът не се получи. Опитай пак."] };
 }

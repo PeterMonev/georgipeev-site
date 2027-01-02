@@ -19,12 +19,13 @@ public sealed record NewsDetail(
     string Body,
     string? Link);
 
-/// <summary>One row in the admin table.</summary>
+/// <summary>One row in the admin list.</summary>
 public sealed record NewsAdminListItem(
     Guid Id,
     string Slug,
     DateTimeOffset PublishedAt,
     string Title,
+    bool AwaitsEnglish,
     bool IsPublished);
 
 /// <summary>Everything the edit form needs, both languages, plus the row version.</summary>

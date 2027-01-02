@@ -1,0 +1,147 @@
+/*
+ * The card itself: two pictures of paper, and how they lie and move.
+ *
+ * --cm is one centimetre of the card, worked out from the width it is given.
+ * Everything on the ticket is measured in it, so the print keeps its place on
+ * the paper at every size, as print does. The numbers for the pieces and for
+ * the margin round each picture are the ones in art/ticket.py.
+ */
+.ticket {
+  --ink: #2b1124;
+  --gap: 1.6; /* MARGIN: the room for the shadow round each picture */
+
+  /* The shadow is wider than the ticket. The page gives up its padding here,
+     and whatever the screen has beyond the page, and takes it back inside: so
+     the shadow fades out instead of being cut, and nothing on a phone can be
+     scrolled sideways. */
+  --bleed: max(var(--pad), (100vw - var(--maxw)) / 2 - 10px);
+  margin-inline: calc(var(--bleed) * -1);
+  padding-inline: var(--bleed);
+  overflow-x: clip;
+}
+
+.frame {
+  container: ticket / inline-size;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.sheet {
+  --cm: calc(100cqi / 10);
+  --w: 10;
+  --h: 11.4;
+  --stub-h: 5.6;
+  --stub-w: 10;
+  --body-paper: url("/art/ticket-tall-body.webp");
+  --stub-paper: url("/art/ticket-tall-stub.webp");
+
+  display: grid;
+  color: var(--ink);
+  transition: transform var(--t-slow) var(--ez-out);
+}
+
+/* Both pieces lean together, as one sheet. Only under the mouse: a browser
+   draws letters inside a turned layer a little soft, even turned by nothing. */
+.ticket[data-held] .sheet {
+  transform: perspective(1600px) rotateX(var(--lean-x)) rotateY(var(--lean-y));
+}
+
+/* Standing beside something else it has only the padding to spare. */
+.tall {
+  --bleed: var(--pad);
+
+  .frame {
+    max-width: 420px;
+  }
+}
+
+.piece {
+  position: relative;
+  display: block;
+  /* What is printed is multiplied into this paper and not into the page. */
+  isolation: isolate;
+}
+
+.body {
+  width: calc(var(--cm) * var(--w));
+  height: calc(var(--cm) * var(--h));
+}
+
+.stub {
+  width: calc(var(--cm) * var(--stub-w));
+  height: calc(var(--cm) * var(--stub-h));
+  /* Torn from the end the hand is not on. */
+  transform-origin: 0 0;
+}
+
+.paper {
+  position: absolute;
+  inset: calc(var(--cm) * var(--gap) * -1);
+  z-index: -1;
+  background: var(--body-paper) center / 100% 100% no-repeat;
+  /* The shadow belongs to the table, not to what can be pressed. */
+  pointer-events: none;
+
+  .stub > & {
+    background-image: var(--stub-paper);
+  }
+}
+
+.print {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+}
+
+/* Lying down: the stub to the right of the perforation instead of under it. */
+@container ticket (min-width: 680px) {
+  .auto .sheet {
+    --cm: calc(100cqi / 23);
+    --w: 15.8;
+    --h: 9.6;
+    --stub-w: 7.2;
+    --stub-h: 9.6;
+    --body-paper: image-set(url("/art/ticket-wide-body-small.webp") 1x, url("/art/ticket-wide-body.webp") 2x);
+    --stub-paper: image-set(url("/art/ticket-wide-stub-small.webp") 1x, url("/art/ticket-wide-stub.webp") 2x);
+
+    grid-template-columns: auto 1fr;
+  }
+
+  .auto .stub {
+    transform-origin: 0 100%;
+  }
+}
+
+.ticket[data-torn] .stub {
+  transform: translate(3%, 5%) rotate(3.2deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Coming into view the two halves are still apart, and close. */
+  .ticket:not([data-seen]) {
+    .body {
+      transform: translateY(5%) rotate(-1.2deg);
+    }
+
+    .stub {
+      transform: translate(5%, 12%) rotate(5deg);
+    }
+
+    .piece {
+      opacity: 0;
+    }
+  }
+
+  .piece {
+    transition:
+      transform var(--t-slow) var(--ez-out),
+      opacity var(--t-mov);
+  }
+
+  /* Under a hand the stub gives a little along the holes. */
+  a.stub:hover,
+  a.stub:focus-visible {
+    transform: translate(1.6%, 1.2%) rotate(1.5deg);
+    transition-duration: var(--t-mov);
+  }
+}

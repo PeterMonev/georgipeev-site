@@ -7,7 +7,7 @@ namespace GeorgiPeev.Web.Features.Photos;
 /// at upload time: the visitor never pays for it, and the original is never
 /// kept — Georgi has it, and nobody would ever ask the site for 8 MB.
 /// </summary>
-internal sealed class PhotoProcessor(IPhotoStorage storage)
+internal sealed class PhotoProcessor(IPhotoStorage storage) : IDisposable
 {
     /// <summary>Longest side of each variant: grid thumbnail, page, lightbox and og:image.</summary>
     public static readonly int[] Sizes = [400, 900, 1600];
@@ -20,6 +20,13 @@ internal sealed class PhotoProcessor(IPhotoStorage storage)
     /// <summary>Mitchell is the classic choice for shrinking photographs: sharp without ringing.</summary>
     private static readonly SKSamplingOptions Sampling = new(SKCubicResampler.Mitchell);
 
+    /// <summary>
+    /// One picture at a time. The browser sends several at once, each opens into
+    /// a hundred megabytes, and the free server has five hundred for everything.
+    /// Whoever waits here waits with a file on the disk, which costs nothing.
+    /// </summary>
+    private readonly SemaphoreSlim _oneAtATime = new(1, 1);
+
     public static string KeyFor(Guid id, int size) => $"photos/{id:N}/{size}.webp";
 
     /// <summary>
@@ -27,6 +34,34 @@ internal sealed class PhotoProcessor(IPhotoStorage storage)
     /// variant, or a code the browser can translate when the file is refused.
     /// </summary>
     public async Task<ProcessResult> ProcessAsync(Guid id, Stream upload, CancellationToken cancellationToken)
+    {
+        ProcessResult result;
+        List<(int Size, SKData File)> variants = [];
+
+        await _oneAtATime.WaitAsync(cancellationToken);
+        try
+        {
+            result = Develop(upload, variants);
+        }
+        finally
+        {
+            _oneAtATime.Release();
+        }
+
+        // Out of the queue already: sending the files on is waiting for a
+        // network, and the next picture need not wait for that.
+        foreach (var (size, file) in variants)
+        {
+            using (file)
+            {
+                await storage.SaveAsync(KeyFor(id, size), file.AsStream(), "image/webp", cancellationToken);
+            }
+        }
+
+        return result;
+    }
+
+    private static ProcessResult Develop(Stream upload, List<(int Size, SKData File)> variants)
     {
         // The codec reads only the header: format, dimensions, orientation —
         // not a single pixel. That is how a bomb is refused before it goes off.
@@ -43,7 +78,8 @@ internal sealed class PhotoProcessor(IPhotoStorage storage)
 
         // Decode straight into sRGB. A phone may shoot in Display P3; without
         // this the colours would come out flat once the profile is gone.
-        using var decoded = SKBitmap.Decode(codec, codec.Info.WithColorSpace(SKColorSpace.CreateSrgb()));
+        var opened = SizeToOpenAt(codec);
+        using var decoded = SKBitmap.Decode(codec, codec.Info.WithSize(opened.Width, opened.Height).WithColorSpace(SKColorSpace.CreateSrgb()));
         if (decoded is null)
         {
             return new ProcessResult.Refused("NotAnImage");
@@ -60,18 +96,18 @@ internal sealed class PhotoProcessor(IPhotoStorage storage)
         {
             using var variant = Shrink(upright, size);
             using var image = SKImage.FromBitmap(variant);
-            using var encoded = image.Encode(SKEncodedImageFormat.Webp, WebpQuality);
+            variants.Add((size, image.Encode(SKEncodedImageFormat.Webp, WebpQuality)));
 
             if (size == Sizes[^1])
             {
                 largest = new SKSizeI(variant.Width, variant.Height);
             }
-
-            await storage.SaveAsync(KeyFor(id, size), encoded.AsStream(), "image/webp", cancellationToken);
         }
 
         return new ProcessResult.Stored(largest.Width, largest.Height);
     }
+
+    public void Dispose() => _oneAtATime.Dispose();
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -79,6 +115,26 @@ internal sealed class PhotoProcessor(IPhotoStorage storage)
         {
             await storage.DeleteAsync(KeyFor(id, size), cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// A JPEG can be opened at an eighth, two eighths and so on of its size, for
+    /// that much less memory and work. This is the smallest that still has every
+    /// pixel the largest variant needs. Formats that cannot answer with their
+    /// full size at once.
+    /// </summary>
+    private static SKSizeI SizeToOpenAt(SKCodec codec)
+    {
+        for (var eighths = 1; eighths < 8; eighths++)
+        {
+            var size = codec.GetScaledDimensions(eighths / 8f);
+            if (Math.Max(size.Width, size.Height) >= Sizes[^1])
+            {
+                return size;
+            }
+        }
+
+        return new SKSizeI(codec.Info.Width, codec.Info.Height);
     }
 
     /// <summary>Fits the longest side into <paramref name="size"/>; never upscales.</summary>
@@ -104,7 +160,7 @@ internal sealed class PhotoProcessor(IPhotoStorage storage)
         SKEncodedOrigin.RightTop => Rotate(source, 90),
         SKEncodedOrigin.BottomRight => Rotate(source, 180),
         SKEncodedOrigin.LeftBottom => Rotate(source, 270),
-        _ => source.Copy(),
+        _ => source,
     };
 
     private static SKBitmap Rotate(SKBitmap source, int degrees)

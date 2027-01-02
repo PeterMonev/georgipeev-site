@@ -1,0 +1,74 @@
+.contents {
+  position: sticky;
+  top: calc(var(--header) + 32px);
+  align-self: start;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    position: relative;
+    display: block;
+    padding: 8px 0 8px 20px;
+    color: var(--muted);
+    font-size: var(--fs-2);
+    line-height: 1.4;
+    transition: color var(--t-col);
+
+    /* One line runs down beside them all, and a brighter piece of it stands by
+       the one being read. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -1px auto -1px 0;
+      width: 1px;
+      background: var(--line);
+    }
+
+    &::after {
+      background: linear-gradient(transparent, var(--text), transparent);
+      opacity: 0;
+      scale: 1 0.3;
+      transition:
+        opacity var(--t-col),
+        scale var(--t-mov) var(--ez);
+    }
+
+    &:hover,
+    &[aria-current] {
+      color: var(--text);
+    }
+
+    &[aria-current]::after {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+}
+
+/* On a phone the whole text is six short pieces; a list of them first would be
+   one more thing to scroll past. */
+@media (max-width: 860px) {
+  .contents {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list a::after {
+    transition: none;
+  }
+}
+
+/* A tablet is wide enough for the list and is pressed with a finger. */
+@media (pointer: coarse) {
+  .list a {
+    padding-block: 12px;
+  }
+}
