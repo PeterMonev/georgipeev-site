@@ -40,10 +40,11 @@ export const poster = (shape: Shape) => still(shape, 0);
 export const still = (shape: Shape, index: number) => address(shape, "ride", index);
 
 /** Where everything in the film goes from one picture to the next. */
-const movement = (shape: Shape) => `/art/film/${FILMS[shape].edition}/${shape}/motion.webp`;
+const movement = (shape: Shape) => `/art/film/${FILMS[shape].edition}/${shape}/motion.webp?${FILMS[shape].motion?.version}`;
 
 const TURNS_AT = 25; // pictures a second: one turn in 1.8 seconds is 33 1/3
 const SPIN_UP = 2.4; // seconds a real platter takes to reach its speed
+const SETTLE = 0.45; // seconds in which a film that was stopped comes to rest
 
 /** null where the film could not be shown well. The poster is there instead. */
 export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
@@ -89,6 +90,8 @@ export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
   let begun = false;
   let turned = 0; // where in the loop we are, in pictures
   let speed = 0;
+  let asked = -1;
+  let still = 0; // 0 while it is moved, 1 once it has come to rest
   let shown = "";
 
   return {
@@ -108,9 +111,17 @@ export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
     /**
      * Shows the film at a point between 0 and 1. elapsed is the time since the
      * last call, in seconds: it is what the record at the top turns by.
+     *
+     * Left alone, it comes to rest on the nearest real picture, never between
+     * two: what is worked out is as good as the real thing while it moves, and
+     * nobody should have to look at it for longer than that. So the point that
+     * is really shown is given back.
      */
-    show(at: number, elapsed: number) {
-      const point = clamp(at) * last;
+    show(at: number, elapsed: number): number {
+      const wish = clamp(at) * last;
+      still = wish === asked ? Math.min(1, still + elapsed / SETTLE) : Math.max(0, still - elapsed / 0.12);
+      asked = wish;
+      const point = lerp(wish, Math.round(wish), still * still * (3 - 2 * still));
       const first = Math.floor(point);
       const part = point - first;
       ride.wind(point);
@@ -138,13 +149,13 @@ export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
       // Redrawing the same picture is work for nothing, sixty times a second.
       const turn = turning ? `${Math.floor(turned)} ${alone.toFixed(2)}` : "";
       const now = `${smooth ? point.toFixed(3) : `${Math.round(point)} ${ride.at(Math.round(point)) !== null}`} ${turn}`;
-      if (now === shown) return;
+      if (now === shown) return point / last;
 
       if (smooth) {
         screen.between(first, before, after, part);
       } else {
         const picture = ride.near(point);
-        if (picture === null) return;
+        if (picture === null) return point / last;
         screen.show(picture);
       }
 
@@ -153,6 +164,7 @@ export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
         if (picture !== null) screen.lay(picture, cut, alone);
       }
       shown = now;
+      return point / last;
     },
 
     /** The record's label at this point: its centre and radius, in frame heights. */

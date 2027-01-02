@@ -17,6 +17,7 @@
  * the second came from, red across and green down, and the middle of the scale
  * is no movement at all. How far the ends of the scale are is in the JSON.
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -126,7 +127,9 @@ async function packMotion(shape, frames, target) {
   }
 
   const bytes = await write(sharp(pixels, { raw: { width, height, channels: 3 } }).webp({ lossless: true, effort: 6 }), target);
-  return { bytes, scale: { columns, across, down, width, height, reach } };
+  // Part of the address: a better map of the same film needs no new edition.
+  const version = crypto.createHash("sha256").update(pixels).digest("hex").slice(0, 8);
+  return { bytes, scale: { version, columns, across, down, width, height, reach } };
 }
 
 function pictures(folder) {

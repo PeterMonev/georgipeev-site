@@ -124,9 +124,9 @@ export function Show({
       const moved = Math.abs(target - at) > 0.0001;
       at = moved ? at + (target - at) * (1 - Math.exp(-elapsed * 10)) : target;
 
-      const t = filmAt(at);
+      let t = filmAt(at);
       if (!lost) {
-        projector!.show(t, elapsed);
+        t = projector!.show(t, elapsed);
         if (!seen && projector!.isReady()) {
           seen = true;
           setPlaying(true);
@@ -134,7 +134,7 @@ export function Show({
       }
 
       // At rest only the record turns, and none of this has changed.
-      const news = `${at} ${width} ${height}`;
+      const news = `${at} ${t} ${width} ${height}`;
       if (news === told) return;
       told = news;
 

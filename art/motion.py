@@ -53,6 +53,24 @@ def turn_of(name, at, turned):
     return (turned + step / 2) % step - step / 2
 
 
+def nearest(net, row, column, across, down):
+    """
+    The movement at a knot, or that of a nearer thing right beside it.
+
+    The net is coarse and its knots are joined smoothly, so an edge would be
+    torn between what is in front of it and what is behind. Letting the nearer
+    thing reach one knot further moves its edge with it in one piece, and what
+    is stretched instead is the background, which is out of focus.
+    """
+    far, name, goes = net[row * across + column]
+    for y in range(max(0, row - 1), min(down, row + 2)):
+        for x in range(max(0, column - 1), min(across, column + 2)):
+            other = net[y * across + x]
+            if other[1] != name and other[0] < far * 0.97:
+                far, goes = other[0], other[2]
+    return goes
+
+
 def main():
     film.clear_scene()
     deck = film.build()
@@ -88,6 +106,7 @@ def main():
         stand(i)
         graph = bpy.context.evaluated_depsgraph_get()
         eye, back = camera.matrix_world.translation.copy(), views[i].inverted()
+        net = []
         for row in range(down):
             for column in range(across):
                 u, v = (column + 0.5) / across, (row + 0.5) / down
@@ -98,10 +117,11 @@ def main():
                     at = eye + ray * FAR
                 held = hit and belongs_to(obj.original, deck["arm"])
                 spun = hit and belongs_to(obj.original, deck["spin"])
+                goes = []
                 for other in (i + 1, i - 1):
                     there = at
                     if not 0 <= other < length:
-                        numbers.extend((0.0, 0.0))
+                        goes.extend((0.0, 0.0))
                         continue
                     if held:
                         there = arms[other] @ arms[i].inverted() @ at
@@ -109,7 +129,11 @@ def main():
                         angle = turn_of(obj.name, at, turns[other] - turns[i])
                         there = Matrix.Rotation(-math.radians(angle), 4, "Z") @ at
                     to = seen(other, there)
-                    numbers.extend((to[0] - u, to[1] - v) if to else (0.0, 0.0))
+                    goes.extend((to[0] - u, to[1] - v) if to else (0.0, 0.0))
+                net.append(((at - eye).length, obj.name if hit else "", goes))
+        for row in range(down):
+            for column in range(across):
+                numbers.extend(nearest(net, row, column, across, down))
 
     with open(os.path.join(film.OUT_DIR, f"motion-{film.SHAPE}.bin"), "wb") as file:
         numbers.tofile(file)

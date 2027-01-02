@@ -12,6 +12,8 @@ import type { Unpacked } from "./reel";
  * both to where they would be at this moment, and only then mixes them.
  */
 export type Motion = {
+  /** Which map this is, for its address: browsers keep files for a year. */
+  version: string;
   columns: number;
   across: number;
   down: number;
@@ -44,7 +46,7 @@ void main() { gl_FragColor = vec4(texture2D(first, at).rgb, strength); }`;
 
 // Where a thing came from is looked up at the place it came from, which is not
 // known yet: so it is guessed, looked up there, and guessed again. Movement is
-// smooth nearly everywhere, and the third guess is as good as the tenth.
+// smooth nearly everywhere, and the fourth guess is as good as the tenth.
 const MOVED = `
 precision highp float;
 uniform sampler2D first;
@@ -63,6 +65,15 @@ vec2 way(vec2 from, vec2 place) {
   return (texture2D(motion, from + inside * tile).rg * 255.0 - 128.0) / 127.0 * reach;
 }
 
+// How far the last guess still moved. Where a thing can be followed it has
+// settled by then. Where it cannot, because something in front of it covers it
+// in this picture, it goes on jumping between the two, and the other picture,
+// in which it can be seen, should be believed instead.
+float settled(vec2 step) {
+  vec2 off = step / 0.0016;
+  return 1.0 / (1.0 + dot(off, off));
+}
+
 // Nothing at the very edge of the picture, where what comes in from outside
 // was never seen, and everything a little further in.
 float known(vec2 place) {
@@ -73,12 +84,16 @@ float known(vec2 place) {
 void main() {
   vec2 a = at;
   vec2 b = at;
-  for (int i = 0; i < 3; i++) {
+  vec2 a1 = at;
+  vec2 b1 = at;
+  for (int i = 0; i < 4; i++) {
+    a1 = a;
+    b1 = b;
     a = at - part * way(corner1, a);
     b = at - (1.0 - part) * way(corner2, b);
   }
-  float wa = (1.0 - part) * known(a);
-  float wb = part * known(b);
+  float wa = (1.0 - part) * known(a) * settled(a - a1);
+  float wb = part * known(b) * settled(b - b1);
   gl_FragColor = vec4(mix(texture2D(first, a).rgb, texture2D(second, b).rgb, wb / (wa + wb)), 1.0);
 }`;
 
