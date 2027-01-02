@@ -16,7 +16,7 @@ export function EditStoryPage({ lang }: { lang: Lang }) {
   const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const remove = useRemove(lang);
-  const { state, reload } = useLoad(useCallback((signal: AbortSignal) => getAdminStory(id, signal), [id]));
+  const { state, reload, change } = useLoad(useCallback((signal: AbortSignal) => getAdminStory(id, signal), [id]));
   usePageTitle(state.status === "ready" ? state.data.title.bg : en ? "Story" : "Новина", lang);
 
   const back = { to: "/admin/news", label: en ? "News" : "Новини" };
@@ -67,7 +67,7 @@ export function EditStoryPage({ lang }: { lang: Lang }) {
               {en ? "Delete" : "Изтрий"}
             </button>
           </PageHead>
-          <NewsForm key={story.id} lang={lang} story={story} />
+          <NewsForm key={story.id} lang={lang} story={story} onSaved={(saved) => change(() => saved)} />
         </section>
       );
     }

@@ -3,6 +3,7 @@ import { uploadPhoto } from "../../../api/adminPhotos";
 import { ApiError } from "../../../api/client";
 import { translateErrors } from "../../../api/errorMessages";
 import type { Lang, PhotoAdminItem } from "../../../api/types";
+import { inOneLine } from "../ui/describeFailure";
 import { useUnsavedChanges } from "../ui/useAdmin";
 
 /** One file on its way up, or the reason it did not make it. */
@@ -17,6 +18,9 @@ export type Upload = {
 /** Phones upload over slow links: three at a time keeps every bar moving. */
 const parallel = 3;
 
+/** The server's own limit. Asking it would mean sending all of it first. */
+const mostBytes = 20 * 1024 * 1024;
+
 export function useUploads(lang: Lang, onUploaded: (photo: PhotoAdminItem) => void) {
   const en = lang === "en";
   const [uploads, setUploads] = useState<Upload[]>([]);
@@ -29,6 +33,18 @@ export function useUploads(lang: Lang, onUploaded: (photo: PhotoAdminItem) => vo
   useEffect(() => {
     uploaded.current = onUploaded;
   });
+
+  // Leaving the page is a way of saying "stop", and the question asked before
+  // it says so. Nothing may go on arriving in the gallery after that.
+  const leaving = useRef<AbortController>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    leaving.current = controller;
+    return () => {
+      queue.current = [];
+      controller.abort();
+    };
+  }, []);
 
   const isBusy = uploads.some((upload) => upload.status !== "failed");
   useUnsavedChanges(isBusy, {
@@ -45,7 +61,12 @@ export function useUploads(lang: Lang, onUploaded: (photo: PhotoAdminItem) => vo
       patch(key, { status: "uploading" });
 
       try {
-        const photo = await uploadPhoto(file, (fraction) => patch(key, { progress: fraction }));
+        if (file.size > mostBytes) throw new ApiError(400, "Too large", { file: ["TooLarge"] });
+        const photo = await uploadPhoto(
+          file,
+          (fraction) => patch(key, { progress: fraction }),
+          leaving.current?.signal,
+        );
         // Done: the photo joins the grid and the bar has nothing left to say.
         setUploads((current) => current.filter((u) => u.key !== key));
         uploaded.current(photo);
@@ -99,6 +120,8 @@ function describe(caught: unknown, lang: Lang): string {
   if (caught instanceof ApiError && caught.status === 400) {
     return Object.values(translateErrors(caught.errors, lang)).flat().join(" ");
   }
+
+  if (caught instanceof ApiError && caught.status === 401) return inOneLine(caught, lang);
 
   return lang === "en" ? "It did not get through." : "Не успя да стигне.";
 }

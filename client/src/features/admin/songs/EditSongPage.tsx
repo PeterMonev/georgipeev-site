@@ -16,7 +16,7 @@ export function EditSongPage({ lang }: { lang: Lang }) {
   const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const remove = useRemove(lang);
-  const { state, reload } = useLoad(useCallback((signal: AbortSignal) => getAdminSong(id, signal), [id]));
+  const { state, reload, change } = useLoad(useCallback((signal: AbortSignal) => getAdminSong(id, signal), [id]));
   usePageTitle(state.status === "ready" ? state.data.title.bg : en ? "Song" : "Песен", lang);
 
   const back = { to: "/admin/songs", label: en ? "Songs" : "Песни" };
@@ -72,7 +72,7 @@ export function EditSongPage({ lang }: { lang: Lang }) {
           </PageHead>
           {/* Keyed by id: changing the address builds a fresh form rather than
               showing the old values under the new one. */}
-          <SongForm key={song.id} lang={lang} song={song} />
+          <SongForm key={song.id} lang={lang} song={song} onSaved={(saved) => change(() => saved)} />
         </section>
       );
     }

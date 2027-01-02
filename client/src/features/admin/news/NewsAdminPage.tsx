@@ -34,6 +34,7 @@ export function NewsAdminPage({ lang }: { lang: Lang }) {
     publish: publishStory,
     remove: deleteStory,
     question: (story) => deleteQuestion(story.title, lang),
+    waits: (story) => Date.parse(story.publishedAt) > Date.now(),
   });
 
   const all = state.status === "ready" ? state.data : [];

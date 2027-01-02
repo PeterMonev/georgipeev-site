@@ -58,7 +58,16 @@ function initialValues(story: NewsAdminDetail | undefined): FormValues {
 
 const trim = (text: Localized): Localized => ({ bg: text.bg.trim(), en: text.en.trim() });
 
-export function NewsForm({ lang, story }: { lang: Lang; story?: NewsAdminDetail }) {
+export function NewsForm({
+  lang,
+  story,
+  onSaved,
+}: {
+  lang: Lang;
+  story?: NewsAdminDetail;
+  /** Told what is now stored, for what stands around the form. */
+  onSaved?: (story: NewsAdminDetail) => void;
+}) {
   const en = lang === "en";
   const navigate = useNavigate();
   const form = useRef<HTMLFormElement>(null);
@@ -76,7 +85,7 @@ export function NewsForm({ lang, story }: { lang: Lang; story?: NewsAdminDetail 
     const problems: FieldErrors = {};
     if (values.title.bg.trim() === "") problems.title = ["BgRequired"];
     if (values.summary.bg.trim() === "") problems.summary = ["BgRequired"];
-    if (publishedAt === null) problems.publishedAt = ["Required"];
+    if (publishedAt === null) problems.publishedAt = [values.publishedAt === "" ? "Required" : "InvalidDate"];
     if (!isUrl(cleanUrl(values.link))) problems.link = ["InvalidUrl"];
     if (problems.title === undefined && !isSlug(slug)) problems.slug = ["InvalidSlug"];
     return problems;
@@ -102,6 +111,7 @@ export function NewsForm({ lang, story }: { lang: Lang; story?: NewsAdminDetail 
 
     const saved = await updateStory(story.id, input);
     setVersion(saved.version);
+    onSaved?.(saved);
     return initialValues(saved);
   }
 

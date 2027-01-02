@@ -1,5 +1,6 @@
 import type { Lang } from "../../../api/types";
 import type { Question } from "./adminContext";
+import { inOneLine } from "./describeFailure";
 import { useNotify } from "./useAdmin";
 import { useRemove } from "./useRemove";
 
@@ -17,12 +18,15 @@ export function useRowActions<T extends Row>({
   publish,
   remove,
   question,
+  waits,
 }: {
   lang: Lang;
   change: (edit: (rows: T[]) => T[]) => void;
   publish: (id: string, published: boolean) => Promise<void>;
   remove: (id: string) => Promise<void>;
   question: (row: T) => Question;
+  /** Whether a row that is switched on still waits for its day to be seen. */
+  waits?: (row: T) => boolean;
 }) {
   const en = lang === "en";
   const notify = useNotify();
@@ -38,12 +42,14 @@ export function useRowActions<T extends Row>({
       await publish(row.id, isPublished);
       notify.ok(
         isPublished
-          ? en ? "Visitors can see it now." : "Вече се вижда на сайта."
+          ? waits?.(row)
+            ? en ? "It will appear on the site on its day." : "Ще се появи на сайта, когато ѝ дойде денят."
+            : en ? "Visitors can see it now." : "Вече се вижда на сайта."
           : en ? "Off the site, and kept here as a draft." : "Вече не се вижда на сайта. Остава тук като чернова.",
       );
-    } catch {
+    } catch (caught: unknown) {
       show(!isPublished);
-      notify.bad(en ? "That did not work. Try again." : "Не се получи. Опитай пак.");
+      notify.bad(inOneLine(caught, lang));
     }
   }
 

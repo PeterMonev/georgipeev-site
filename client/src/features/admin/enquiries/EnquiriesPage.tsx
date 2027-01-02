@@ -28,9 +28,9 @@ const list = "/admin/enquiries";
 export function EnquiriesPage({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const { id } = useParams<{ id: string }>();
-  const { state, reload, change } = useLoad(getEnquiries);
+  const { state, reload, refresh, change } = useLoad(getEnquiries);
   const [now] = useState(() => Date.now());
-  const { setUnread } = useInbox();
+  const { unread: waiting, setUnread } = useInbox();
   usePageTitle(en ? "Enquiries" : "Запитвания", lang);
 
   // The menu beside the page shows the same number the page does.
@@ -38,6 +38,16 @@ export function EnquiriesPage({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (unread !== null) setUnread(unread);
   }, [unread, setUnread]);
+
+  // The menu asks the server every minute. If it has heard of more than stands
+  // here, somebody has written while the page was open.
+  const counted = useRef(unread);
+  useEffect(() => {
+    counted.current = unread;
+  }, [unread]);
+  useEffect(() => {
+    if (counted.current !== null && counted.current !== waiting) refresh();
+  }, [waiting, refresh]);
 
   return (
     <section className={id === undefined ? "" : styles.reading}>

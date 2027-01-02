@@ -40,7 +40,12 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>) {
         }
 
         const isGone = error instanceof ApiError && error.status === 404;
-        setAnswer({ to: load, state: { status: isGone ? "notFound" : "error" } });
+        setAnswer((previous) =>
+          // Asked again behind what is being read: no reason to take it away.
+          previous?.to === load && previous.state.status === "ready" && !isGone
+            ? previous
+            : { to: load, state: { status: isGone ? "notFound" : "error" } },
+        );
       });
 
     return () => controller.abort();
@@ -51,6 +56,9 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>) {
     setAnswer(null);
     setAttempt((n) => n + 1);
   }, []);
+
+  /** Asks again while the last answer stays on the screen. */
+  const refresh = useCallback(() => setAttempt((n) => n + 1), []);
 
   /** A local edit of what the server has already confirmed. */
   const change = useCallback((edit: (data: T) => T) => {
@@ -63,5 +71,5 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>) {
 
   const state: Loaded<T> = answer === null || answer.to !== load ? { status: "loading" } : answer.state;
 
-  return { state, reload, change };
+  return { state, reload, refresh, change };
 }

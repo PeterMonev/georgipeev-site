@@ -3,8 +3,9 @@ import { Link } from "react-router";
 import { updatePhoto } from "../../../api/adminPhotos";
 import type { Lang, Localized, PhotoAdminItem } from "../../../api/types";
 import f from "../../../styles/adminForm.module.css";
+import { describeFailure } from "../ui/describeFailure";
 import { Icon } from "../ui/Icon";
-import { useNotify } from "../ui/useAdmin";
+import { useNotify, useUnsavedChanges } from "../ui/useAdmin";
 import styles from "./PhotosAdmin.module.css";
 
 /** How long the fingers rest before what they wrote is sent. */
@@ -12,8 +13,9 @@ const pause = 1500;
 
 /**
  * All the descriptions on one page, to be written one after another without
- * opening forty pictures. Each is saved by itself: when its box is left, and
- * also after a short rest, because the back button leaves without asking.
+ * opening forty pictures. Each is saved by itself: when its box is left, after
+ * a short rest, and when the page is, because the back button asks nobody. Only
+ * one that could not be saved is worth a question before leaving.
  */
 export function PhotoWords({
   lang,
@@ -30,6 +32,9 @@ export function PhotoWords({
   const [order] = useState(() =>
     [...photos].sort((x, y) => Number(x.alt.bg !== "") - Number(y.alt.bg !== "")).map((photo) => photo.id),
   );
+  const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
+  useUnsavedChanges(failed.size > 0);
+
   const rows = [
     ...order.flatMap((id) => photos.find((photo) => photo.id === id) ?? []),
     ...photos.filter((photo) => !order.includes(photo.id)),
@@ -43,13 +48,35 @@ export function PhotoWords({
           lang={lang}
           photo={photo}
           onSaved={(saved) => change((all) => all.map((p) => (p.id === saved.id ? saved : p)))}
+          hasFailed={failed.has(photo.id)}
+          onFailed={(hasFailed) =>
+            setFailed((current) => {
+              if (current.has(photo.id) === hasFailed) return current;
+              const next = new Set(current);
+              if (!next.delete(photo.id)) next.add(photo.id);
+              return next;
+            })
+          }
         />
       ))}
     </ul>
   );
 }
 
-function Words({ lang, photo, onSaved }: { lang: Lang; photo: PhotoAdminItem; onSaved: (photo: PhotoAdminItem) => void }) {
+function Words({
+  lang,
+  photo,
+  onSaved,
+  hasFailed,
+  onFailed,
+}: {
+  lang: Lang;
+  photo: PhotoAdminItem;
+  onSaved: (photo: PhotoAdminItem) => void;
+  /** The last attempt to save did not work, and the words are only here. */
+  hasFailed: boolean;
+  onFailed: (hasFailed: boolean) => void;
+}) {
   const en = lang === "en";
   const id = useId();
   const notify = useNotify();
@@ -58,7 +85,11 @@ function Words({ lang, photo, onSaved }: { lang: Lang; photo: PhotoAdminItem; on
 
   async function save() {
     const next = { bg: alt.bg.trim(), en: alt.en.trim() };
-    if (next.bg === photo.alt.bg && next.en === photo.alt.en) return;
+    if (next.bg === photo.alt.bg && next.en === photo.alt.en) {
+      // Put back to what is stored already: nothing is waiting any more.
+      onFailed(false);
+      return;
+    }
 
     try {
       onSaved(
@@ -70,12 +101,10 @@ function Words({ lang, photo, onSaved }: { lang: Lang; photo: PhotoAdminItem; on
         }),
       );
       setIsJustSaved(true);
-    } catch {
-      notify.bad(
-        en
-          ? "The description was not saved. It is still in the box."
-          : "Описанието не се записа. Още стои в полето, опитай пак.",
-      );
+      onFailed(false);
+    } catch (caught: unknown) {
+      onFailed(true);
+      notify.bad(describeFailure(caught, lang).form?.join(" ") ?? (en ? "It was not saved." : "Не се записа."));
     }
   }
 
@@ -88,6 +117,13 @@ function Words({ lang, photo, onSaved }: { lang: Lang; photo: PhotoAdminItem; on
     const timer = window.setTimeout(() => void latest.current(), pause);
     return () => window.clearTimeout(timer);
   }, [alt]);
+
+  // The row is being taken off the page, with whatever the clock above was
+  // still waiting to send. A box that disappears is never said to be left.
+  useEffect(() => {
+    const words = latest;
+    return () => void words.current();
+  }, []);
 
   const box = (key: keyof Localized, label: string) => (
     <div>
@@ -132,8 +168,13 @@ function Words({ lang, photo, onSaved }: { lang: Lang; photo: PhotoAdminItem; on
         {box("bg", "БГ")}
         {box("en", "EN")}
       </div>
-      <span className={styles.saved} data-shown={isJustSaved} role="status">
-        {isJustSaved && (
+      <span className={styles.saved} data-shown={isJustSaved || hasFailed} role="status">
+        {hasFailed && (
+          <button type="button" className={styles.again} onClick={() => void save()}>
+            {en ? "Not saved. Again" : "Не е записано. Пак"}
+          </button>
+        )}
+        {isJustSaved && !hasFailed && (
           <>
             <Icon name="check" size={18} />
             {en ? "Saved" : "Записано"}

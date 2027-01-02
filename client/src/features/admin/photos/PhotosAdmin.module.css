@@ -281,6 +281,18 @@
     opacity: 1;
   }
 
+  .again {
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--danger);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
   /* Level with the name of the first box, where nothing else stands. */
   @media (max-width: 760px) {
     position: absolute;

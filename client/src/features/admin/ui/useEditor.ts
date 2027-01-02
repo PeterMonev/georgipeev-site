@@ -88,11 +88,14 @@ export function useEditor<Values>(initial: () => Values, lang: Lang, form: RefOb
     }
 
     setOutcome({ status: "submitting" });
+    const sent = values;
 
     try {
       const stored = await save();
       if (stored !== undefined) {
-        setValues(stored);
+        // On a slow line people go on writing. What was added after the button
+        // was pressed stays, and counts as not saved yet.
+        setValues((current) => (current === sent ? stored : current));
         setSaved(stored);
       }
       setOutcome({ status: "idle" });

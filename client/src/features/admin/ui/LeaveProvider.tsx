@@ -27,22 +27,23 @@ export function LeaveProvider({ lang, children }: { lang: Lang; children: ReactN
   const navigate = useNavigate();
   // A ref and not state: nothing on the screen depends on it, only the
   // listeners below, and they read it at the moment something happens.
-  const isDirty = useRef(false);
-  const loss = useRef<Loss | undefined>(undefined);
+  // By who said so: on one page pictures may be going up while a description
+  // could not be saved, and the end of the one is not the end of the other.
+  const unsaved = useRef(new Map<string, Loss | undefined>());
   // Where that unsaved page is, to know which way the back button went.
   const here = useRef<number | null>(null);
 
-  const setDirty = useCallback((dirty: boolean, what?: Loss) => {
-    isDirty.current = dirty;
-    loss.current = what;
+  const setDirty = useCallback((who: string, isDirty: boolean, loss?: Loss) => {
+    if (isDirty) unsaved.current.set(who, loss);
+    else unsaved.current.delete(who);
     here.current = historyIndex();
   }, []);
 
   const mayLeave = useCallback(async () => {
-    if (!isDirty.current) return true;
+    if (unsaved.current.size === 0) return true;
 
     return ask({
-      ...(loss.current ?? {
+      ...([...unsaved.current.values()].at(-1) ?? {
         title: en ? "Leave without saving?" : "Излизаш, без да запишеш?",
         text: en
           ? "What you changed on this page has not been saved and will be lost."
@@ -57,11 +58,11 @@ export function LeaveProvider({ lang, children }: { lang: Lang; children: ReactN
   useEffect(() => {
     function closing(event: BeforeUnloadEvent) {
       // The browser shows its own words here, whatever we would rather say.
-      if (isDirty.current) event.preventDefault();
+      if (unsaved.current.size > 0) event.preventDefault();
     }
 
     async function clicked(event: MouseEvent) {
-      if (!isDirty.current || event.button !== 0) return;
+      if (unsaved.current.size === 0 || event.button !== 0) return;
       // A new tab leaves this one where it is.
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
@@ -78,7 +79,7 @@ export function LeaveProvider({ lang, children }: { lang: Lang; children: ReactN
 
       const to = link.pathname + link.search + link.hash;
       if (await mayLeave()) {
-        isDirty.current = false;
+        unsaved.current.clear();
         await navigate(to);
       }
     }
@@ -94,7 +95,7 @@ export function LeaveProvider({ lang, children }: { lang: Lang; children: ReactN
       }
 
       const there = historyIndex();
-      if (!isDirty.current || here.current === null || there === null || here.current === there) return;
+      if (unsaved.current.size === 0 || here.current === null || there === null || here.current === there) return;
 
       // The address has already changed by now, so it is put back first and
       // the question is asked on the page it is about.
@@ -104,7 +105,7 @@ export function LeaveProvider({ lang, children }: { lang: Lang; children: ReactN
       window.history.go(-step);
 
       if (await mayLeave()) {
-        isDirty.current = false;
+        unsaved.current.clear();
         window.history.go(step);
       }
     }

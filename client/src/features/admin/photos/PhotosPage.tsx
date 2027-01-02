@@ -4,6 +4,7 @@ import { deletePhoto, listAdminPhotos, publishPhotos, reorderPhotos } from "../.
 import type { Lang, PhotoAdminItem } from "../../../api/types";
 import { usePageTitle } from "../../../lib/usePageTitle";
 import a from "../../../styles/admin.module.css";
+import { inOneLine } from "../ui/describeFailure";
 import { Icon } from "../ui/Icon";
 import { Segments } from "../ui/ListTools";
 import { PageHead } from "../ui/PageHead";
@@ -119,6 +120,9 @@ function Grid({
   const notify = useNotify();
   const list = useRef<HTMLUListElement>(null);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
+  // Whichever button ended the choosing. What is chosen and no longer shown
+  // would otherwise still be there the next time, when "Delete" is pressed.
+  if (!isChoosing && chosen.size > 0) setChosen(new Set());
 
   const order = useReorder({
     list,
@@ -136,7 +140,9 @@ function Grid({
 
   /** One picture or forty: the same request, and the same way back. */
   async function publish(ids: string[], isPublished: boolean) {
-    const before = photos;
+    // Only these, and not the whole list as it was: others may have arrived or
+    // moved by the time the answer comes.
+    const before = new Map(photos.filter((p) => ids.includes(p.id)).map((p) => [p.id, p.isPublished]));
     change((all) => all.map((photo) => (ids.includes(photo.id) ? { ...photo, isPublished } : photo)));
 
     try {
@@ -147,9 +153,9 @@ function Grid({
           ? en ? "In the gallery now." : many ? "Вече са в галерията." : "Вече е в галерията."
           : en ? "Hidden from visitors." : many ? "Скрити са от посетителите." : "Скрита е от посетителите.",
       );
-    } catch {
-      change(() => before);
-      notify.bad(en ? "That did not work. Try again." : "Не се получи. Опитай пак.");
+    } catch (caught: unknown) {
+      change((all) => all.map((p) => ({ ...p, isPublished: before.get(p.id) ?? p.isPublished })));
+      notify.bad(inOneLine(caught, lang));
     }
   }
 

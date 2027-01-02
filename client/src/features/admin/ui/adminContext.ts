@@ -30,8 +30,8 @@ export type Inbox = {
 export type Loss = { title: string; text: string };
 
 export type Leave = {
-  /** Called by a page while it holds something that has not been saved. */
-  setDirty: (isDirty: boolean, loss?: Loss) => void;
+  /** Called by a part of a page while it holds something that has not been saved. */
+  setDirty: (who: string, isDirty: boolean, loss?: Loss) => void;
   /** True when nothing would be lost, or the person agreed to lose it. */
   mayLeave: () => Promise<boolean>;
 };

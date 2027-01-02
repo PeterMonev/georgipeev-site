@@ -16,7 +16,7 @@ export function EditConcertPage({ lang }: { lang: Lang }) {
   const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const remove = useRemove(lang);
-  const { state, reload } = useLoad(useCallback((signal: AbortSignal) => getAdminConcert(id, signal), [id]));
+  const { state, reload, change } = useLoad(useCallback((signal: AbortSignal) => getAdminConcert(id, signal), [id]));
   usePageTitle(state.status === "ready" ? state.data.venue.bg : en ? "Concert" : "Концерт", lang);
 
   const back = { to: "/admin/concerts", label: en ? "Concerts" : "Концерти" };
@@ -88,7 +88,7 @@ export function EditConcertPage({ lang }: { lang: Lang }) {
           </PageHead>
           {/* Keyed by id: changing the address builds a fresh form rather than
               showing the old values under the new one. */}
-          <ConcertForm key={concert.id} lang={lang} concert={concert} />
+          <ConcertForm key={concert.id} lang={lang} concert={concert} onSaved={(saved) => change(() => saved)} />
         </section>
       );
     }

@@ -43,7 +43,16 @@ function initialValues(song: SongAdminDetail | undefined): FormValues {
   };
 }
 
-export function SongForm({ lang, song }: { lang: Lang; song?: SongAdminDetail }) {
+export function SongForm({
+  lang,
+  song,
+  onSaved,
+}: {
+  lang: Lang;
+  song?: SongAdminDetail;
+  /** Told what is now stored, for what stands around the form. */
+  onSaved?: (song: SongAdminDetail) => void;
+}) {
   const en = lang === "en";
   const navigate = useNavigate();
   const form = useRef<HTMLFormElement>(null);
@@ -82,6 +91,7 @@ export function SongForm({ lang, song }: { lang: Lang; song?: SongAdminDetail })
 
     const saved = await updateSong(song.id, input);
     setVersion(saved.version);
+    onSaved?.(saved);
     return initialValues(saved);
   }
 

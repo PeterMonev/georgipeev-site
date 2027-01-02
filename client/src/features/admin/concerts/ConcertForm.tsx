@@ -82,10 +82,13 @@ export function ConcertForm({
   lang,
   concert,
   like,
+  onSaved,
 }: {
   lang: Lang;
   concert?: ConcertAdminDetail;
   like?: ConcertAdminDetail;
+  /** Told what is now stored, for what stands around the form. */
+  onSaved?: (concert: ConcertAdminDetail) => void;
 }) {
   const en = lang === "en";
   const navigate = useNavigate();
@@ -105,7 +108,7 @@ export function ConcertForm({
 
   function check(): FieldErrors {
     const problems: FieldErrors = {};
-    if (startsAt === null) problems.startsAt = ["Required"];
+    if (startsAt === null) problems.startsAt = [values.date !== "" && values.time !== "" ? "InvalidDate" : "Required"];
     if (values.city.bg.trim() === "") problems.city = ["BgRequired"];
     if (values.venue.bg.trim() === "") problems.venue = ["BgRequired"];
     if (!isUrl(cleanUrl(values.ticketUrl))) problems.ticketUrl = ["InvalidUrl"];
@@ -137,6 +140,7 @@ export function ConcertForm({
     // save from the same form does not look like a conflict.
     const saved = await updateConcert(concert.id, input);
     setVersion(saved.version);
+    onSaved?.(saved);
     return initialValues(saved);
   }
 
@@ -189,6 +193,7 @@ export function ConcertForm({
           {concert === undefined && like === undefined && (
             <PastPlaces
               lang={lang}
+              written={JSON.stringify([values.city, values.venue])}
               onPick={(place) => {
                 set("city", place.city);
                 set("venue", place.venue);

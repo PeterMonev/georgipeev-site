@@ -1,4 +1,4 @@
-import { use, useEffect, type Context } from "react";
+import { use, useEffect, useId, type Context } from "react";
 import {
   AskContext,
   InboxContext,
@@ -31,9 +31,10 @@ export const useLeave = (): Leave => useFrame(LeaveContext);
 export function useUnsavedChanges(isDirty: boolean, loss?: Loss) {
   const { setDirty } = useLeave();
   const { title, text } = loss ?? {};
+  const who = useId();
 
   useEffect(() => {
-    setDirty(isDirty, title === undefined || text === undefined ? undefined : { title, text });
-    return () => setDirty(false);
-  }, [isDirty, title, text, setDirty]);
+    setDirty(who, isDirty, title === undefined || text === undefined ? undefined : { title, text });
+    return () => setDirty(who, false);
+  }, [who, isDirty, title, text, setDirty]);
 }

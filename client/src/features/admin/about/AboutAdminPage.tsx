@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { use, useRef, useState } from "react";
 import { getAdminAbout, saveAbout } from "../../../api/adminAbout";
 import type { FieldErrors } from "../../../api/client";
 import type { AboutAdminDetail, AboutInput, Lang, Localized } from "../../../api/types";
 import { usePageTitle } from "../../../lib/usePageTitle";
 import f from "../../../styles/adminForm.module.css";
+import { AboutRefreshContext } from "../../about/aboutContext";
 import { Section, TextField } from "../ui/Field";
 import { Icon } from "../ui/Icon";
 import { LocalizedField } from "../ui/LocalizedField";
@@ -73,6 +74,7 @@ function AboutForm({ lang, profile }: { lang: Lang; profile: AboutAdminDetail })
   // The row version, so a second save in the same sitting is not mistaken for
   // someone else's edit.
   const [version, setVersion] = useState(profile.version);
+  const refreshSite = use(AboutRefreshContext);
   const editor = useEditor(() => initialValues(profile), lang, form);
   const { values, set, errors } = editor;
 
@@ -98,6 +100,8 @@ function AboutForm({ lang, profile }: { lang: Lang; profile: AboutAdminDetail })
 
     const saved = await saveAbout(input);
     setVersion(saved.version);
+    // The site behind this desk read the biography once, when it was opened.
+    refreshSite();
     return initialValues(saved);
   }
 
