@@ -1,3 +1,4 @@
+import { Meters } from "../../../components/things/Meters";
 import { useRef } from "react";
 import { Link } from "react-router";
 import { deleteSong, getAdminSongs, publishSong, reorderSongs } from "../../../api/adminSongs";
@@ -23,7 +24,7 @@ export function SongsAdminPage({ lang }: { lang: Lang }) {
 
   return (
     <section>
-      <PageHead title={en ? "Songs" : "Песни"}>
+      <PageHead title={en ? "Songs" : "Песни"} thing={<Meters isPlaying={false} />}>
         <Link to="/admin/songs/new" className="btn">
           <Icon name="plus" size={16} />
           {en ? "New song" : "Нова песен"}

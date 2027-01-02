@@ -1,0 +1,20 @@
+.thing {
+  position: relative;
+  aspect-ratio: var(--shape);
+  /* What lies over the picture is measured by the picture: see Meters. */
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+
+  & > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.second {
+  opacity: 0.5;
+  transition: opacity 0.9s var(--ez-out);
+}

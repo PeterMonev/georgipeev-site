@@ -4,6 +4,7 @@ import { ApiError, type FieldErrors } from "../../api/client";
 import { translateErrors } from "../../api/errorMessages";
 import type { Lang } from "../../api/types";
 import { FieldError } from "../../components/FieldError";
+import { Thing } from "../../components/things/Thing";
 import { usePageTitle } from "../../lib/usePageTitle";
 import f from "../../styles/adminForm.module.css";
 import { Section } from "../admin/ui/Field";
@@ -70,7 +71,7 @@ export function ChangePasswordPage({ lang }: { lang: Lang }) {
 
   return (
     <section>
-      <PageHead title={en ? "Password" : "Парола"} />
+      <PageHead title={en ? "Password" : "Парола"} thing={<Thing name="key" sizes="340px" />} />
 
       <form onSubmit={(event) => void handleSubmit(event)} className={styles.change}>
         <Section

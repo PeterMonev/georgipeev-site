@@ -21,6 +21,9 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
+/** Whether there is anything on the turntable at all. */
+export const useIsPlaying = () => useSyncExternalStore(subscribe, () => playing !== null);
+
 /** Whether this record is the one on the turntable, and how to change that. */
 export function useTurntable(record: string) {
   const isPlaying = useSyncExternalStore(subscribe, () => playing === record);

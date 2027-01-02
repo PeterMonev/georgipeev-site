@@ -1,3 +1,4 @@
+import { Flutes } from "../../../components/things/Flutes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { listAdminConcerts } from "../../../api/adminConcerts";
@@ -51,7 +52,7 @@ export function EnquiriesPage({ lang }: { lang: Lang }) {
 
   return (
     <section className={id === undefined ? "" : styles.reading}>
-      <PageHead title={en ? "Enquiries" : "Запитвания"} />
+      <PageHead title={en ? "Enquiries" : "Запитвания"} thing={<Flutes sizes="190px" />} />
 
       {state.status === "loading" && <Skeleton lang={lang} />}
       {(state.status === "error" || state.status === "notFound") && <LoadError lang={lang} onRetry={reload} />}

@@ -4,6 +4,7 @@ import type { Lang } from "../api/types";
 import { Links } from "../features/about/Links";
 import { useAboutData } from "../features/about/useAboutData";
 import { useAuth } from "../features/auth/useAuth";
+import { EditHere } from "./EditHere";
 import { Embers } from "./embers/Embers";
 import styles from "./Layout.module.css";
 import { useWords } from "../site/useWords";
@@ -162,6 +163,7 @@ export function Layout({
       </main>
 
       {!desk && <ToTop lang={lang} />}
+      {!desk && state.status === "signedIn" && <EditHere path={path} lang={lang} />}
 
       <footer className={styles.footer} hidden={desk}>
         <div className={styles.end}>

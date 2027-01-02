@@ -1,5 +1,6 @@
 import type { Lang } from "../../api/types";
 import { PageHead } from "../../components/PageHead";
+import { Meters } from "../../components/things/Meters";
 import { Reveal } from "../../components/Reveal";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { BlankSleeve } from "./BlankSleeve";
@@ -7,11 +8,13 @@ import { Sleeve } from "./Sleeve";
 import styles from "./Songs.module.css";
 import { useWords } from "../../site/useWords";
 import { useSongs } from "./useSongs";
+import { useIsPlaying } from "./useTurntable";
 
 /** The songs, as a shelf of records: see Sleeve for what one of them is. */
 export function SongsPage({ lang }: { lang: Lang }) {
   const t = useWords(lang);
   const state = useSongs(lang);
+  const isPlaying = useIsPlaying();
   usePageTitle(t("site.songs"), lang);
 
   return (
@@ -19,6 +22,7 @@ export function SongsPage({ lang }: { lang: Lang }) {
       <PageHead
         title={t("site.songs")}
         lede={t("songs.intro")}
+        thing={<Meters isPlaying={isPlaying} />}
       />
 
       {state.status === "loading" && (

@@ -1,0 +1,35 @@
+/* A point, where the needle is fixed. Everything from here on is measured in
+   centimetres of the dial. */
+.dial {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.needle {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--cm) * -0.5);
+  width: var(--cm);
+  height: calc(var(--cm) * 5.45);
+  transform: rotate(-47deg);
+  transform-origin: 50% 100%;
+
+  /* The needle, from where it comes out of the cap. Under it its shadow on the
+     card. */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto calc(var(--cm) * 1.3);
+    left: 50%;
+    width: max(1.2px, var(--cm) * 0.055);
+    margin-left: calc(var(--cm) * -0.027);
+    background: #120d0b;
+  }
+
+  &::before {
+    background: rgba(40, 18, 4, 0.34);
+    translate: calc(var(--cm) * 0.12) calc(var(--cm) * 0.07);
+  }
+}

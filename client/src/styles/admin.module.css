@@ -17,6 +17,60 @@
   }
 }
 
+/* The thing that stands for the page is across from its name, and the page
+   begins under it. */
+.withThing {
+  position: relative;
+  flex-direction: column;
+  align-items: start;
+  justify-content: end;
+  min-height: 136px;
+  padding-right: 42%;
+
+  & h1 {
+    font-size: var(--fs-7);
+  }
+
+  @media (min-width: 860px) {
+    min-height: 196px;
+  }
+}
+
+.thing {
+  position: absolute;
+  right: -14px;
+  bottom: -14px;
+  width: min(44%, 200px);
+
+  @media (min-width: 860px) {
+    right: 0;
+    bottom: -26px;
+    width: 340px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: lit 1.3s var(--ez-out) backwards;
+  }
+}
+
+/* One that stands upright is as tall as the others, and not as wide. */
+.thing:has(canvas),
+.thing:has([data-upright]) {
+  right: 0;
+
+  @media (min-width: 860px) {
+    right: 60px;
+    width: 190px;
+  }
+}
+
+@keyframes lit {
+  from {
+    opacity: 0;
+    translate: 18px 0;
+  }
+}
+
 .titles {
   display: grid;
   gap: 8px;
@@ -189,9 +243,9 @@
   align-items: center;
   gap: 4px clamp(14px, 1.8vw, 24px);
   padding: 13px 14px 13px 18px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-line);
   border-radius: var(--r-sm);
-  background: var(--tint);
+  background: var(--card);
   transition:
     border-color var(--t-col) var(--ez),
     background var(--t-col) var(--ez),

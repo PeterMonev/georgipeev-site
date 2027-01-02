@@ -1,15 +1,12 @@
-import { Link } from "react-router";
-import type { AdminOverview, Lang } from "../../api/types";
-import styles from "./Checklist.module.css";
-import { Icon } from "./ui/Icon";
+import type { AdminOverview } from "../../api/types";
 
-type Step = { isDone: boolean; to: string; text: string; why: string };
+export type Step = { isDone: boolean; to: string; text: string; why: string };
 
 /**
  * What the site still lacks, as things to do and not as faults. Each one says
  * what it is good for, and leads to where it is done.
  */
-function steps({ nextConcert, upcomingConcerts, concerts, news, songs, photos, profile }: AdminOverview, en: boolean): Step[] {
+export function steps({ nextConcert, upcomingConcerts, concerts, news, songs, photos, profile }: AdminOverview, en: boolean): Step[] {
   const many = (n: number, one: string, more: string) => (n === 1 ? one : more.replace("#", String(n)));
 
   return [
@@ -80,73 +77,4 @@ function steps({ nextConcert, upcomingConcerts, concerts, news, songs, photos, p
       why: en ? "The lists mark which ones are waiting." : "В списъците личи кои чакат.",
     },
   ];
-}
-
-/** How many are shown before the rest wait their turn: a long list is not read. */
-const atOnce = 4;
-
-export function Checklist({ lang, overview }: { lang: Lang; overview: AdminOverview }) {
-  const en = lang === "en";
-  const all = steps(overview, en);
-  const left = all.filter((step) => !step.isDone);
-  const done = all.length - left.length;
-
-  return (
-    <section className={styles.card}>
-      <header>
-        <Record done={done} of={all.length} />
-        <div>
-          <h2>
-            {left.length === 0
-              ? en ? "The site is ready" : "Сайтът е готов"
-              : en ? "What is still missing" : "Какво още липсва"}
-          </h2>
-          <p>
-            {left.length === 0
-              ? en ? "Nothing is waiting for you here." : "Тук нищо не те чака."
-              : en ? `${done} of ${all.length} are done` : `${done} от ${all.length} неща са готови`}
-          </p>
-        </div>
-      </header>
-
-      {left.length > 0 && (
-        <ul>
-          {left.slice(0, atOnce).map((step) => (
-            <li key={step.text}>
-              <Link to={step.to}>
-                <span>
-                  {step.text}
-                  <small>{step.why}</small>
-                </span>
-                <Icon name="right" size={18} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-/** A record that has played as far as the site is ready. */
-function Record({ done, of }: { done: number; of: number }) {
-  return (
-    <svg className={styles.record} viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
-      <circle cx="36" cy="36" r="34" className={styles.disc} />
-      <circle cx="36" cy="36" r="24" className={styles.groove} />
-      <circle cx="36" cy="36" r="18" className={styles.groove} />
-      <circle cx="36" cy="36" r="11" className={styles.label} />
-      <circle cx="36" cy="36" r="1.6" className={styles.hole} />
-      {/* pathLength makes the whole way round equal to the number of steps. */}
-      <circle
-        cx="36"
-        cy="36"
-        r="30"
-        className={styles.played}
-        pathLength={of}
-        strokeDasharray={`${done} ${of}`}
-        transform="rotate(-90 36 36)"
-      />
-    </svg>
-  );
 }

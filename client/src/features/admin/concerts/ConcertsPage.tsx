@@ -1,3 +1,4 @@
+import { Thing } from "../../../components/things/Thing";
 import { useState } from "react";
 import { Link } from "react-router";
 import { deleteConcert, listAdminConcerts, publishConcert } from "../../../api/adminConcerts";
@@ -51,7 +52,7 @@ export function ConcertsPage({ lang }: { lang: Lang }) {
 
   return (
     <section>
-      <PageHead title={en ? "Concerts" : "Концерти"}>
+      <PageHead title={en ? "Concerts" : "Концерти"} thing={<Thing name="opera" sizes="340px" />}>
         <Link to="/admin/concerts/new" className="btn">
           <Icon name="plus" size={16} />
           {en ? "New concert" : "Нов концерт"}

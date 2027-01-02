@@ -84,6 +84,31 @@ Each says at its top what it makes, for which page, and how to run it:
 The last two build with what is in turntable.py, so the record is the same
 object everywhere on the site.
 
+## things.py and things.mjs: one thing for every other page
+
+The meters of a studio desk, a lens, a brass horn, two glasses, a pair of
+theatre glasses, a key, a pen, the mirror of a dressing room, and the small
+things that lie on the paper of the About page. What each is for stands at the
+top of things.py, and how the black floor becomes transparent in things.mjs.
+
+```
+blender -b --factory-startup -P art/things.py -- <absolute folder> 110
+npm install --no-save sharp
+node art/things.mjs <the same folder>
+```
+
+About a minute a picture on eight slow threads. `ONLY=lens,key` renders just
+those and `SCALE=0.4` a quick look; `FONTS` as above, with digits and Latin
+letters in `golos-latin.ttf` and `prata-latin.ttf`, and Cyrillic in
+`prata-cyrillic.ttf`.
+
+Nothing on these pictures moves by itself. The page lays one light over another
+(`Thing.tsx`), leans its needles the way the camera saw the dials
+(`Meters.tsx`), lets bubbles rise inside the glasses (`Flutes.tsx`) and lights
+the bulbs of the mirror one by one (`Mirror.tsx`). Where the dials, the wine
+and the bulbs are, things.py works out and things.mjs writes to
+`client/src/components/things/things.json`.
+
 ## vinyl.py: the record seen from above
 
 The pointer that follows the mouse, and the button back to the top.

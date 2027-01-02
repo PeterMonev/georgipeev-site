@@ -1,9 +1,22 @@
 /* A page to read, from top to bottom. */
 
 .head {
+  position: relative;
   margin-bottom: clamp(28px, 5vw, 80px);
   padding-bottom: clamp(22px, 3.6vw, 56px);
   border-bottom: 1px solid var(--line);
+}
+
+.key {
+  display: none;
+
+  @media (min-width: 860px) {
+    display: block;
+    position: absolute;
+    right: -40px;
+    bottom: -6%;
+    width: clamp(380px, 42vw, 580px);
+  }
 }
 
 .title {

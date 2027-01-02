@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Lang } from "../../api/types";
+import { Flutes } from "../../components/things/Flutes";
 import { Reveal } from "../../components/Reveal";
 import { useWords } from "../../site/useWords";
 import styles from "./Invitation.module.css";
@@ -14,6 +15,7 @@ export function Invitation({ lang }: { lang: Lang }) {
         <h2>{t("concerts.invite")}</h2>
         <p>{t("concerts.inviteText")}</p>
       </div>
+      <Flutes sizes="300px" className={styles.flutes} />
       <Link to="/contact" className="btn btn-main">
         {t("site.enquire")}
       </Link>

@@ -1,3 +1,4 @@
+import { Thing } from "../../../components/things/Thing";
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router";
 import { deletePhoto, listAdminPhotos, publishPhotos, reorderPhotos } from "../../../api/adminPhotos";
@@ -34,7 +35,7 @@ export function PhotosPage({ lang }: { lang: Lang }) {
 
   return (
     <section>
-      <PageHead title={en ? "Pictures" : "Снимки"}>
+      <PageHead title={en ? "Pictures" : "Снимки"} thing={<Thing name="lens" sizes="340px" />}>
         {photos.length > 1 && part === "order" && (
           <button
             type="button"
