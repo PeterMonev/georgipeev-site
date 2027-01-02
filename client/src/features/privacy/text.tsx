@@ -69,8 +69,8 @@ const bg: Text = {
             Бисквитка получават единствено хората, които влизат да редактират сайта.
           </p>
           <p>
-            Картинките на песните идват от YouTube, а снимките в галерията — от Cloudflare, затова
-            браузърът ви се свързва и с тях. Самото видео се зарежда едва когато го пуснете.
+            Снимките в галерията идват от Cloudflare, затова браузърът ви се свързва и с тях. Видеата
+            към песните са от YouTube и се зареждат едва когато пуснете някое.
           </p>
           <p>
             За да спре автоматичните запитвания, сървърът брои колко са изпратени от един интернет адрес
@@ -153,8 +153,8 @@ const en: Text = {
             own browser. The only people who get a cookie are the ones who sign in to edit the site.
           </p>
           <p>
-            The stills of the songs come from YouTube and the pictures in the gallery from Cloudflare,
-            so your browser connects to them as well. The video itself is loaded only when you play it.
+            The pictures in the gallery come from Cloudflare, so your browser connects to them as well.
+            The videos of the songs are YouTube's and are loaded only when you play one.
           </p>
           <p>
             To stop automatic enquiries, the server counts how many come from one internet address in

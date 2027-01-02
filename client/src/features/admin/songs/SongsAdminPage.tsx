@@ -4,6 +4,7 @@ import { deleteSong, getAdminSongs, publishSong, reorderSongs } from "../../../a
 import type { Lang, SongAdminListItem } from "../../../api/types";
 import { usePageTitle } from "../../../lib/usePageTitle";
 import a from "../../../styles/admin.module.css";
+import { Still } from "../../songs/Still";
 import { Icon } from "../ui/Icon";
 import { PageHead } from "../ui/PageHead";
 import { Empty, LoadError, Skeleton } from "../ui/States";
@@ -124,15 +125,7 @@ function SongRows({
               </button>
               {/* The same still the public page shows, so the right song is
                   recognised at a glance rather than read. */}
-              <img
-                src={`https://i.ytimg.com/vi/${song.youTubeId}/mqdefault.jpg`}
-                alt=""
-                width={320}
-                height={180}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-              />
+              <Still id={song.youTubeId} />
             </div>
 
             <div className={a.what}>

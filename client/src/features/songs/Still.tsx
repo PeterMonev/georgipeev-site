@@ -1,31 +1,20 @@
 import { useState } from "react";
 
 /**
- * The biggest still YouTube has, and the one it always has.
+ * The picture from a video, without the player or anything else of YouTube's.
  *
- * maxresdefault exists only for videos uploaded in high definition. For the
- * rest YouTube does not answer with an error — it answers with a grey
- * placeholder a hundred and twenty pixels wide — so there is nothing for an
- * onError handler to catch. What gives it away is the size, which is why this
- * looks at the picture it got rather than trusting the address.
+ * It comes from our own server, which has it from YouTube. When even that has
+ * failed there is no picture at all rather than the browser's sign for a broken
+ * one: the cover underneath is printed to be looked at without.
  */
-const BEST = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
-const ALWAYS = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-
-/** Anything narrower than this is the placeholder, not a still. */
-const PLACEHOLDER_WIDTH = 200;
-
-/** The picture from a video, without the player or anything else of YouTube's. */
-export function Still({ id, className }: { id: string; className?: string }) {
-  const [source, setSource] = useState(() => BEST(id));
+export function Still({ id }: { id: string }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return null;
 
   return (
     <img
-      className={className}
-      src={source}
-      onLoad={(event) => {
-        if (event.currentTarget.naturalWidth < PLACEHOLDER_WIDTH) setSource(ALWAYS(id));
-      }}
+      src={`/api/songs/${id}/still.jpg`}
+      onError={() => setMissing(true)}
       alt=""
       width={1280}
       height={720}

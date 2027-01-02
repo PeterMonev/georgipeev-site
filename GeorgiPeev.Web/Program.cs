@@ -207,6 +207,15 @@ else
 
 builder.Services.AddSingleton<PhotoProcessor>();
 
+// The pictures of the songs are YouTube's, and are passed on from here.
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<SongStills>(client =>
+{
+    client.BaseAddress = SongStills.Source;
+    client.Timeout = TimeSpan.FromSeconds(8);
+    client.MaxResponseContentBufferSize = SongStills.MaxBytes;
+});
+
 // Holds the paper and the letters in memory, so there is one of it.
 builder.Services.AddSingleton<TicketPicture>();
 
