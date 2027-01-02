@@ -114,8 +114,10 @@ h3 {
 }
 
 /* A new page is given the focus so that it is read out from its beginning. A
-   ring round the whole of it would say that it can be pressed. */
-#main:focus-visible {
+   ring round the whole of it would say that it can be pressed. The same for a
+   part of a page that a link in its contents leads to. */
+#main:focus-visible,
+section[tabindex="-1"]:focus-visible {
   outline: none;
 }
 

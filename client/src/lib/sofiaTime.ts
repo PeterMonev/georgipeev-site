@@ -25,9 +25,16 @@ export function toSofiaLocal(iso: string): string {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
-/** "2026-12-05T19:30" read as Sofia time → "2026-12-05T17:30:00.000Z". */
-export function fromSofiaLocal(local: string): string {
+/**
+ * "2026-12-05T19:30" read as Sofia time → "2026-12-05T17:30:00.000Z".
+ *
+ * null for what is not a date yet. A date field gives its value while the year
+ * is still being typed, so on the way to 2027 it says 0002, 0020 and 0202, and
+ * with one digit too many 20277.
+ */
+export function fromSofiaLocal(local: string): string | null {
   const [year, month, day, hour, minute] = local.split(/[-T:]/).map(Number);
+  if (!(year >= 1900 && year <= 2100) || [month, day, hour, minute].some(Number.isNaN)) return null;
 
   // Pretend the wall clock is UTC, ask what Sofia shows at that instant, and
   // the difference is Sofia's offset at that time of year — DST included.

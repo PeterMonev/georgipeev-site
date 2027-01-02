@@ -9,6 +9,6 @@ export type ConcertsState =
 
 /** The concerts still to come, soonest first. */
 export function useConcerts(lang: Lang): ConcertsState {
-  const answer = useAnswer(`concerts ${lang}`, (signal) => getUpcomingConcerts(lang, signal));
+  const answer = useAnswer("concerts", lang, (signal) => getUpcomingConcerts(lang, signal));
   return answer.status === "ready" ? { status: "ready", concerts: answer.data } : answer;
 }

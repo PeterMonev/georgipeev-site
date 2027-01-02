@@ -4,7 +4,7 @@ import { fromSofiaLocal } from "../../lib/sofiaTime";
 import print from "../concerts/Ticket.module.css";
 import { TicketCard } from "../concerts/TicketCard";
 import { whenOf } from "../concerts/when";
-import type { Values } from "./enquiry";
+import { occasionOf, type Values } from "./enquiry";
 import styles from "./YourTicket.module.css";
 
 /**
@@ -15,9 +15,11 @@ import styles from "./YourTicket.module.css";
  */
 export function YourTicket({ values, lang, sent }: { values: Values; lang: Lang; sent: boolean }) {
   const en = lang === "en";
-  const when = values.eventDate === "" ? null : whenOf(fromSofiaLocal(`${values.eventDate}T00:00`), lang);
+  // No day yet while nothing is written, and while the year is half typed.
+  const day = fromSofiaLocal(`${values.eventDate}T00:00`);
+  const when = day === null ? null : whenOf(day, lang);
   const name = values.name.trim();
-  const occasion = values.occasion || (en ? "Your evening" : "Вашата вечер");
+  const occasion = occasionOf(values, lang) || (en ? "Your evening" : "Вашата вечер");
 
   return (
     <div aria-hidden="true">

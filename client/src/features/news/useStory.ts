@@ -14,7 +14,7 @@ export type StoryState =
   | { status: "ready"; story: NewsDetail };
 
 export function useStory(slug: string | undefined, lang: Lang): StoryState {
-  const answer = useAnswer(slug === undefined ? null : `story ${slug} ${lang}`, (signal) =>
+  const answer = useAnswer(slug === undefined ? null : `story ${slug}`, lang, (signal) =>
     getStory(slug ?? "", lang, signal),
   );
 

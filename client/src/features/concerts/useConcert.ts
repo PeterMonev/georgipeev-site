@@ -14,7 +14,7 @@ export type ConcertState =
   | { status: "ready"; concert: ConcertDetail };
 
 export function useConcert(slug: string | undefined, lang: Lang): ConcertState {
-  const answer = useAnswer(slug === undefined ? null : `concert ${slug} ${lang}`, (signal) =>
+  const answer = useAnswer(slug === undefined ? null : `concert ${slug}`, lang, (signal) =>
     getConcert(slug ?? "", lang, signal),
   );
 

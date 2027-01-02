@@ -49,6 +49,14 @@ const messages: Partial<Record<string, Record<Lang, string>>> = {
     bg: "Само малки латински букви, цифри и тирета: 2026-10-12-burgas.",
     en: "Lowercase Latin letters, digits and hyphens only: 2026-10-12-burgas.",
   },
+  InvalidDate: {
+    bg: "Провери датата, годината не е вярна.",
+    en: "Check the date: the year is not right.",
+  },
+  Past: {
+    bg: "Тази дата вече е минала.",
+    en: "That day has already passed.",
+  },
   InvalidEmail: {
     bg: "Това не прилича на имейл адрес.",
     en: "That does not look like an email address.",

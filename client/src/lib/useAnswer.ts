@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
+import type { Lang } from "../api/types";
 
 /**
  * The three states a request can be in, and nothing else. A shape with three
@@ -24,11 +25,20 @@ const kept = new Map<string, unknown>();
  * the word "Loading", and if something has changed it changes a moment later.
  * It lasts as long as the page is open and no longer.
  *
- * key says what is being asked, language included, and null asks nothing. ask
- * may be a new function on every render; only a new key asks again.
+ * subject says what is being asked, and null asks nothing. ask may be a new
+ * function on every render; only a new subject or language asks again.
+ *
+ * When the language changes, the last answer stays until the new one is here.
+ * It is the same page in other words: taking it away for a moment would throw
+ * the reader to another place in it, and stop a song that is playing.
  */
-export function useAnswer<T>(key: string | null, ask: (signal: AbortSignal) => Promise<T>): Answer<T> {
-  const [answer, setAnswer] = useState<{ key: string; state: Answer<T> } | null>(null);
+export function useAnswer<T>(
+  subject: string | null,
+  lang: Lang,
+  ask: (signal: AbortSignal) => Promise<T>,
+): Answer<T> {
+  const key = subject === null ? null : `${subject} ${lang}`;
+  const [answer, setAnswer] = useState<{ subject: string; key: string; state: Answer<T> } | null>(null);
 
   const latest = useRef(ask);
   useEffect(() => {
@@ -36,7 +46,7 @@ export function useAnswer<T>(key: string | null, ask: (signal: AbortSignal) => P
   });
 
   useEffect(() => {
-    if (key === null) return;
+    if (subject === null || key === null) return;
 
     // Aborting does more than a "cancelled" flag would: the browser drops the
     // request, and the server stops the database query half way.
@@ -46,7 +56,7 @@ export function useAnswer<T>(key: string | null, ask: (signal: AbortSignal) => P
       .current(controller.signal)
       .then((data) => {
         kept.set(key, data);
-        setAnswer({ key, state: { status: "ready", data } });
+        setAnswer({ subject, key, state: { status: "ready", data } });
       })
       .catch((error: unknown) => {
         // An aborted request is not a failure: the page simply moved on.
@@ -59,16 +69,18 @@ export function useAnswer<T>(key: string | null, ask: (signal: AbortSignal) => P
         if (kept.has(key)) return;
 
         const message = error instanceof Error ? error.message : "Unknown error";
-        setAnswer({ key, state: { status: "error", message, missing } });
+        setAnswer({ subject, key, state: { status: "error", message, missing } });
       });
 
     return () => controller.abort();
-  }, [key]);
+  }, [subject, key]);
 
   // Loading is not stored, it is worked out: no answer yet to the question
-  // being asked now, neither from this page nor from an earlier one.
+  // being asked now, neither from this page nor from an earlier one, nor in
+  // the other language.
   if (key === null) return { status: "loading" };
   if (answer?.key === key) return answer.state;
   if (kept.has(key)) return { status: "ready", data: kept.get(key) as T };
+  if (answer?.subject === subject && answer.state.status === "ready") return answer.state;
   return { status: "loading" };
 }

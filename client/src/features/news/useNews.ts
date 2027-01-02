@@ -9,6 +9,6 @@ export type NewsState =
 
 /** The published stories, newest first. */
 export function useNews(lang: Lang): NewsState {
-  const answer = useAnswer(`news ${lang}`, (signal) => getNews(lang, signal));
+  const answer = useAnswer("news", lang, (signal) => getNews(lang, signal));
   return answer.status === "ready" ? { status: "ready", stories: answer.data } : answer;
 }

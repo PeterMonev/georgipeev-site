@@ -29,7 +29,8 @@ export function EnquiryForm({
   const form = useRef<HTMLFormElement>(null);
   const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
-  // A day that has passed cannot be asked for. Read once, like every clock here.
+  // The calendar begins today; check() sees to what is typed by hand. Read
+  // once, like every clock here.
   const [today] = useState(() => toSofiaLocal(new Date().toISOString()).slice(0, 10));
 
   function set<K extends keyof Values>(key: K, value: Values[K]) {
@@ -56,7 +57,7 @@ export function EnquiryForm({
     setSending(true);
     setErrors({});
     try {
-      await sendEnquiry(toInput(values));
+      await sendEnquiry(toInput(values, lang));
       onSent();
     } catch (caught: unknown) {
       complain(describeFailure(caught, lang));
@@ -90,7 +91,7 @@ export function EnquiryForm({
           {[...occasions[lang], en ? "Something else" : "Друго"].map((occasion, index, all) => {
             // The last one says only that none of the others fits; that is
             // the same as saying nothing, and is sent as nothing.
-            const value = index === all.length - 1 ? "" : occasion;
+            const value = index === all.length - 1 ? null : index;
 
             return (
               <label key={occasion} className={styles.occasion}>

@@ -9,6 +9,6 @@ export type SongsState =
 
 /** The songs, in the order Georgi put them. */
 export function useSongs(lang: Lang): SongsState {
-  const answer = useAnswer(`songs ${lang}`, (signal) => getSongs(lang, signal));
+  const answer = useAnswer("songs", lang, (signal) => getSongs(lang, signal));
   return answer.status === "ready" ? { status: "ready", songs: answer.data } : answer;
 }

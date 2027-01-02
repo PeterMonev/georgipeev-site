@@ -78,6 +78,11 @@ export function Lightbox({
     putDown.current = () => onClose(index);
   });
   useEffect(() => {
+    // Where in its history the router is; it writes the number there itself,
+    // and the step added below keeps it.
+    const at = () => (window.history.state as { idx?: number } | null)?.idx;
+    const here = at();
+
     // A moment later, when the page behind has its title: the browser writes
     // the title down with each step, and shows it again on the way back.
     queueMicrotask(() => {
@@ -86,6 +91,9 @@ export function Lightbox({
     });
 
     return guardHistory((event) => {
+      // Somebody held the back button and chose a page further away. That is
+      // for the router, and the photograph goes together with the gallery.
+      if (at() !== here) return;
       event.stopImmediatePropagation();
       putDown.current();
     });

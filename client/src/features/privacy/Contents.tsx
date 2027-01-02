@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { Lang } from "../../api/types";
 import styles from "./Contents.module.css";
 import type { Section } from "./text";
@@ -12,9 +13,9 @@ export function Contents({ sections, lang }: { sections: Section[]; lang: Lang }
       <ol className={styles.list}>
         {sections.map((section) => (
           <li key={section.id}>
-            <a href={`#${section.id}`} aria-current={section.id === current ? "location" : undefined}>
+            <Link to={`#${section.id}`} aria-current={section.id === current ? "location" : undefined}>
               {section.title}
-            </a>
+            </Link>
           </li>
         ))}
       </ol>

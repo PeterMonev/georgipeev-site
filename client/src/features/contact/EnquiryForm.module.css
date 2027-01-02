@@ -98,7 +98,8 @@
   gap: 20px;
 }
 
-.button {
+/* Two classes: .btn, which comes later, has a height and a padding of its own. */
+.send > .button {
   min-height: 58px;
   padding-inline: clamp(30px, 4vw, 54px);
 

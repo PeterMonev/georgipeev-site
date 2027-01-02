@@ -6,6 +6,9 @@ import { wantsCalm } from "../lib/motion";
 /** Where each page of this visit had been scrolled to, by its history key. */
 const places = new Map<string, number>();
 
+/** Where the place is kept when the page itself is loaded again. */
+const KEPT = "gp.place";
+
 /** Where the last press was: a new page opens out of the link that led to it. */
 let press = { x: 0.5, y: 0.5 };
 
@@ -22,7 +25,9 @@ let turning: ViewTransition | null = null;
  *
  * It also takes over from the browser the remembering of scroll positions: a
  * new page begins at its top, and going back returns to where one was, which
- * the browser cannot do for lists that are still being fetched.
+ * the browser cannot do for lists that are still being fetched. The same goes
+ * for loading the page again, which a phone also does by itself to a tab that
+ * it had put away.
  */
 export function useTurnedPage(): Location {
   const location = useLocation();
@@ -35,8 +40,34 @@ export function useTurnedPage(): Location {
     const remember = (event: PointerEvent) => {
       press = { x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight };
     };
+    const keep = () => {
+      try {
+        sessionStorage.setItem(KEPT, JSON.stringify({ href: window.location.href, y: window.scrollY }));
+      } catch {
+        // A browser that stores nothing begins at the top, as it always has.
+      }
+    };
     window.addEventListener("pointerdown", remember, { passive: true });
-    return () => window.removeEventListener("pointerdown", remember);
+    window.addEventListener("pagehide", keep);
+    return () => {
+      window.removeEventListener("pointerdown", remember);
+      window.removeEventListener("pagehide", keep);
+    };
+  }, []);
+
+  useEffect(() => {
+    const [load] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (load?.type === "reload" || load?.type === "back_forward") {
+      try {
+        const kept = JSON.parse(sessionStorage.getItem(KEPT) ?? "null") as { href: string; y: number } | null;
+        if (kept?.href === window.location.href) settle(kept.y, 3000);
+      } catch {
+        // The same.
+      }
+    } else if (window.location.hash !== "") {
+      // The browser looked for the heading before there was a page to look in.
+      heading(window.location.hash)?.scrollIntoView();
+    }
   }, []);
 
   useLayoutEffect(() => {
@@ -49,6 +80,9 @@ export function useTurnedPage(): Location {
     const turn = () => {
       flushSync(() => setShown(location));
       if (!samePage) arrive(place);
+      // The rest is for readers. At the desk an address that only says which
+      // part of a list is shown must not move the list.
+      else if (!location.pathname.startsWith("/admin")) stay(location, kind === "POP" ? place : null);
     };
 
     // The admin is a tool, and a tool should not perform. Nor should a page
@@ -85,17 +119,45 @@ export function useTurnedPage(): Location {
   return shown;
 }
 
-/** Puts the new page where it should be, waiting for it to be long enough. */
+/** Puts the new page where it should be, and says so. */
 function arrive(place: number) {
-  window.scrollTo({ top: place, behavior: "instant" });
-
+  settle(place);
   // Someone using a screen reader has to be told that they are elsewhere.
   document.getElementById("main")?.focus({ preventScroll: true });
+}
+
+/** A link to the page one is on already: to a heading in it, or to its top. */
+function stay(location: Location, place: number | null) {
+  if (place !== null) {
+    // "default" is a step the router did not make: the link past the menu,
+    // which the browser has followed by itself.
+    if (location.key !== "default") settle(place);
+    return;
+  }
+
+  const behavior = wantsCalm() ? "instant" : "smooth";
+  const target = heading(location.hash);
+  if (target === null) {
+    window.scrollTo({ top: 0, behavior });
+    return;
+  }
+
+  target.scrollIntoView({ behavior });
+  // The keyboard goes on from there too, and not from the link.
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+}
+
+const heading = (hash: string) => document.getElementById(hash.slice(1));
+
+/** Scrolls to a place, waiting for the page to be long enough to have it. */
+function settle(place: number, patience = 1000) {
+  window.scrollTo({ top: place, behavior: "instant" });
   if (place === 0) return;
 
-  // The list on it may still be on its way from the server. A second is as
-  // long as is worth waiting; and if the person scrolls, it is theirs.
-  const until = performance.now() + 1000;
+  // A list may still be on its way from the server. A second is as long as is
+  // worth waiting; and if the person scrolls meanwhile, it is theirs.
+  const until = performance.now() + patience;
   let given = window.scrollY;
   const retry = () => {
     if (Math.abs(window.scrollY - given) > 2 || performance.now() > until) return;

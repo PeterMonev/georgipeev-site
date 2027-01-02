@@ -56,6 +56,12 @@
   rotate: var(--turn, 0deg);
 }
 
+/* While a photograph opens it belongs to the page under the dark, and a name
+   of its own would lift it above. */
+:global(html[data-morph]) .top {
+  view-transition-name: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .disc {
     rotate: none;

@@ -9,6 +9,6 @@ export type GalleryState =
 
 /** The photographs, in the order Georgi put them. */
 export function useGallery(lang: Lang): GalleryState {
-  const answer = useAnswer(`photos ${lang}`, (signal) => getPhotos(lang, signal));
+  const answer = useAnswer("photos", lang, (signal) => getPhotos(lang, signal));
   return answer.status === "ready" ? { status: "ready", photos: answer.data } : answer;
 }

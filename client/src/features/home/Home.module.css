@@ -156,7 +156,13 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scroll-padding-inline: var(--edge);
-  scrollbar-width: none;
+  /* With an ordinary mouse the bar is the only way to the songs at the end. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+
+  @media (hover: none) {
+    scrollbar-width: none;
+  }
 
   > li {
     scroll-snap-align: start;

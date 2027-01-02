@@ -51,9 +51,11 @@ export function Layout({
 
   // On a phone the links live behind a button. What is kept is where the menu
   // was opened, not whether it is open: following any link changes the key, so
-  // the menu closes by itself and there is no effect to forget.
+  // the menu closes by itself and there is no effect to forget. And forgotten
+  // it must be, because the back button brings the same key again.
   const [openedAt, setOpenedAt] = useState<string | null>(null);
   const isOpen = openedAt === location.key;
+  if (openedAt !== null && !isOpen) setOpenedAt(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
   function closeOnEscape(event: KeyboardEvent<HTMLElement>) {

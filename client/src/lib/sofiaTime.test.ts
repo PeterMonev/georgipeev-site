@@ -18,6 +18,12 @@ describe("the clock in Sofia", () => {
     "2027-10-31T02:30",
     "2027-10-31T04:30",
   ])("gives back what was typed on the night the clocks change: %s", (typed) => {
-    expect(toSofiaLocal(fromSofiaLocal(typed))).toBe(typed);
+    expect(toSofiaLocal(fromSofiaLocal(typed)!)).toBe(typed);
+  });
+
+  // What a date field says while 2027 is being typed into it, and after one
+  // digit too many. Each of these used to take the whole page down.
+  it.each(["0002", "0020", "0202", "20277", ""])("waits while the year is only \"%s\"", (year) => {
+    expect(fromSofiaLocal(`${year}-05-09T00:00`)).toBeNull();
   });
 });

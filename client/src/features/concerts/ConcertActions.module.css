@@ -32,8 +32,9 @@
   }
 }
 
-/* The one that matters is lit from below before anybody touches it. */
-.main {
+/* The one that matters is lit from below before anybody touches it. Two
+   classes: .btn, which comes later in the page's styles, puts the light out. */
+.actions > .main {
   padding-inline: clamp(28px, 4vw, 52px);
   border-color: var(--line-2);
   box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--accent) 80%, transparent);

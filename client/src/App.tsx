@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router";
+import { Boundary } from "./components/Boundary";
 import { Layout } from "./components/Layout";
 import { AuthProvider } from "./features/auth/AuthProvider";
 import { RequireAuth } from "./features/auth/RequireAuth";
@@ -56,7 +57,8 @@ export default function App() {
           the links on every page, and the about page shows both. */}
       <AboutProvider lang={lang}>
         <Layout lang={lang} onLang={setLang} path={location.pathname}>
-          {/* While an admin screen is being fetched. A visitor never sees this:
+        <Boundary lang={lang} path={location.pathname}>
+        {/* While an admin screen is being fetched. A visitor never sees this:
             everything they can reach is in the first download. */}
         <Suspense fallback={<p>{lang === "en" ? "Loading…" : "Зарежда се…"}</p>}>
           <Routes location={location}>
@@ -110,6 +112,7 @@ export default function App() {
             <Route path="*" element={<NotFoundPage lang={lang} />} />
           </Routes>
         </Suspense>
+        </Boundary>
         </Layout>
       </AboutProvider>
     </AuthProvider>
