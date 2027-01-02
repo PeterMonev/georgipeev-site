@@ -7,11 +7,11 @@ import type { Lang } from "../../api/types";
 import { toSofiaLocal } from "../../lib/sofiaTime";
 import { check, describeFailure, LEAST, MOST, occasions, toInput, type Values } from "./enquiry";
 import styles from "./EnquiryForm.module.css";
-import { Field, Question } from "./Question";
+import { Field } from "./Field";
 
 /**
- * The booking, asked as a person would ask it: four questions, one under
- * another, all on the page from the start. Nothing is hidden behind "next" --
+ * The booking, as the form anybody has filled in before: who is asking, what
+ * for, and a box to write in. All of it is on the page from the start, because
  * somebody deciding whether to write wants to see how much it is.
  */
 export function EnquiryForm({
@@ -71,7 +71,7 @@ export function EnquiryForm({
     // noValidate: the browser's own bubbles name one mistake at a time, in the
     // browser's language, and disappear. Ours stay beside their fields.
     <form ref={form} onSubmit={(event) => void handleSubmit(event)} className={styles.form} noValidate>
-      <Question number={1} ask={en ? "What is your name?" : "Как се казвате?"}>
+      <div className={styles.halves}>
         <Field label={en ? "Name" : "Име"} problem={errors.name}>
           {(field) => (
             <input
@@ -84,9 +84,50 @@ export function EnquiryForm({
             />
           )}
         </Field>
-      </Question>
 
-      <Question number={2} ask={en ? "What is the occasion?" : "Какъв е поводът?"}>
+        <Field label={en ? "Email" : "Имейл"} problem={errors.email}>
+          {(field) => (
+            <input
+              {...field}
+              type="email"
+              inputMode="email"
+              value={values.email}
+              onChange={(event) => set("email", event.target.value)}
+              maxLength={200}
+              autoComplete="email"
+              required
+            />
+          )}
+        </Field>
+
+        <Field label={en ? "Telephone, if you like" : "Телефон, ако искате"} problem={errors.phone}>
+          {(field) => (
+            <input
+              {...field}
+              type="tel"
+              value={values.phone}
+              onChange={(event) => set("phone", event.target.value)}
+              maxLength={40}
+              autoComplete="tel"
+            />
+          )}
+        </Field>
+
+        <Field label={en ? "Date, if there is one" : "Дата, ако вече има"} problem={errors.eventDate}>
+          {(field) => (
+            <input
+              {...field}
+              type="date"
+              min={today}
+              value={values.eventDate}
+              onChange={(event) => set("eventDate", event.target.value)}
+            />
+          )}
+        </Field>
+      </div>
+
+      <fieldset className={styles.occasion}>
+        <legend>{en ? "Occasion" : "Повод"}</legend>
         <div className={styles.occasions}>
           {[...occasions[lang], en ? "Something else" : "Друго"].map((occasion, index, all) => {
             // The last one says only that none of the others fits; that is
@@ -94,7 +135,7 @@ export function EnquiryForm({
             const value = index === all.length - 1 ? null : index;
 
             return (
-              <label key={occasion} className={styles.occasion}>
+              <label key={occasion} className={styles.chip}>
                 <input
                   type="radio"
                   name="occasion"
@@ -106,79 +147,31 @@ export function EnquiryForm({
             );
           })}
         </div>
+      </fieldset>
 
-        <Field
-          label={en ? "Tell it in your own words" : "Разкажете с ваши думи"}
-          problem={errors.message}
-          hint={
-            written < LEAST
-              ? en
-                ? `At least ${LEAST} characters, so the answer can be useful.`
-                : `Поне ${LEAST} знака, за да е полезен отговорът.`
-              : `${written} / ${MOST}`
-          }
-        >
-          {(field) => (
-            <textarea
-              {...field}
-              rows={4}
-              value={values.message}
-              onChange={(event) => set("message", event.target.value)}
-              placeholder={en ? "Where, how many people, what you imagine…" : "Къде, колко души, какво си представяте…"}
-              maxLength={MOST}
-              required
-            />
-          )}
-        </Field>
-      </Question>
-
-      <Question number={3} ask={en ? "When?" : "Кога?"}>
-        <div className={styles.narrow}>
-          <Field label={en ? "Date, if you have one" : "Дата, ако вече има"} problem={errors.eventDate}>
-            {(field) => (
-              <input
-                {...field}
-                type="date"
-                min={today}
-                value={values.eventDate}
-                onChange={(event) => set("eventDate", event.target.value)}
-              />
-            )}
-          </Field>
-        </div>
-      </Question>
-
-      <Question number={4} ask={en ? "Where should the answer go?" : "Къде да дойде отговорът?"}>
-        <div className={styles.halves}>
-          <Field label={en ? "Email" : "Имейл"} problem={errors.email}>
-            {(field) => (
-              <input
-                {...field}
-                type="email"
-                inputMode="email"
-                value={values.email}
-                onChange={(event) => set("email", event.target.value)}
-                maxLength={200}
-                autoComplete="email"
-                required
-              />
-            )}
-          </Field>
-
-          <Field label={en ? "Telephone, if you like" : "Телефон, ако искате"} problem={errors.phone}>
-            {(field) => (
-              <input
-                {...field}
-                type="tel"
-                value={values.phone}
-                onChange={(event) => set("phone", event.target.value)}
-                maxLength={40}
-                autoComplete="tel"
-              />
-            )}
-          </Field>
-        </div>
-      </Question>
+      <Field
+        label={en ? "About the event" : "За събитието"}
+        problem={errors.message}
+        hint={
+          written < LEAST
+            ? en
+              ? `At least ${LEAST} characters, so the answer can be useful.`
+              : `Поне ${LEAST} знака, за да е полезен отговорът.`
+            : `${written} / ${MOST}`
+        }
+      >
+        {(field) => (
+          <textarea
+            {...field}
+            rows={5}
+            value={values.message}
+            onChange={(event) => set("message", event.target.value)}
+            placeholder={en ? "Where, how many people, what you imagine…" : "Къде, колко души, какво си представяте…"}
+            maxLength={MOST}
+            required
+          />
+        )}
+      </Field>
 
       {/*
         The honeypot. Hidden from sight and from screen readers, and left out
@@ -207,8 +200,8 @@ export function EnquiryForm({
 
         {/* Not disabled while sending: a disabled button drops the focus, and
             the keyboard is left standing nowhere. A second press does nothing. */}
-        <button type="submit" className={`btn ${styles.button}`} aria-disabled={sending || undefined}>
-          {sending ? (en ? "Sending…" : "Изпраща се…") : en ? "Send the enquiry" : "Изпрати запитването"}
+        <button type="submit" className={`btn btn-main ${styles.button}`} aria-disabled={sending || undefined}>
+          {sending ? (en ? "Sending…" : "Изпраща се…") : en ? "Send the enquiry" : "Изпратете запитването"}
         </button>
 
         <p className={styles.privacy}>

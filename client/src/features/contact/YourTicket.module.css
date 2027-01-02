@@ -18,17 +18,3 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-/* Ink coming down on paper: there at once, and a little too close at first. */
-@media (prefers-reduced-motion: no-preference) {
-  .stamp {
-    animation: stamp 0.5s var(--ez-out);
-  }
-}
-
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: scale(1.06);
-  }
-}

@@ -1,48 +1,12 @@
-.portrait {
-  margin: 0;
-}
-
 .frame {
-  overflow: hidden;
-  border-radius: var(--r);
-  /* Stage light falling on the wall behind it. */
-  box-shadow:
-    0 40px 110px -40px color-mix(in srgb, var(--violet) 70%, transparent),
-    0 18px 60px -30px rgba(0, 0, 0, 0.8);
+  aspect-ratio: 4 / 5;
+  overflow: clip;
+  border-radius: var(--r-xs);
+  background: var(--bg-2);
 
   img {
     width: 100%;
+    height: 100%;
     object-fit: cover;
-  }
-}
-
-.upright {
-  /* Stays while the words go by, as somebody does who is telling them. */
-  position: sticky;
-  top: calc(var(--header) + 24px);
-
-  img {
-    aspect-ratio: 4 / 5;
-    /* Never taller than what is left of the window, or it could not stay. */
-    max-height: calc(100svh - var(--header) - 48px);
-  }
-}
-
-.wide img {
-  aspect-ratio: 16 / 9;
-  max-height: 78svh;
-}
-
-@media (max-width: 760px) {
-  .upright {
-    position: static;
-
-    img {
-      max-height: none;
-    }
-  }
-
-  .wide img {
-    aspect-ratio: 4 / 3;
   }
 }

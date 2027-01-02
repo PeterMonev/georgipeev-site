@@ -21,15 +21,13 @@ export function ConcertList({ lang }: { lang: Lang }) {
   const state = useConcerts(lang);
   usePageTitle(en ? "Concerts" : "Концерти", lang);
 
-  const concerts = state.status === "ready" ? state.concerts : [];
-  const [next, ...later] = concerts;
+  const [next, ...later] = state.status === "ready" ? state.concerts : [];
 
   return (
     <section>
       <PageHead
-        kicker={en ? "Live" : "На живо"}
         title={en ? "Concerts" : "Концерти"}
-        aside={concerts.length > 0 ? count(concerts.length, en) : undefined}
+        lede={en ? "Where to hear him live. Press a date for the place, the hour and the tickets." : "Къде да го чуете на живо. Натиснете дата за мястото, часа и билетите."}
       />
 
       {state.status === "loading" && <TicketOutline lang={lang} />}
@@ -43,20 +41,22 @@ export function ConcertList({ lang }: { lang: Lang }) {
       {next !== undefined && (
         <div className={styles.next}>
           <Reveal as="p" className="kicker">
-            {en ? "Next on stage" : "Следващото участие"}
+            {en ? "Next concert" : "Следващ концерт"}
           </Reveal>
           <Ticket concert={next} lang={lang} />
         </div>
       )}
 
-      {later.length > 0 && <ConcertRows concerts={later} lang={lang} />}
+      {later.length > 0 && (
+        <>
+          <Reveal as="p" className={`kicker ${styles.later}`}>
+            {en ? "After it" : "След него"}
+          </Reveal>
+          <ConcertRows concerts={later} lang={lang} />
+        </>
+      )}
 
       {state.status !== "loading" && <Invitation lang={lang} />}
     </section>
   );
-}
-
-function count(dates: number, en: boolean) {
-  if (en) return dates === 1 ? "1 date" : `${dates} dates`;
-  return dates === 1 ? "1 дата" : `${dates} дати`;
 }

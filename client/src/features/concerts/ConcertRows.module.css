@@ -1,210 +1,74 @@
-.months {
-  display: grid;
-  gap: clamp(36px, 6vw, 96px);
-}
-
-.month {
-  display: grid;
-  gap: clamp(10px, 2vw, 28px);
-
-  @media (min-width: 1000px) {
-    grid-template-columns: 1fr 3.4fr;
-  }
-}
-
-/* The month keeps the reader company while its dates go by. */
-.side {
-  align-self: start;
-
-  @media (min-width: 1000px) {
-    position: sticky;
-    top: calc(var(--header) + 28px);
-    padding-top: clamp(16px, 2vw, 30px);
-  }
-}
-
-.name {
-  font-size: var(--fs-6);
-  line-height: 1.1;
-
-  &::first-letter {
-    text-transform: uppercase;
-  }
-
-  span {
-    color: var(--muted);
-    font-size: 0.6em;
-    letter-spacing: 0;
-  }
-}
-
-.list {
-  list-style: none;
+.rows {
   margin: 0;
   padding: 0;
-}
-
-.line {
-  height: 1px;
-  background: linear-gradient(90deg, var(--line-2), var(--line) 70%, transparent);
+  list-style: none;
+  border-bottom: 1px solid var(--line);
 }
 
 .row {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(3.1em, auto) 1fr auto;
-  grid-template-areas: "when where go";
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr) auto;
   align-items: center;
-  column-gap: clamp(16px, 3vw, 48px);
-  padding: clamp(14px, 2vw, 30px) clamp(0px, 1.6vw, 24px);
+  gap: 8px clamp(24px, 4vw, 64px);
+  padding-block: clamp(20px, 2.2vw, 30px);
+  border-top: 1px solid var(--line);
+  transition: border-color var(--t-col);
 
-  /* Mist from the left, and a thin edge of light: the accent never becomes
-     the colour of anything, it only falls on it. */
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 6px clamp(-10px, -0.6vw, 0px);
-    border-radius: var(--r-sm);
-    opacity: 0;
-    transition:
-      opacity var(--t-mov),
-      transform var(--t-slow) var(--ez-out);
-  }
+  &:hover {
+    border-color: var(--accent);
 
-  &::before {
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--accent) 24%, transparent),
-      color-mix(in srgb, var(--pink) 13%, transparent) 34%,
-      color-mix(in srgb, var(--violet) 7%, transparent) 62%,
-      transparent
-    );
-    transform: scaleX(0.55);
-    transform-origin: 0 50%;
-  }
-
-  &::after {
-    border: 1px solid var(--line-2);
-  }
-
-  &:hover,
-  &:focus-visible {
-    &::before,
-    &::after {
-      opacity: 1;
-      transform: none;
-    }
-
-    .where,
-    .hour {
-      transform: translateX(clamp(6px, 0.9vw, 14px));
+    .go {
+      color: var(--text);
     }
 
     .arrow {
-      transform: translateX(6px);
+      translate: 5px 0;
     }
   }
 }
 
 .when {
-  grid-area: when;
-  display: flex;
-  align-items: center;
-  gap: clamp(10px, 1.4vw, 22px);
-}
-
-.day {
-  min-width: 1.22em;
-  font-family: var(--display);
-  font-size: clamp(64px, 10.4vw, 158px);
-  font-variant-numeric: lining-nums;
-  letter-spacing: -0.05em;
-  line-height: 0.86;
-}
-
-.hour {
   display: grid;
-  gap: 3px;
-  /* As wide as the longest day of the week, so that the places line up. */
-  min-width: 5.9em;
-  color: var(--dim);
-  font-size: var(--fs-2);
-  line-height: 1.3;
-  transition: transform var(--t-slow) var(--ez-out);
-
-  span {
-    color: var(--text);
-    font-family: var(--display);
-    font-size: var(--fs-5);
-    line-height: 1;
-  }
+  gap: 4px;
 }
 
-.where {
-  grid-area: where;
-  transition: transform var(--t-slow) var(--ez-out);
-
-  p {
-    margin: 8px 0 0;
-    color: var(--dim);
-    font-size: var(--fs-3);
-    line-height: 1.4;
-  }
-}
-
-/* In full, because under a concert it is an h4, which the site gives no face. */
+.day,
 .venue {
-  margin: 0;
   font-family: var(--display);
-  font-size: clamp(22px, 3vw, 42px);
-  font-weight: var(--w-reg);
-  letter-spacing: -0.018em;
-  line-height: 1.08;
+  font-size: var(--fs-5);
+  line-height: 1.2;
+}
+
+.small {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-2);
+}
+
+.when .small {
+  margin: 0;
 }
 
 .go {
-  grid-area: go;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   color: var(--dim);
-  font-family: var(--mono);
-  font-size: var(--fs-1);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: var(--fs-2);
+  transition: color var(--t-col);
 }
 
 .arrow {
-  font-family: var(--body);
-  font-size: var(--fs-5);
-  letter-spacing: 0;
-  transition: transform var(--t-slow) var(--ez-out);
+  font-size: 20px;
+  transition: translate var(--t-mov) var(--ez);
 }
 
-/* The day and the hour on one line, the place under them: nothing has to be
-   squeezed into what a large numeral leaves of a phone. */
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .row {
-    grid-template:
-      "when go" auto
-      "where where" auto / 1fr auto;
-    row-gap: 12px;
-    padding-inline: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .venue {
-    font-size: clamp(24px, 7vw, 34px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .row,
-  .row *,
-  .row::before {
-    transition-property: opacity;
-    transform: none !important;
+  .when {
+    grid-column: 1 / -1;
   }
 }

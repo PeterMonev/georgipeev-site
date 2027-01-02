@@ -8,12 +8,11 @@ import { occasionOf, type Values } from "./enquiry";
 import styles from "./YourTicket.module.css";
 
 /**
- * The evening being asked about, printed on a ticket while it is written.
+ * The evening that was asked about, printed on a ticket with its stub torn off.
  *
- * Only an echo of the form, so a screen reader is not told about it: it would
- * hear every answer twice. Sending tears the stub off.
+ * Only an echo of the form, so a screen reader is not told about it.
  */
-export function YourTicket({ values, lang, sent }: { values: Values; lang: Lang; sent: boolean }) {
+export function YourTicket({ values, lang }: { values: Values; lang: Lang }) {
   const en = lang === "en";
   // No day yet while nothing is written, and while the year is half typed.
   const day = fromSofiaLocal(`${values.eventDate}T00:00`);
@@ -25,7 +24,7 @@ export function YourTicket({ values, lang, sent }: { values: Values; lang: Lang;
     <div aria-hidden="true">
       <TicketCard
         shape="tall"
-        torn={sent}
+        torn
         body={{
           print: (
             <div className={print.body}>
@@ -37,8 +36,7 @@ export function YourTicket({ values, lang, sent }: { values: Values; lang: Lang;
               {when === null ? (
                 <p className={styles.soon}>{en ? "Date to be agreed" : "Дата по уговорка"}</p>
               ) : (
-                // Keyed by the date, so that a new one is printed anew.
-                <p key={values.eventDate} className={`${print.when} ${styles.stamp}`}>
+                <p className={print.when}>
                   <span className={print.day}>{when.day}</span>
                   <span className={print.month}>
                     {when.month} <span className={print.year}>{when.year}</span>
@@ -48,7 +46,7 @@ export function YourTicket({ values, lang, sent }: { values: Values; lang: Lang;
               )}
 
               <div style={{ "--venue": occasion.length > 14 ? 0.88 : occasion.length > 12 ? 0.98 : 1.14 } as CSSProperties}>
-                <p key={occasion} className={`${print.venue} ${styles.occasion} ${styles.stamp}`}>
+                <p className={`${print.venue} ${styles.occasion}`}>
                   {occasion}
                 </p>
                 <p className={`${print.city} ${styles.name}`}>
@@ -58,7 +56,7 @@ export function YourTicket({ values, lang, sent }: { values: Values; lang: Lang;
             </div>
           ),
         }}
-        stub={{ print: <p className={print.admit}>{sent ? (en ? "Sent" : "Изпратено") : en ? "Draft" : "Чернова"}</p> }}
+        stub={{ print: <p className={print.admit}>{en ? "Sent" : "Изпратено"}</p> }}
       />
     </div>
   );

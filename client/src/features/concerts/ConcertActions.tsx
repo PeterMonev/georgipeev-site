@@ -20,7 +20,7 @@ export function ConcertActions({ concert, over, lang }: { concert: ConcertDetail
       {over && <p className={styles.over}>{en ? "This concert has been." : "Този концерт вече е бил."}</p>}
 
       {!over && concert.ticketUrl && (
-        <a href={concert.ticketUrl} target="_blank" rel="noopener noreferrer" className={`btn ${styles.main}`}>
+        <a href={concert.ticketUrl} target="_blank" rel="noopener noreferrer" className={`btn btn-main ${styles.main}`}>
           {en ? "Tickets" : "Билети"}
           {/* It leaves the site; saying so is kinder than letting a new tab
               appear without warning. */}

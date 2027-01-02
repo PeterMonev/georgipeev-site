@@ -1,6 +1,11 @@
 .next {
   display: grid;
-  gap: clamp(18px, 2.4vw, 34px);
+  gap: 24px;
   /* The shadow of the card needs air under it. */
-  margin-bottom: clamp(56px, 9vw, 140px);
+  margin-bottom: clamp(56px, 6vw, 88px);
+}
+
+/* Said twice over the .kicker it is, which has no margins. */
+p.later {
+  margin-bottom: 20px;
 }

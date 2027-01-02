@@ -43,7 +43,7 @@ export function ConcertPage({ lang }: { lang: Lang }) {
 
   const back = (
     <Link to="/concerts" className={styles.back}>
-      <span aria-hidden="true">←</span> {en ? "All dates" : "Всички участия"}
+      <span aria-hidden="true">←</span> {en ? "All concerts" : "Всички концерти"}
     </Link>
   );
 

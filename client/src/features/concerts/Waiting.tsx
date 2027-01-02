@@ -39,7 +39,7 @@ export function Trouble({ what, lang }: { what: string; lang: Lang }) {
       {/* The whole page again and not only the request: whatever else did not
           arrive comes with it. */}
       <button type="button" className="btn" onClick={() => window.location.reload()}>
-        {en ? "Try again" : "Опитай пак"}
+        {en ? "Try again" : "Опитайте пак"}
       </button>
     </div>
   );

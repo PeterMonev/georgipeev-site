@@ -70,7 +70,7 @@
   }
 
   & span {
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: var(--fs-1);
     letter-spacing: 0.24em;
     /* The space after the last letter would push the word off the centre. */

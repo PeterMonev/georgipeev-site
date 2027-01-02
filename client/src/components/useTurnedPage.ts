@@ -9,9 +9,6 @@ const places = new Map<string, number>();
 /** Where the place is kept when the page itself is loaded again. */
 const KEPT = "gp.place";
 
-/** Where the last press was: a new page opens out of the link that led to it. */
-let press = { x: 0.5, y: 0.5 };
-
 /** The turn in progress, if there is one. */
 let turning: ViewTransition | null = null;
 
@@ -19,9 +16,8 @@ let turning: ViewTransition | null = null;
  * The address whose page should be on the screen.
  *
  * It lags a moment behind the real one. In that moment the browser takes a
- * picture of the page being left, and the new one opens over it as a growing
- * circle -- the same way the photograph comes out of the record's label on
- * the home page. How it looks is in global.css, under "turning the page".
+ * picture of the page being left, and the new one comes up through it. How it
+ * looks is in global.css, under "turning the page".
  *
  * It also takes over from the browser the remembering of scroll positions: a
  * new page begins at its top, and going back returns to where one was, which
@@ -37,9 +33,6 @@ export function useTurnedPage(): Location {
   useEffect(() => {
     window.history.scrollRestoration = "manual";
 
-    const remember = (event: PointerEvent) => {
-      press = { x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight };
-    };
     const keep = () => {
       try {
         sessionStorage.setItem(KEPT, JSON.stringify({ href: window.location.href, y: window.scrollY }));
@@ -47,12 +40,8 @@ export function useTurnedPage(): Location {
         // A browser that stores nothing begins at the top, as it always has.
       }
     };
-    window.addEventListener("pointerdown", remember, { passive: true });
     window.addEventListener("pagehide", keep);
-    return () => {
-      window.removeEventListener("pointerdown", remember);
-      window.removeEventListener("pagehide", keep);
-    };
+    return () => window.removeEventListener("pagehide", keep);
   }, []);
 
   useEffect(() => {
@@ -102,8 +91,6 @@ export function useTurnedPage(): Location {
     }
 
     const root = document.documentElement;
-    root.style.setProperty("--press-x", `${press.x * 100}%`);
-    root.style.setProperty("--press-y", `${press.y * 100}%`);
     root.dataset.turning = "";
     const transition = document.startViewTransition(turn);
     turning = transition;

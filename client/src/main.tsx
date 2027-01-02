@@ -7,7 +7,6 @@ import App from "./App";
 // alphabet, and the browser fetches only the ones the page has letters from.
 import "@fontsource/prata";
 import "@fontsource-variable/golos-text";
-import "@fontsource-variable/jetbrains-mono";
 import "./styles/global.css";
 
 // The admin arrives in pieces, and after a deployment the pieces an open page

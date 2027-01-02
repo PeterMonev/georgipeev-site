@@ -25,7 +25,7 @@ export function Story({ story, lang }: { story: NewsDetail; lang: Lang }) {
         <span className={styles.read} aria-hidden="true" />
 
         <header className={styles.head}>
-          <Reveal className={styles.over}>
+          <Reveal>
             <Link to="/news" className={styles.back}>
               <Arrow className={styles.backward} />
               {en ? "All news" : "Всички новини"}

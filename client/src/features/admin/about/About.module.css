@@ -28,10 +28,51 @@
   color: color-mix(in srgb, var(--accent) 74%, var(--text));
 }
 
-/* The beginning is enough to see how it reads. */
-.bio {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 14;
+/* The whole of it, in a window of its own to scroll through. */
+.told {
+  max-height: 460px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  color: var(--dim);
+  font-size: var(--fs-2);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  & dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin: 16px 0 0;
+  }
+
+  & dt {
+    color: var(--muted);
+    font-size: var(--fs-1);
+  }
+
+  & dd {
+    margin: 0;
+    color: var(--text);
+  }
+
+  & section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  & h3 {
+    font-family: var(--display);
+    font-size: var(--fs-4);
+    font-weight: var(--w-reg);
+  }
+
+  & section p {
+    margin: 8px 0 0;
+  }
+
+  & b {
+    color: var(--text);
+    font-weight: var(--w-med);
+  }
 }

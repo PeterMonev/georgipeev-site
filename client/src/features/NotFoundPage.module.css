@@ -34,7 +34,7 @@
 
 .picture {
   overflow: hidden;
-  border-radius: var(--r-lg);
+  border-radius: var(--r);
   box-shadow: 0 50px 120px -50px rgba(0, 0, 0, 0.9);
 
   img {

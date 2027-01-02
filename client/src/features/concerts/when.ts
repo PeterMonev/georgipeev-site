@@ -1,4 +1,4 @@
-import type { ConcertListItem, Lang } from "../../api/types";
+import type { Lang } from "../../api/types";
 import { toSofiaLocal } from "../../lib/sofiaTime";
 
 const zone = "Europe/Sofia";
@@ -54,19 +54,4 @@ export function countdown(iso: string, now: number, lang: Lang): { large: string
     small: en ? "days" : "дни",
     said: en ? `In ${days} days` : `След ${days} дни`,
   };
-}
-
-/** Concerts under the month they are in. They arrive sorted, and stay so. */
-export function byMonth(concerts: ConcertListItem[]): { key: string; concerts: ConcertListItem[] }[] {
-  const months: { key: string; concerts: ConcertListItem[] }[] = [];
-
-  for (const concert of concerts) {
-    const key = toSofiaLocal(concert.startsAt).slice(0, 7);
-    const last = months.at(-1);
-
-    if (last?.key === key) last.concerts.push(concert);
-    else months.push({ key, concerts: [concert] });
-  }
-
-  return months;
 }

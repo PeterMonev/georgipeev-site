@@ -36,7 +36,7 @@ export function Failure({ children, lang }: { children: string; lang: Lang }) {
       <Notice
         actions={
           <button type="button" className="btn" onClick={() => window.location.reload()}>
-            {lang === "en" ? "Try again" : "Опитай пак"}
+            {lang === "en" ? "Try again" : "Опитайте пак"}
           </button>
         }
       >

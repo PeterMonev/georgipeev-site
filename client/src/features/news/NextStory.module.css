@@ -1,43 +1,14 @@
 .next {
-  position: relative;
   display: grid;
   gap: clamp(12px, 1.6vw, 22px);
   margin-top: clamp(40px, 7vw, 110px);
   padding-block: clamp(22px, 3.4vw, 52px);
   border-block: 1px solid var(--line);
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 calc(var(--pad) * -1);
-    opacity: 0;
-    translate: -3% 0;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in srgb, var(--accent) 20%, transparent) 9%,
-      color-mix(in srgb, var(--violet) 7%, transparent) 46%,
-      transparent 80%
-    );
-    transition:
-      opacity var(--t-mov),
-      translate var(--t-slow) var(--ez-out);
-  }
-
-  > * {
-    position: relative;
-  }
+  transition: border-color var(--t-col);
 
   &:hover,
   &:focus-visible {
-    &::before {
-      opacity: 1;
-      translate: 0 0;
-    }
-
-    .title {
-      translate: clamp(6px, 1vw, 16px) 0;
-    }
+    border-color: var(--accent);
 
     .arrow {
       translate: 0.35em 0;
@@ -54,7 +25,6 @@
   letter-spacing: -0.018em;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  transition: translate var(--t-mov) var(--ez);
 }
 
 .foot {
@@ -71,8 +41,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .next::before,
-  .title,
   .arrow {
     transition: none;
   }

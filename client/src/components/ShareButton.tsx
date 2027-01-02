@@ -33,7 +33,7 @@ export function ShareButton({ title, lang }: { title: string; lang: Lang }) {
   return (
     <>
       <button type="button" className="btn" onClick={onClick}>
-        {outcome === null ? (en ? "Share" : "Сподели") : words[outcome]}
+        {outcome === null ? (en ? "Share" : "Споделете") : words[outcome]}
       </button>
       {/* A button that changes its name is not announced by itself. */}
       <span role="status" className="unseen">

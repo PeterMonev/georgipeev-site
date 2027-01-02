@@ -1,0 +1,64 @@
+/* The same three columns as the concerts: see ConcertRows.module.css. */
+.stories {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.story {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr) auto;
+  align-items: baseline;
+  gap: 10px clamp(24px, 4vw, 64px);
+  padding-block: clamp(26px, 3vw, 42px);
+  border-top: 1px solid var(--line);
+  transition: border-color var(--t-col);
+
+  time {
+    color: var(--muted);
+    font-size: var(--fs-2);
+  }
+
+  h2 {
+    font-size: var(--fs-6);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 60ch;
+    margin: 12px 0 0;
+    color: var(--dim);
+  }
+
+  &:hover {
+    border-color: var(--accent);
+
+    .go {
+      color: var(--text);
+    }
+
+    .arrow {
+      translate: 5px 0;
+    }
+  }
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--dim);
+  font-size: var(--fs-2);
+  transition: color var(--t-col);
+}
+
+.arrow {
+  font-size: 20px;
+  transition: translate var(--t-mov) var(--ez);
+}

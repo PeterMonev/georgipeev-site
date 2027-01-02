@@ -18,7 +18,7 @@ export function NotFoundPage({ lang }: { lang: Lang }) {
 
   return (
     <section className={styles.page}>
-      <div className={styles.words}>
+      <div>
         <p className="kicker">404 · {en ? "Page not found" : "Страницата я няма"}</p>
         <Title className={styles.title}>{en ? "Nothing is recorded here" : "Тук няма запис"}</Title>
         <Reveal index={2}>

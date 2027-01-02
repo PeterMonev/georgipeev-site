@@ -36,7 +36,7 @@ describe("the score", () => {
   it("has one thing said at a time", () => {
     expect(SCORE.name[1]).toBeLessThan(SCORE.words[0]);
     expect(SCORE.wordsGone[1]).toBeLessThan(SCORE.photo[0]);
-    expect(SCORE.photo[1]).toBeLessThan(SCORE.next[0]);
+    expect(SCORE.photo[1]).toBeLessThan(SCORE.last[0]);
     expect(within([0.2, 0.4], 0.1)).toBe(0);
     expect(within([0.2, 0.4], 0.5)).toBe(1);
   });

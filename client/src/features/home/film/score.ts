@@ -15,8 +15,8 @@ export const SCORE = {
   wordsGone: [0.53, 0.6],
   /** The label turns into a photograph. */
   photo: [0.695, 0.765],
-  /** The next concert, over the photograph. */
-  next: [0.87, 0.95],
+  /** What is said over the photograph, before the page goes on. */
+  last: [0.86, 0.93],
 } as const;
 
 /** Scroll against film: where they part is where the camera lingers. */

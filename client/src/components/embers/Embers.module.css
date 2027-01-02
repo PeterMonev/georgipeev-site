@@ -1,0 +1,26 @@
+.page,
+.stage {
+  pointer-events: none;
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* As high as the window and taking up no room: what comes after it begins
+   where it does. Behind the words, and in front of nothing but the dark. */
+.page {
+  position: sticky;
+  top: 0;
+  z-index: -1;
+  height: 100lvh;
+  margin-bottom: -100lvh;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}

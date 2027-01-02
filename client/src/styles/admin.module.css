@@ -284,7 +284,7 @@
   & span {
     margin-top: 5px;
     color: var(--muted);
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: var(--fs-0);
     letter-spacing: 0.12em;
     text-transform: uppercase;

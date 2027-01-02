@@ -73,7 +73,7 @@
     display: block;
     margin-bottom: 8px;
     color: var(--muted);
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: var(--fs-0);
     letter-spacing: 0.14em;
     text-transform: uppercase;

@@ -1,34 +1,16 @@
-/*
- * The shelf. Two records side by side where there is room for two, the second
- * standing a little lower than the first: a shelf somebody uses, not a table.
- */
+/* The shelf: every sleeve of one size, standing in even rows. */
 .shelf {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(44px, 7vw, 104px) clamp(28px, 4vw, 64px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: clamp(28px, 3.4vw, 52px) clamp(24px, 3vw, 44px);
+  /* Above a sleeve there is room for its record to come out, and the top of the
+     page can share it. */
+  margin: clamp(-52px, -3.6vw, -16px) 0 0;
+  padding: 0;
+  list-style: none;
 
-  /* A single record gets the room of a single record, not of a poster. */
-  & > * {
-    width: 100%;
-    max-width: 760px;
-  }
-
-  @media (min-width: 1000px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1000px) {
-  .shelf > :nth-child(even) {
-    margin-top: clamp(40px, 7vw, 112px);
-  }
-
-  /* The margin belongs to the step between neighbours. Without this, it would
-     be added again under every row and the left column would fall behind. */
-  .shelf > :nth-child(odd):not(:first-child) {
-    margin-top: calc(clamp(40px, 7vw, 112px) * -0.4);
+  @media (max-width: 700px) {
+    gap: 8px;
+    margin-top: -44px;
   }
 }

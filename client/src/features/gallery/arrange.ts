@@ -3,50 +3,45 @@ import type { PhotoItem } from "../../api/types";
 /** One photograph on the wall, and its place in the whole exhibition. */
 export type Hung = { photo: PhotoItem; index: number; ratio: number };
 
-/**
- * One row. sum is how many times wider than tall the row is when its pictures
- * stand side by side at the same height, which is all the stylesheet needs to
- * know to size it.
- */
-export type Row = { photos: Hung[]; sum: number; lean: "left" | "right" };
+/** sum is how many times wider than tall the row is, all of it together. */
+export type Row = { photos: Hung[]; sum: number };
+
+/** How many times wider than tall a row should be: the smaller, the larger the pictures. */
+export const WIDE = 4;
+export const NARROW = 1.5;
 
 /**
- * A way of hanging.
+ * Hangs the photographs in rows that all reach from one edge to the other, in
+ * the order Georgi put them in and with nothing cut off any of them.
  *
- * rhythm is how much goes next to each other, row after row, in the same unit
- * as sum: 1.5 is one ordinary photograph with a wall to itself, 4.4 is three
- * of them. The order matters more than the numbers: loud, quiet, loud. most is
- * how many may share a row at all, whatever their shape.
+ * A row as wide as the page is as tall as its pictures make it, so the question
+ * is only where one row ends and the next begins. Filling them one by one
+ * leaves whatever remains for the last, which then is a single enormous
+ * picture or a strip of stamps. So every way of dividing them is weighed, and
+ * the one is taken whose rows are all closest to the height wanted.
  */
-export type Hanging = { rhythm: number[]; most: number };
+export function arrange(photos: readonly PhotoItem[], wanted: number): Row[] {
+  const hung = photos.map((photo, index) => ({ photo, index, ratio: photo.width / photo.height }));
+  // best[n]: the cheapest way to hang the first n, and where its last row begins.
+  const best = [{ cost: 0, from: 0 }];
 
-export const WIDE: Hanging = { rhythm: [1.5, 3, 1.5, 4.4, 2.3], most: 4 };
-/** On a phone most pictures get the whole width, and two upright ones share it. */
-export const NARROW: Hanging = { rhythm: [1.5], most: 2 };
+  for (let end = 1; end <= hung.length; end++) {
+    let sum = 0;
+    best[end] = { cost: Infinity, from: end - 1 };
 
-/**
- * Hangs the photographs, in the order Georgi put them in.
- *
- * Nothing is cropped and nothing is moved: a row simply takes photographs for
- * as long as the next one brings it closer to the width it is meant to have.
- * That is why it works for one picture and for sixty, upright or not. A row
- * left short at the end stays short, as the last wall of any exhibition does.
- */
-export function arrange(photos: PhotoItem[], { rhythm, most }: Hanging): Row[] {
-  const rows: Row[] = [];
-
-  photos.forEach((photo, index) => {
-    const ratio = photo.width / photo.height;
-    const row = rows.at(-1);
-    const target = rhythm[(rows.length - 1) % rhythm.length];
-
-    if (row !== undefined && row.photos.length < most && Math.abs(row.sum + ratio - target) < Math.abs(row.sum - target)) {
-      row.photos.push({ photo, index, ratio });
-      row.sum += ratio;
-    } else {
-      rows.push({ photos: [{ photo, index, ratio }], sum: ratio, lean: rows.length % 4 < 2 ? "left" : "right" });
+    for (let from = end - 1; from >= 0; from--) {
+      sum += hung[from].ratio;
+      // Twice as tall is as bad as half as tall, which is what a logarithm says.
+      const cost = best[from].cost + Math.log(sum / wanted) ** 2;
+      if (cost < best[end].cost) best[end] = { cost, from };
+      if (sum > wanted * 3) break;
     }
-  });
+  }
 
+  const rows: Row[] = [];
+  for (let end = hung.length; end > 0; end = best[end].from) {
+    const row = hung.slice(best[end].from, end);
+    rows.unshift({ photos: row, sum: row.reduce((sum, { ratio }) => sum + ratio, 0) });
+  }
   return rows;
 }

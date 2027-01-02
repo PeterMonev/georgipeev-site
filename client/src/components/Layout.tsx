@@ -4,19 +4,21 @@ import type { Lang } from "../api/types";
 import { Links } from "../features/about/Links";
 import { useAboutData } from "../features/about/useAboutData";
 import { useAuth } from "../features/auth/useAuth";
-import { Cursor } from "./Cursor";
+import { Embers } from "./embers/Embers";
 import styles from "./Layout.module.css";
 import { ToTop } from "./ToTop";
 
-/** The public pages, in the order a visitor is likely to want them. */
+/** The public pages: who he is, where he sings, and what there is to hear and see. */
 const PAGES = [
+  { to: "/about", bg: "За мен", en: "About" },
   { to: "/concerts", bg: "Концерти", en: "Concerts" },
   { to: "/songs", bg: "Песни", en: "Songs" },
   { to: "/gallery", bg: "Галерия", en: "Gallery" },
   { to: "/news", bg: "Новини", en: "News" },
-  { to: "/about", bg: "За мен", en: "About" },
-  { to: "/contact", bg: "Запитване", en: "Booking" },
 ] as const;
+
+/** Apart from the others, because it is not something to read but to do. */
+const BOOKING = { to: "/contact", bg: "Запитване", en: "Booking" } as const;
 
 /**
  * The frame every page sits in: brand, navigation, language switch, and the
@@ -38,15 +40,12 @@ export function Layout({
 }) {
   const { state } = useAuth();
   const about = useAboutData();
-  // The about page carries the links in its own text; repeating them a few
-  // centimetres lower would read as a mistake rather than as a second chance.
   const location = useLocation();
-  const linksBelong = path !== "/about";
   // The home page begins with a film that fills the screen, so it gets the
   // whole width, and the header lies over it.
   const home = path === "/";
   // The admin is Georgi's desk. It brings a menu of its own, and wants neither
-  // the public one, nor the footer, nor a record for a pointer.
+  // the public one nor the footer.
   const desk = path.startsWith("/admin");
 
   // On a phone the links live behind a button. What is kept is where the menu
@@ -129,6 +128,9 @@ export function Layout({
                 {en ? "Admin" : "Админ"}
               </NavLink>
             )}
+            <NavLink to={BOOKING.to} className={styles.booking} style={{ "--i": PAGES.length + 1 } as CSSProperties}>
+              {BOOKING[lang]}
+            </NavLink>
           </nav>}
 
           <div className={styles.lang} role="group" aria-label={en ? "Language" : "Език"}>
@@ -154,6 +156,9 @@ export function Layout({
         </div>
       </header>
 
+      {/* The home page has its own, because there it begins with a stage. */}
+      {!desk && !home && <div className={styles.air}><Embers over="page" /></div>}
+
       {/* Focused by the page transition, so that a screen reader starts reading
           the new page; it cannot be reached with the keyboard itself. */}
       <main id="main" tabIndex={-1} className={`${styles.main} ${home ? styles.bleed : ""} ${desk ? styles.desk : ""}`}>
@@ -161,16 +166,19 @@ export function Layout({
       </main>
 
       {!desk && <ToTop lang={lang} />}
-      {!desk && <Cursor />}
 
       <footer className={styles.footer} hidden={desk}>
         <div className={styles.end}>
-          <Link to="/" className={styles.signature}>
-            {en ? "Georgi Peev" : "Георги Пеев"}
-          </Link>
+          <div className={styles.who}>
+            <Link to="/" className={styles.signature}>
+              {en ? "Georgi Peev" : "Георги Пеев"}
+            </Link>
+            <p>{en ? "Pop and rock singer, actor and musician" : "Поп и рок певец, актьор и музикант"}</p>
+          </div>
 
-          <nav className={styles.index} aria-label={en ? "All pages" : "Всички страници"}>
-            {PAGES.map((page) => (
+          <nav className={styles.column} aria-labelledby="foot-pages">
+            <h2 id="foot-pages">{en ? "Pages" : "Страници"}</h2>
+            {[...PAGES, BOOKING].map((page) => (
               <Link key={page.to} to={page.to}>
                 {page[lang]}
               </Link>
@@ -178,12 +186,11 @@ export function Layout({
           </nav>
 
           {/* Where to listen, on every page. Absent until Georgi has set one. */}
-          {about.status === "ready" && linksBelong && (
-            <Links
-              links={about.about.links}
-              lang={lang}
-              label={en ? "Listen and follow" : "Слушай и следвай"}
-            />
+          {about.status === "ready" && about.about.links.length > 0 && (
+            <div className={styles.column}>
+              <h2 id="foot-links">{en ? "Follow" : "Следвайте"}</h2>
+              <Links links={about.about.links} labelledBy="foot-links" />
+            </div>
           )}
 
           <div className={styles.print}>

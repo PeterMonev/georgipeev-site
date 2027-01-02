@@ -1,0 +1,82 @@
+.field {
+  min-width: 0;
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--dim);
+    font-size: var(--fs-2);
+  }
+
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    /* A date field has a width of its own on an iPhone and would stick out. */
+    min-width: 0;
+    min-height: 52px;
+    padding: 12px 16px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    /* Under sixteen pixels an iPhone would magnify the page to write in it. */
+    font-size: max(16px, var(--fs-3));
+    line-height: 1.5;
+    outline: none;
+    /* Reached by the focus, it stops clear of the header with its label in sight. */
+    scroll-margin-top: calc(var(--header) + 60px);
+    transition: border-color var(--t-col);
+
+    &::placeholder {
+      color: color-mix(in srgb, var(--muted) 70%, transparent);
+    }
+
+    &:hover {
+      border-color: var(--brd-2);
+    }
+
+    &:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+  }
+
+  textarea {
+    min-height: 8.5em;
+    /* Grows with what is written, where the browser knows how. */
+    field-sizing: content;
+    resize: vertical;
+
+    @supports (field-sizing: content) {
+      resize: none;
+    }
+  }
+
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  &[data-wrong] input,
+  &[data-wrong] textarea {
+    border-color: var(--danger);
+    box-shadow: none;
+  }
+}
+
+.problem,
+.hint {
+  margin: 8px 0 0;
+  font-size: var(--fs-2);
+  line-height: 1.4;
+}
+
+.problem {
+  color: var(--danger);
+}
+
+.hint {
+  color: var(--muted);
+}
