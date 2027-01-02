@@ -1,3 +1,5 @@
+import type { Unpacked } from "./reel";
+
 /**
  * The wall the film is shown on: a canvas, drawn by the graphics card.
  *
@@ -82,7 +84,7 @@ void main() {
 
 export type Screen = {
   /** Hands a picture to the card. */
-  hang: (bitmap: ImageBitmap) => Picture;
+  hang: (picture: Unpacked) => Picture;
   take: (picture: Picture) => void;
   /** The map of the movement, without which pictures only follow each other. */
   learn: (map: ImageBitmap) => void;
@@ -120,11 +122,11 @@ export function createScreen(canvas: HTMLCanvasElement, width: number, height: n
 
   let map: Picture | null = null;
 
-  function hang(bitmap: ImageBitmap): Picture {
+  function hang(unpacked: Unpacked): Picture {
     const picture = gl!.createTexture();
     gl!.activeTexture(gl!.TEXTURE0);
     gl!.bindTexture(gl!.TEXTURE_2D, picture);
-    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, bitmap);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, unpacked);
     for (const side of [gl!.TEXTURE_WRAP_S, gl!.TEXTURE_WRAP_T]) gl!.texParameteri(gl!.TEXTURE_2D, side, gl!.CLAMP_TO_EDGE);
     for (const way of [gl!.TEXTURE_MIN_FILTER, gl!.TEXTURE_MAG_FILTER]) gl!.texParameteri(gl!.TEXTURE_2D, way, gl!.LINEAR);
     return picture;
