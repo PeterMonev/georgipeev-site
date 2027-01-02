@@ -19,6 +19,12 @@ page into the HTML, so search engines and link previews see them without
 running any JavaScript. The picture beside a shared link to a concert is its
 ticket, which the server prints for each one: see `TicketPicture.cs`.
 
+An empty site does not start out empty: the first time the server runs against
+a database without a biography it writes in his, in both languages, and the
+songs that are out. The words are in `GeorgiPeev.Web/Data/FirstWords`. From
+then on they belong to the admin area, and nothing written there is touched.
+Set `FirstWords` to `false` to start with nothing.
+
 Photographs go to Cloudflare R2 on the server and to a local folder during
 development.
 
