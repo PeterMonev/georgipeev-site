@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Lang } from "../../api/types";
 import { PageHead } from "../../components/PageHead";
+import { Flutes } from "../../components/things/Flutes";
 import { Reveal } from "../../components/Reveal";
 import { Title } from "../../components/Title";
 import { usePageTitle } from "../../lib/usePageTitle";
@@ -53,6 +54,7 @@ export function ContactPage({ lang }: { lang: Lang }) {
           title={t("site.contact")}
           lede={t("contact.intro")}
         />
+        <div className={styles.table}>
         {photo !== undefined && (
           <Reveal how="open" className={styles.photo}>
             <img
@@ -65,6 +67,10 @@ export function ContactPage({ lang }: { lang: Lang }) {
             />
           </Reveal>
         )}
+          <Reveal index={3} className={styles.flutes}>
+            <Flutes sizes="(max-width: 959px) 46vw, 360px" />
+          </Reveal>
+        </div>
       </div>
 
       <EnquiryForm

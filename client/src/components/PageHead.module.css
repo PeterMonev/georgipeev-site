@@ -12,3 +12,63 @@
   color: var(--dim);
   font-size: var(--fs-4);
 }
+
+/*
+ * The words on the left and the thing on the right, standing on the same line.
+ * Its picture has dark air around it for the light to fade into, so the box is
+ * larger than what is seen and reaches past the edges given to it.
+ */
+.withThing {
+  display: grid;
+  /* On a phone the title takes what it needs and the thing has the rest. */
+  grid-template-columns: auto minmax(0, 300px);
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: clamp(20px, 3vw, 40px);
+
+  .lede {
+    grid-column: 1 / -1;
+    /* However long it is, it takes no room from the thing. */
+    contain: inline-size;
+  }
+
+  .thing {
+    grid-area: 1 / 2;
+    margin: -8px calc(var(--pad) * -1) -4px -6px;
+  }
+
+  @media (min-width: 860px) {
+    grid-template:
+      "title thing" 1fr
+      "lede thing" 1fr / minmax(0, 1fr) clamp(420px, 47vw, 680px);
+
+    h1 {
+      align-self: end;
+    }
+
+    .lede {
+      grid-column: auto;
+      align-self: start;
+      contain: none;
+    }
+
+    .thing {
+      grid-area: thing;
+      margin: -46px -34px -26px 0;
+    }
+  }
+}
+
+/* The lamp over it comes up. */
+@media (prefers-reduced-motion: no-preference) {
+  .thing {
+    animation: lit 1.6s var(--ez-out) 0.15s backwards;
+  }
+}
+
+@keyframes lit {
+  from {
+    opacity: 0;
+    translate: 26px 0;
+  }
+}

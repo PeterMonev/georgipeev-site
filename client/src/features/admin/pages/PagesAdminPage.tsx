@@ -1,3 +1,4 @@
+import { Thing } from "../../../components/things/Thing";
 import { use, useCallback, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { listAdminPhotos } from "../../../api/adminPhotos";
@@ -52,7 +53,7 @@ export function PagesAdminPage({ lang }: { lang: Lang }) {
 
   return (
     <section>
-      <PageHead title={en ? "Pages" : "Страници"}>
+      <PageHead title={en ? "Pages" : "Страници"} thing={<Thing name="quill" sizes="340px" />}>
         {at !== undefined && (
           <a href={at} target="_blank" rel="noopener" className="btn btn-quiet">
             <Icon name="out" size={16} />

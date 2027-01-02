@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { Lang } from "../../api/types";
 import { PageHead } from "../../components/PageHead";
+import { Horn } from "../../components/things/Horn";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { Failure, Notice } from "../../components/Notice";
 import { Stories } from "./Stories";
@@ -19,6 +20,7 @@ export function NewsList({ lang }: { lang: Lang }) {
       <PageHead
         title={t("site.news")}
         lede={t("news.intro")}
+        thing={<Horn />}
       />
 
       {state.status === "loading" && <Waiting lang={lang} />}

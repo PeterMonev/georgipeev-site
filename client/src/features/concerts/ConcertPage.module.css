@@ -51,8 +51,8 @@
   @media (min-width: 1000px) {
     grid-template:
       "when actions" auto
-      "venue venue" auto
-      "place place" auto / minmax(0, 1fr) auto;
+      "venue opera" auto
+      "place opera" 1fr / minmax(0, 1fr) auto;
   }
   padding-block: clamp(20px, 3.4vw, 54px) clamp(24px, 4vw, 60px);
 
@@ -149,7 +149,20 @@
   @media (min-width: 1000px) {
     grid-area: actions;
     align-self: end;
+    justify-self: end;
     margin: 0;
+  }
+}
+
+/* Somebody has put the theatre glasses down beside the programme. */
+.opera {
+  width: min(70vw, 380px);
+  margin: 12px auto -28px;
+
+  @media (min-width: 1000px) {
+    grid-area: opera;
+    width: clamp(400px, 38vw, 540px);
+    margin: -8px -36px -70px 0;
   }
 }
 

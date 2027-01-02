@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useLocation } from "react-router";
 import type { Lang } from "../../api/types";
 import { PageHead } from "../../components/PageHead";
+import { Thing } from "../../components/things/Thing";
 import { usePageTitle } from "../../lib/usePageTitle";
 import styles from "./Gallery.module.css";
 import { Lightbox } from "./Lightbox";
@@ -66,6 +67,7 @@ export function GalleryPage({ lang }: { lang: Lang }) {
       <PageHead
         title={t("site.gallery")}
         lede={t("gallery.intro")}
+        thing={<Thing name="lens" sizes="(max-width: 860px) 52vw, 680px" />}
       />
 
       {state.status === "loading" && (

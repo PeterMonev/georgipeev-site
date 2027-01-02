@@ -1,3 +1,4 @@
+import { HisMirror } from "../DressingRoom";
 import { use, useRef, useState } from "react";
 import { getAdminAbout, saveAbout } from "../../../api/adminAbout";
 import type { FieldErrors } from "../../../api/client";
@@ -55,7 +56,7 @@ export function AboutAdminPage({ lang }: { lang: Lang }) {
 
   return (
     <section>
-      <PageHead title={en ? "About and links" : "За мен и връзки"}>
+      <PageHead title={en ? "About and links" : "За мен и връзки"} thing={<HisMirror lang={lang} />}>
         <a href="/about" target="_blank" rel="noopener" className="btn btn-quiet">
           <Icon name="out" size={16} />
           {en ? "On the site" : "На сайта"}

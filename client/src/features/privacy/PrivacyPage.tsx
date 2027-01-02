@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { Lang } from "../../api/types";
 import { Reveal } from "../../components/Reveal";
 import { RichText } from "../../components/RichText";
+import { Thing } from "../../components/things/Thing";
 import { Title } from "../../components/Title";
 import { readSections } from "../../lib/richText";
 import { usePageTitle } from "../../lib/usePageTitle";
@@ -31,6 +32,7 @@ export function PrivacyPage({ lang }: { lang: Lang }) {
         <Reveal as="p" index={2} className={styles.lede}>
           {t("privacy.intro")}
         </Reveal>
+        <Thing name="key" sizes="(max-width: 860px) 50vw, 560px" className={styles.key} />
       </header>
 
       <div className={styles.columns}>

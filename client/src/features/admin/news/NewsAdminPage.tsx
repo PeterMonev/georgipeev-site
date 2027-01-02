@@ -1,3 +1,4 @@
+import { Thing } from "../../../components/things/Thing";
 import { useState } from "react";
 import { Link } from "react-router";
 import { deleteStory, listAdminNews, publishStory } from "../../../api/adminNews";
@@ -47,7 +48,7 @@ export function NewsAdminPage({ lang }: { lang: Lang }) {
 
   return (
     <section>
-      <PageHead title={en ? "News" : "Новини"}>
+      <PageHead title={en ? "News" : "Новини"} thing={<Thing name="horn" sizes="340px" />}>
         <Link to="/admin/news/new" className="btn">
           <Icon name="plus" size={16} />
           {en ? "New story" : "Нова новина"}

@@ -5,7 +5,7 @@
   grid-template-columns: minmax(0, 1fr);
 
   @media (min-width: 1001px) {
-    grid-template-columns: 228px minmax(0, 1fr);
+    grid-template-columns: 244px minmax(0, 1fr);
     gap: clamp(26px, 3.2vw, 52px);
     align-items: start;
   }
@@ -41,7 +41,11 @@
   position: sticky;
   top: 96px;
   display: none;
-  gap: 18px;
+  gap: 16px;
+  padding: 22px 10px 16px;
+  border: 1px solid var(--card-line);
+  border-radius: var(--r);
+  background: var(--card);
 
   @media (min-width: 1001px) {
     display: grid;
@@ -111,10 +115,11 @@
     }
   }
 
-  /* Where you are: a mist from the left, and the sign lights up. */
+  /* Where you are: a thread of light down its edge, a mist from it, and the
+     sign lights up. */
   &[aria-current="page"] {
-    border-color: var(--line);
-    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 17%, transparent), transparent 82%);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 20%, transparent), transparent 78%) border-box;
+    box-shadow: inset 2px 0 0 -0.5px var(--accent);
     color: var(--text);
 
     & svg {

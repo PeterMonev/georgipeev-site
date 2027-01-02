@@ -8,10 +8,24 @@
   }
 }
 
-/* Beside the form there is room for it; above it, it would only be in the way. */
-.photo {
+/* Beside the form there is room for them; above it, they would only be in the
+   way. The evening on the left, and two glasses poured for it. */
+.table {
   display: none;
-  aspect-ratio: 3 / 2;
+
+  @media (min-width: 960px) {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: end;
+  }
+}
+
+.flutes {
+  margin: -60px -24% -12% -22%;
+}
+
+.photo {
+  aspect-ratio: 4 / 5;
   overflow: clip;
   border-radius: var(--r-xs);
 
@@ -19,10 +33,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  @media (min-width: 960px) {
-    display: block;
   }
 }
 

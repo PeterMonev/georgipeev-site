@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import type { ConcertDetail, Lang } from "../../api/types";
 import { Reveal } from "../../components/Reveal";
+import { Thing } from "../../components/things/Thing";
 import { Title } from "../../components/Title";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { ConcertActions } from "./ConcertActions";
@@ -137,6 +138,10 @@ function Poster({ concert, lang, back }: { concert: ConcertDetail; lang: Lang; b
 
         <Reveal index={4} className={styles.actions}>
           <ConcertActions concert={concert} over={over} lang={lang} />
+        </Reveal>
+
+        <Reveal index={5} className={styles.opera}>
+          <Thing name="opera" sizes="(max-width: 999px) 70vw, 560px" />
         </Reveal>
       </header>
 

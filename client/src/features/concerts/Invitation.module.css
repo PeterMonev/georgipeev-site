@@ -1,4 +1,5 @@
 .invitation {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -8,6 +9,19 @@
   padding: clamp(28px, 4vw, 52px);
   border: 1px solid var(--line-2);
   border-radius: var(--r);
+
+  /* They stand on its lower edge and are taller than it is. */
+  .flutes {
+    display: none;
+
+    @media (min-width: 860px) {
+      display: block;
+      position: absolute;
+      right: clamp(210px, 24vw, 330px);
+      bottom: -22px;
+      width: clamp(190px, 18vw, 240px);
+    }
+  }
 
   h2 {
     font-size: var(--fs-6);

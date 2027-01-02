@@ -13,6 +13,11 @@
   --muted: #a99d90;
   --accent: #d8bc8c; /* champagne: for a line, a label, a light. Never a surface */
   --tint: rgba(20, 16, 17, 0.6);
+  /* a card of the admin: smoked glass with a champagne edge, light from above */
+  --card:
+    radial-gradient(120% 90% at 12% -20%, rgba(255, 236, 206, 0.085), transparent 62%),
+    linear-gradient(180deg, rgba(255, 244, 228, 0.045), rgba(255, 244, 228, 0.012));
+  --card-line: color-mix(in srgb, var(--accent) 22%, transparent);
   /* the lamps of the film, where a page borrows them */
   --o1: rgba(216, 160, 92, 0.5);
   --o2: rgba(150, 74, 96, 0.42);

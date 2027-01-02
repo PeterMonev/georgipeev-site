@@ -6,9 +6,10 @@ import { formatWhenParts } from "../../lib/dates";
 import { toSofiaLocal } from "../../lib/sofiaTime";
 import { usePageTitle } from "../../lib/usePageTitle";
 import styles from "./AdminHome.module.css";
-import { Checklist } from "./Checklist";
-import { Icon, type IconName } from "./ui/Icon";
-import { PageHead } from "./ui/PageHead";
+import { Meters } from "../../components/things/Meters";
+import { Thing } from "../../components/things/Thing";
+import { DressingRoom } from "./DressingRoom";
+import { Icon } from "./ui/Icon";
 import { LoadError, Skeleton } from "./ui/States";
 import { useLoad } from "./ui/useLoad";
 import { distance, formatDay } from "./ui/when";
@@ -16,9 +17,9 @@ import { distance, formatDay } from "./ui/when";
 /** The hour in Sofia decides, wherever the telephone is at the moment. */
 function greeting(now: number, en: boolean): string {
   const hour = Number(toSofiaLocal(new Date(now).toISOString()).slice(11, 13));
-  if (hour >= 5 && hour < 11) return en ? "Good morning" : "Добро утро";
-  if (hour >= 11 && hour < 18) return en ? "Good afternoon" : "Добър ден";
-  return en ? "Good evening" : "Добър вечер";
+  if (hour >= 5 && hour < 11) return en ? "Good morning, Georgi" : "Добро утро, Георги";
+  if (hour >= 11 && hour < 18) return en ? "Good afternoon, Georgi" : "Добър ден, Георги";
+  return en ? "Good evening, Georgi" : "Добър вечер, Георги";
 }
 
 /** The first page behind the sign-in. It answers one question: what waits for me? */
@@ -32,7 +33,12 @@ export function AdminHome({ lang }: { lang: Lang }) {
 
   return (
     <section>
-      <PageHead kicker={formatDay(new Date(now).toISOString(), lang)} title={greeting(now, en)} />
+      <DressingRoom
+        lang={lang}
+        day={formatDay(new Date(now).toISOString(), lang)}
+        title={greeting(now, en)}
+        overview={state.status === "ready" ? state.data : null}
+      />
 
       {state.status === "loading" && <Skeleton lang={lang} rows={3} shape="block" />}
       {(state.status === "error" || state.status === "notFound") && <LoadError lang={lang} onRetry={reload} />}
@@ -45,7 +51,6 @@ export function AdminHome({ lang }: { lang: Lang }) {
           </div>
 
           <QuickActions lang={lang} />
-          <Checklist lang={lang} overview={state.data} />
           <Numbers lang={lang} overview={state.data} />
         </div>
       )}
@@ -174,12 +179,14 @@ function Waiting({
   );
 }
 
-const quick: { to: string; icon: IconName; bg: string; en: string }[] = [
-  { to: "/admin/concerts/new", icon: "concerts", bg: "Нов концерт", en: "New concert" },
-  { to: "/admin/photos", icon: "upload", bg: "Качи снимки", en: "Add pictures" },
-  { to: "/admin/news/new", icon: "news", bg: "Нова новина", en: "New story" },
-  { to: "/admin/songs/new", icon: "songs", bg: "Нова песен", en: "New song" },
-  { to: "/admin/pages", icon: "pages", bg: "Смени текст или снимка", en: "Change a text or a picture" },
+const SIZES = "260px";
+
+const quick: { to: string; thing: ReactNode; bg: string; en: string }[] = [
+  { to: "/admin/concerts/new", thing: <Thing name="opera" sizes={SIZES} />, bg: "Нов концерт", en: "New concert" },
+  { to: "/admin/photos", thing: <Thing name="lens" sizes={SIZES} />, bg: "Качи снимки", en: "Add pictures" },
+  { to: "/admin/songs/new", thing: <Meters isPlaying={false} />, bg: "Нова песен", en: "New song" },
+  { to: "/admin/news/new", thing: <Thing name="horn" sizes={SIZES} />, bg: "Нова новина", en: "New story" },
+  { to: "/admin/pages", thing: <Thing name="quill" sizes={SIZES} />, bg: "Смени текст", en: "Change a text" },
 ];
 
 function QuickActions({ lang }: { lang: Lang }) {
@@ -188,8 +195,8 @@ function QuickActions({ lang }: { lang: Lang }) {
       {quick.map((action) => (
         <li key={action.to}>
           <Link to={action.to}>
-            <Icon name={action.icon} size={24} />
-            {lang === "en" ? action.en : action.bg}
+            {action.thing}
+            <span>{lang === "en" ? action.en : action.bg}</span>
           </Link>
         </li>
       ))}

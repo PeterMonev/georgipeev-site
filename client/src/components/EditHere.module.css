@@ -1,0 +1,30 @@
+.here {
+  position: fixed;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: clamp(14px, 2vw, 28px);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 20px 0 16px;
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  border-radius: 999px;
+  background: var(--glass), color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--text);
+  font-size: var(--fs-2);
+  font-weight: var(--w-med);
+  transition: border-color var(--t-col);
+
+  svg {
+    fill: none;
+    stroke: var(--accent);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}

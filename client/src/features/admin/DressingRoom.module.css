@@ -1,0 +1,77 @@
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px clamp(24px, 4vw, 64px);
+  align-items: center;
+  margin-bottom: clamp(22px, 2.6vw, 36px);
+
+  @media (min-width: 760px) {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 33vw, 440px);
+  }
+}
+
+.mirror {
+  /* On a phone the mirror comes first and is as wide as the hand allows. */
+  order: -1;
+  width: min(76vw, 320px);
+  margin-inline: auto;
+
+  @media (min-width: 760px) {
+    order: 0;
+    width: 100%;
+  }
+}
+
+.words {
+  & h1 {
+    margin-top: 10px;
+    font-size: clamp(38px, 4.3vw, 62px);
+    line-height: 1.04;
+  }
+
+  & ul {
+    display: grid;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  & a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 2px;
+    line-height: 1.35;
+
+    & small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: var(--fs-2);
+    }
+
+    & svg {
+      flex: none;
+      color: var(--muted);
+      transition:
+        color var(--t-col) var(--ez),
+        translate var(--t-col) var(--ez);
+    }
+
+    &:hover svg {
+      translate: 4px 0;
+      color: var(--accent);
+    }
+  }
+}
+
+.lit {
+  margin: clamp(14px, 1.8vw, 24px) 0 0;
+  color: var(--dim);
+  font-size: var(--fs-4);
+}

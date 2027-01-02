@@ -28,6 +28,33 @@
   }
 }
 
+/* What lies there keeps clear of the words: under the heading where there is a
+   column for it, and beside it where there is not. */
+.heading {
+  position: relative;
+
+  img {
+    position: absolute;
+    top: 50%;
+    right: -14px;
+    width: 128px;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  @media (min-width: 860px) {
+    min-height: clamp(210px, 19vw, 270px);
+
+    img {
+      top: 34px;
+      right: auto;
+      left: -30px;
+      width: clamp(220px, 21vw, 300px);
+      translate: none;
+    }
+  }
+}
+
 .told {
   max-width: 66ch;
   color: var(--dim);

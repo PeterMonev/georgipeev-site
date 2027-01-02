@@ -5,16 +5,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(12px, 1.4vw, 18px);
 
-  /* The list of what is missing is long, the other two are low: beside each
-     other on a computer, one under another in the hand. */
-  @media (min-width: 1160px) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-
-    & > :first-child,
-    & > :last-child {
-      grid-column: 1 / -1;
-    }
-  }
 }
 
 .first {
@@ -139,9 +129,9 @@
   align-content: start;
   justify-items: start;
   padding: clamp(18px, 2.2vw, 28px);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-line);
   border-radius: var(--r);
-  background: var(--tint);
+  background: var(--card);
 
   & h2 {
     margin: 10px 0 4px;
@@ -183,53 +173,67 @@
 .quick {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* As tall as the list beside it, shared out between the two rows. */
-  grid-auto-rows: 1fr;
   gap: inherit;
   margin: 0;
   padding: 0;
   list-style: none;
 
-  /* An odd one at the end is as wide as two. */
-  & li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  /* On a phone an odd one at the end is as wide as two. */
+  @media (max-width: 899px) {
+    & li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+
+      & a > :first-child {
+        width: 62%;
+      }
+    }
+  }
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   & a {
-    display: grid;
-    align-content: space-between;
-    gap: 22px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
     height: 100%;
-    min-height: 116px;
-    padding: 18px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--card-line);
     border-radius: var(--r);
-    background: var(--tint);
-    font-family: var(--display);
-    font-size: var(--fs-4);
-    line-height: 1.2;
-    transition:
-      border-color var(--t-col) var(--ez),
-      background var(--t-col) var(--ez);
+    background: var(--card);
+    transition: border-color var(--t-col) var(--ez);
 
-    & svg {
-      color: var(--muted);
-      transition:
-        color var(--t-col) var(--ez),
-        filter var(--t-col) var(--ez);
+    & > :first-child {
+      flex: none;
+      align-self: center;
+      width: 116%;
+      margin-block: 2px -12px;
+      transition: scale 0.9s var(--ez-out);
+    }
+
+    & > span {
+      position: relative;
+      padding: 0 16px 16px;
+      font-family: var(--display);
+      font-size: var(--fs-4);
+      line-height: 1.2;
     }
 
     &:hover {
-      border-color: var(--line-2);
-      background:
-        linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%),
-        var(--tint);
+      border-color: color-mix(in srgb, var(--accent) 52%, transparent);
 
-      & svg {
-        color: color-mix(in srgb, var(--accent) 88%, var(--text));
-        filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 66%, transparent));
+      & > :first-child {
+        scale: 1.06;
       }
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick a:hover > :first-child {
+    scale: none;
   }
 }
 
@@ -241,9 +245,9 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-line);
   border-radius: var(--r);
-  background: var(--tint);
+  background: var(--card);
   list-style: none;
 
   & li {
