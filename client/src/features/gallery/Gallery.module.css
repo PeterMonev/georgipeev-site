@@ -112,9 +112,6 @@
 
   & img {
     width: 100%;
-    /* One grade for every picture: a touch more colour and contrast, so that
-       photographs from different cameras hang together. */
-    filter: saturate(1.05) contrast(1.06);
     /* On a slow line the curtain may open before its picture has come. Then
        the picture comes up in the frame, and not in bands from the top. */
     opacity: 0;
@@ -185,15 +182,21 @@
     }
   }
 
-  @supports (animation-timeline: view()) {
-    .frame img {
-      animation: drift linear both;
-      animation-timeline: view();
-    }
+  /* Not on a phone: the pictures are small there, the drift is a few pixels,
+     and its processor has better things to do while a finger is moving. */
+  @media (hover: hover) {
+    @supports (animation-timeline: view()) {
+      .frame img {
+        animation: drift linear both;
+        animation-timeline: view();
+        /* Painted once and then only moved. */
+        will-change: transform;
+      }
 
-    .place:nth-child(even) {
-      animation: follow linear both;
-      animation-timeline: view();
+      .place:nth-child(even) {
+        animation: follow linear both;
+        animation-timeline: view();
+      }
     }
   }
 }

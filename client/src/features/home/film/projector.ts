@@ -1,18 +1,27 @@
 import { clamp, lerp } from "../../../lib/motion";
 import { createReel } from "./reel";
+import { createScreen, type Box, type Motion } from "./screen";
 import tall from "./tall.json";
 import wide from "./wide.json";
 
 /**
  * Shows the film of the turntable on a canvas.
  *
- * The pictures were path traced ahead of time by art/turntable.py; nothing is
- * worked out here but which of them to show. Two strips: the loop, one turn of
+ * The pictures were path traced ahead of time by art/turntable.py, and how
+ * things move from one to the next was worked out by art/motion.py; here it is
+ * only decided what to show. Two strips: the loop, one turn of
  * the record, which plays by itself while the page is at the top, and the
  * ride, which the scroll plays.
  */
-type Cut = { frames: number; left: number; top: number; width: number; height: number };
-type Film = { edition: number; width: number; height: number; frames: number; loop: Cut | null; label: number[][] };
+type Film = {
+  edition: number;
+  width: number;
+  height: number;
+  frames: number;
+  loop: (Box & { frames: number }) | null;
+  motion: Motion | null;
+  label: number[][];
+};
 
 const FILMS: Record<Shape, Film> = { wide: wide as Film, tall: tall as Film };
 
@@ -30,19 +39,28 @@ export const poster = (shape: Shape) => still(shape, 0);
 /** One picture of the film on its own, for a place where nothing moves. */
 export const still = (shape: Shape, index: number) => address(shape, "ride", index);
 
+/** Where everything in the film goes from one picture to the next. */
+const movement = (shape: Shape) => `/art/film/${FILMS[shape].edition}/${shape}/motion.webp`;
+
 const TURNS_AT = 25; // pictures a second: one turn in 1.8 seconds is 33 1/3
 const SPIN_UP = 2.4; // seconds a real platter takes to reach its speed
 
+/** null where the film could not be shown well. The poster is there instead. */
 export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
   const film = FILMS[shape];
-  const context = canvas.getContext("2d", { alpha: false });
+  const screen = createScreen(canvas, film.width, film.height, film.motion);
+  if (screen === null) return null;
+
   const last = film.frames - 1;
   const cut = film.loop;
+  const quit = new AbortController();
 
   const ride = createReel({
     address: (i) => address(shape, "ride", i),
     length: film.frames,
-    keep: 7,
+    keep: 6,
+    hang: screen.hang,
+    take: screen.take,
   });
   const loop = cut && createReel({
     address: (i) => address(shape, "loop", i),
@@ -50,9 +68,25 @@ export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
     // All of it while it plays: it is a small cut, and it comes round again
     // every two seconds.
     keep: cut.frames,
+    hang: screen.hang,
+    take: screen.take,
     circular: true,
   });
 
+  async function learn() {
+    try {
+      const response = await fetch(movement(shape), { signal: quit.signal });
+      if (!response.ok) return;
+      // Distances, not colours: nothing may be put right in them on the way.
+      const map = await createImageBitmap(await response.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+      if (!quit.signal.aborted) screen!.learn(map);
+      map.close();
+    } catch {
+      // Without it the pictures follow each other, as they do in any film.
+    }
+  }
+
+  let begun = false;
   let turned = 0; // where in the loop we are, in pictures
   let speed = 0;
   let shown = "";
@@ -61,64 +95,63 @@ export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
     film,
 
     load() {
+      if (begun) return;
+      begun = true;
+      if (film.motion !== null) void learn();
       ride.load();
       loop?.load();
     },
 
     /** True once there is a picture to show in place of the poster. */
-    isReady: () => ride.at(0) !== null,
+    isReady: () => ride.near(0) !== null,
 
     /**
      * Shows the film at a point between 0 and 1. elapsed is the time since the
      * last call, in seconds: it is what the record at the top turns by.
      */
     show(at: number, elapsed: number) {
-      if (context === null) return;
-
       const point = clamp(at) * last;
+      const first = Math.floor(point);
+      const part = point - first;
       ride.wind(point);
 
       // The record plays by itself only at the very top, and only once every
       // picture of the turn is there: a loop with holes in it would limp.
       const alone = 1 - clamp((at - 0.004) / 0.035);
-      const turning = alone > 0 && cut !== null && loop !== null && loop.arrived() === cut.frames;
+      if (at > 0.2) loop?.rest();
+      else loop?.wind(0);
+
+      // One picture in a frame, and the film before the loop.
+      if (!ride.tend()) loop?.tend();
+
+      const turning = alone > 0 && cut !== null && loop !== null && loop.isWhole();
       speed = turning ? Math.min(1, speed + elapsed / SPIN_UP) : 0;
       if (turning) {
         // Eased, because a platter is heavy.
         turned = (turned + elapsed * TURNS_AT * speed * speed * (3 - 2 * speed)) % cut.frames;
       }
 
+      const before = ride.at(first);
+      const after = part > 0.004 ? ride.at(first + 1) : null;
+      const smooth = before !== null && after !== null && screen.knows();
+
       // Redrawing the same picture is work for nothing, sixty times a second.
-      const now = `${point.toFixed(2)} ${turning ? Math.floor(turned) : ""} ${alone.toFixed(2)} ${ride.has(Math.round(point))}`;
+      const turn = turning ? `${Math.floor(turned)} ${alone.toFixed(2)}` : "";
+      const now = `${smooth ? point.toFixed(3) : `${Math.round(point)} ${ride.at(Math.round(point)) !== null}`} ${turn}`;
       if (now === shown) return;
 
-      const before = ride.at(Math.floor(point));
-      if (before === null) return;
-
-      if (canvas.width !== film.width || canvas.height !== film.height) {
-        canvas.width = film.width;
-        canvas.height = film.height;
-      }
-      context.globalAlpha = 1;
-      context.drawImage(before, 0, 0);
-
-      // Between two pictures both are shown, each as strongly as it is near.
-      // It reads as the blur a camera would have had.
-      const next = Math.ceil(point);
-      const mix = point - Math.floor(point);
-      if (mix > 0.02 && ride.has(next)) {
-        context.globalAlpha = mix;
-        context.drawImage(ride.at(next)!, 0, 0);
+      if (smooth) {
+        screen.between(first, before, after, part);
+      } else {
+        const picture = ride.near(point);
+        if (picture === null) return;
+        screen.show(picture);
       }
 
-      if (turning && cut !== null) {
+      if (turning) {
         const picture = loop.at(Math.floor(turned));
-        if (picture !== null) {
-          context.globalAlpha = alone;
-          context.drawImage(picture, cut.left, cut.top);
-        }
+        if (picture !== null) screen.lay(picture, cut, alone);
       }
-
       shown = now;
     },
 
@@ -132,8 +165,10 @@ export function createProjector(canvas: HTMLCanvasElement, shape: Shape) {
     },
 
     close() {
+      quit.abort();
       ride.close();
       loop?.close();
+      screen.close();
     },
   };
 }

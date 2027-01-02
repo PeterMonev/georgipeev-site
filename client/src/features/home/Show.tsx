@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { ConcertListItem, Lang, PhotoItem } from "../../api/types";
 import { Title } from "../../components/Title";
@@ -35,9 +35,13 @@ export function Show({
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
-  const [calm] = useState(() => wantsCalm() || savesData());
+  const [calm, setCalm] = useState(() => wantsCalm() || savesData());
   const [shape, setShape] = useState<Shape>(() => shapeFor(window.innerWidth, window.innerHeight));
   const [playing, setPlaying] = useState(false);
+  // A phone may take the graphics card away from a page that was put aside,
+  // and give it back later. Then everything is hung again from the beginning.
+  const [take, setTake] = useState(0);
+  const retell = useRef<() => void>(null);
 
   useEffect(() => {
     // Turning the phone on its side is a different film, not the same one cut
@@ -54,13 +58,59 @@ export function Show({
     if (calm || show === null || view === null || screen === null) return;
 
     const projector = createProjector(screen, shape);
+    if (projector === null) {
+      // Without a graphics card there is nothing to play, and a page that
+      // stands still for five screens with nothing playing is a broken one.
+      setCalm(true);
+      return;
+    }
     const { film } = projector;
+    const find = (name: string) => view.querySelector<HTMLElement>(`.${name}`)!;
+    const parts = {
+      film: find(styles.film),
+      name: find(styles.name),
+      words: find(styles.words),
+      photo: find(styles.photo),
+      next: find(styles.next),
+    };
+    let words: HTMLElement[] = [];
     let request = 0;
+    let seen = false;
+    let lost = false;
     let before = 0;
     let at = -1;
-    let said = "";
+    // Measured when it changes and not when it is needed: asking in the middle
+    // of a frame makes the browser lay the whole page out there and then.
+    let width = 0;
+    let height = 0;
+    let travel = 1;
+    let top = 0;
+    const measure = () => {
+      width = view.clientWidth;
+      height = view.clientHeight;
+      travel = show.offsetHeight - height;
+      top = show.getBoundingClientRect().top + window.scrollY;
+    };
 
-    const scrolled = () => clamp(-show.getBoundingClientRect().top / (show.offsetHeight - view.offsetHeight));
+    // What each part was last told. Only news is passed on, and only to the
+    // part that it is about, so that nothing else has to be worked out again.
+    const said = new Map<string, string>();
+    const tell = (part: HTMLElement, key: string, name: string, value: string) => {
+      if (said.get(key) === value) return;
+      said.set(key, value);
+      part.style.setProperty(name, value);
+    };
+
+    let told = "";
+    const forget = () => {
+      words = [...parts.words.querySelectorAll("span")];
+      said.clear();
+      told = "";
+    };
+    forget();
+    retell.current = forget;
+
+    const scrolled = () => clamp((window.scrollY - top) / travel);
 
     function tick(now: number) {
       request = requestAnimationFrame(tick);
@@ -72,22 +122,47 @@ export function Show({
       const target = scrolled();
       if (at < 0) at = target;
       const moved = Math.abs(target - at) > 0.0001;
-      at = moved ? at + (target - at) * (1 - Math.exp(-elapsed * 8)) : target;
+      at = moved ? at + (target - at) * (1 - Math.exp(-elapsed * 10)) : target;
 
       const t = filmAt(at);
-      projector.show(t, elapsed);
-      if (projector.isReady()) setPlaying(true);
+      if (!lost) {
+        projector!.show(t, elapsed);
+        if (!seen && projector!.isReady()) {
+          seen = true;
+          setPlaying(true);
+        }
+      }
+
+      // At rest only the record turns, and none of this has changed.
+      const news = `${at} ${width} ${height}`;
+      if (news === told) return;
+      told = news;
 
       // The words and the photograph are the stylesheet's: it is told how far
       // each of them has come, and nothing else.
-      const width = view!.clientWidth;
-      const height = view!.clientHeight;
-      // At rest only the record turns, and none of this has changed.
-      const news = `${at} ${width} ${height}`;
-      if (news === said) return;
-      said = news;
+      const name = (1 - within(SCORE.name, at)).toFixed(3);
+      tell(parts.film, "film name", "--name", name);
+      tell(parts.name, "name", "--name", name);
+
+      const wordsIn = (within([SCORE.words[0] - 0.03, SCORE.words[0] + 0.02], at) * (1 - within(SCORE.wordsGone, at))).toFixed(3);
+      tell(parts.film, "film words", "--words-in", wordsIn);
+      tell(parts.words, "words", "--words-in", wordsIn);
+      // Each word comes up as the needle gets to it, three of them at a time.
+      const sung = clamp((at - SCORE.words[0]) / (SCORE.words[1] - SCORE.words[0])) * (words.length + 3);
+      words.forEach((word, i) => tell(word, `word ${i}`, "opacity", (0.13 + 0.87 * clamp((sung - i) / 3)).toFixed(2)));
+
+      tell(parts.next, "next", "--next", within(SCORE.next, at).toFixed(3));
+
+      // What cannot be seen must not be found by the keyboard or the mouse.
+      const part = at < SCORE.name[1] ? "name" : at < SCORE.photo[0] ? "words" : at < SCORE.next[0] ? "photo" : "next";
+      if (view!.dataset.part !== part) view!.dataset.part = part;
+      // Said before leaving: a quick scroll back up would otherwise skip the
+      // step on which it is gone, and leave it standing there half seen.
+      tell(parts.photo, "--photo", "--photo", within(SCORE.photo, at).toFixed(3));
+      if (at < SCORE.photo[0]) return;
+
       const scale = Math.max(width / film.width, height / film.height) * film.height;
-      const label = projector.label(t);
+      const label = projector!.label(t);
       const x = width / 2 + (label.x - film.width / film.height / 2) * scale;
       const y = height / 2 + (label.y - 0.5) * scale;
       // Past the end of the film the circle goes on by itself until it has
@@ -96,21 +171,34 @@ export function Show({
       const opened = within([0.79, 0.865], at);
       const radius = label.radius * scale * (1 - opened) + Math.max(corners * 1.02, label.radius * scale) * opened;
 
-      const say = (name: string, value: string) => view!.style.setProperty(name, value);
-      say("--name", (1 - within(SCORE.name, at)).toFixed(4));
-      say("--words", clamp((at - SCORE.words[0]) / (SCORE.words[1] - SCORE.words[0])).toFixed(4));
-      say("--words-in", (within([SCORE.words[0] - 0.03, SCORE.words[0] + 0.02], at) * (1 - within(SCORE.wordsGone, at))).toFixed(4));
-      say("--photo", within(SCORE.photo, at).toFixed(4));
-      say("--next", within(SCORE.next, at).toFixed(4));
+      const say = (name: string, value: string) => tell(parts.photo, name, name, value);
+      say("--dark", (0.35 + 0.65 * within(SCORE.next, at)).toFixed(3));
       say("--x", `${x.toFixed(1)}px`);
       say("--y", `${y.toFixed(1)}px`);
+      // Open past the corners it hides nothing, and a circle that hides nothing
+      // still has to be cut out of every frame.
+      say("clip-path", opened === 1 ? "none" : "circle(var(--r) at var(--x) var(--y))");
       say("--r", `${radius.toFixed(1)}px`);
       // The photograph is as large as the circle it is seen through, until it
       // fills the screen and only the circle goes on growing.
       say("--s", Math.min(1, Math.max((2 * radius) / height, (2 * radius) / width) * 1.01).toFixed(4));
-      // What cannot be seen must not be found by the keyboard or the mouse.
-      view!.dataset.part = at < SCORE.name[1] ? "name" : at < SCORE.photo[0] ? "words" : at < SCORE.next[0] ? "photo" : "next";
     }
+
+    measure();
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(show);
+    sizes.observe(view);
+
+    // The first picture stands in again, and the words and the photograph go
+    // on as before: they do not need the film.
+    const lose = (event: Event) => {
+      event.preventDefault();
+      lost = true;
+      setPlaying(false);
+    };
+    const regain = () => setTake((n) => n + 1);
+    screen.addEventListener("webglcontextlost", lose);
+    screen.addEventListener("webglcontextrestored", regain);
 
     // Only while it is on the screen: scrolled past, it would go on turning
     // the record, and using the battery, for nobody.
@@ -124,12 +212,19 @@ export function Show({
     watcher.observe(show);
 
     return () => {
+      retell.current = null;
       watcher.disconnect();
+      sizes.disconnect();
+      screen.removeEventListener("webglcontextlost", lose);
+      screen.removeEventListener("webglcontextrestored", regain);
       cancelAnimationFrame(request);
       projector.close();
       setPlaying(false);
     };
-  }, [calm, shape]);
+  }, [calm, shape, take]);
+
+  // In another language these are other words, and more or fewer of them.
+  useEffect(() => retell.current?.(), [lang]);
 
   const photo = pick(photos, shape);
   const words = (
@@ -164,11 +259,9 @@ export function Show({
           </div>
         </div>
 
-        <p className={styles.words} style={{ "--n": words.length } as CSSProperties}>
+        <p className={styles.words}>
           {words.map((word, i) => (
-            <span key={i} style={{ "--w": i } as CSSProperties}>
-              {word}{" "}
-            </span>
+            <span key={i}>{word} </span>
           ))}
         </p>
 
